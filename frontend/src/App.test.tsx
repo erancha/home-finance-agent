@@ -32,7 +32,35 @@ describe('App', () => {
     vi.mocked(auth.me).mockResolvedValue(dana)
     render(<App />)
     expect(await screen.findByText('the review page')).toBeInTheDocument()
-    expect(screen.getByText(t('session.signedInAs', { name: 'dana@example.com' }))).toBeInTheDocument()
+  })
+
+  it('heads the signed-in page with the app name and a menu holding the person, language and sign-out', async () => {
+    vi.mocked(auth.me).mockResolvedValue(dana)
+    const user = userEvent.setup()
+    const { container } = render(<App />)
+    await screen.findByText('the review page')
+
+    const header = container.querySelector('header.app-header') as HTMLElement
+    expect(within(header).getByText(t('app.title'))).toHaveClass('app-name')
+    const menuButton = within(header).getByRole('button', { name: 'Dana' })
+    expect(menuButton.querySelector('.avatar')).toHaveTextContent('D')
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('group', { name: t('language.label') })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: t('session.signOut') })).not.toBeInTheDocument()
+
+    await user.click(menuButton)
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true')
+    const menu = container.querySelector('#app-menu') as HTMLElement
+    expect(within(menu).getByText('Dana')).toHaveClass('menu-user-name')
+    expect(within(menu).getByText('dana@example.com')).toHaveClass('menu-user-email')
+    expect(within(menu).getByRole('group', { name: t('language.label') })).toHaveTextContent('ENעב')
+    expect(within(menu).getByRole('button', { name: t('session.signOut') })).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(container.querySelector('#app-menu')).toBeNull()
+    await user.click(menuButton)
+    await user.click(screen.getByText('the review page'))
+    expect(container.querySelector('#app-menu')).toBeNull()
   })
 
   it("offers Google's button to a stranger and signs them in with its credential", async () => {
@@ -147,7 +175,8 @@ describe('App', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(await screen.findByRole('button', { name: t('session.signOut') }))
+    await user.click(await screen.findByRole('button', { name: 'Dana' }))
+    await user.click(screen.getByRole('button', { name: t('session.signOut') }))
     expect(auth.signOut).toHaveBeenCalledOnce()
     expect(await screen.findByRole('button', { name: 'Sign in with Google' })).toBeInTheDocument()
   })

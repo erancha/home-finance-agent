@@ -7,8 +7,10 @@
   "language": {
     "label": "שפה"
   },
+  "menu": {
+    "open": "פתיחת התפריט"
+  },
   "session": {
-    "signedInAs": "מחובר כ־{{name}}",
     "signOut": "יציאה"
   },
   "landing": {

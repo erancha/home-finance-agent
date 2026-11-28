@@ -5,15 +5,15 @@ summarizes, surface by surface. How the page is built is in
 [Architecture](architecture.md); the routes it calls are in [API endpoints](api.md).
 
 **Contents:** [Languages](#languages) · [Sign-in landing](#sign-in-landing) ·
-[Month picker](#month-picker) · [A review running](#a-review-running) ·
-[A finished review](#a-finished-review)
+[Top bar and menu](#top-bar-and-menu) · [Month picker](#month-picker) ·
+[A review running](#a-review-running) · [A finished review](#a-finished-review)
 
 ## Languages
 
-The page opens in Hebrew, laid out right to left. A pair of joined buttons under the page, EN
-and עב, switches between Hebrew and English, on the sign-in landing and on a signed-in page
-alike. The choice is kept in the browser under `hfm.language`, so the next visit opens in it.
-Switching changes `<html lang dir>`, the tab's title and the number and date formats, as well
+The page opens in Hebrew, laid out right to left. A pair of joined buttons, EN and עב, switches
+between Hebrew and English: under the links on the sign-in landing, and in the menu of the top bar
+on a signed-in page. The choice is kept in the browser under `hfm.language`, so the next visit opens
+in it. Switching changes `<html lang dir>`, the tab's title and the number and date formats, as well
 as every text of the page.
 
 - **Page texts** come from one locale file per language, `frontend/src/i18n/he.json` and
@@ -41,11 +41,19 @@ what the sign-in gives the app; opening it folds the details back. Under the car
 a WhatsApp message inviting a friend, in the page's language, and another opens the source; the
 language switch sits under them. How the sign-in works is in [Sign-in](sign-in.md).
 
+## Top bar and menu
+
+A signed-in page opens with a top bar, the same as RENTracker's and Summaries.AI's: the icon and
+the app's name at one end, and at the other a button with the person's initial and name. The button
+opens a menu under it, holding the person's name and email, the language switch and sign-out; a
+press outside the menu, or Escape, closes it. The name is the one Google gives, or the email
+when Google gives none.
+
 ## Month picker
 
-A signed-in page is headed by the month picker. It lists the registered card agents, or says that
-none is connected, and offers a billing month, which defaults to the current one and lives in the
-URL's `month` parameter, so a reload or a shared link reopens it. A hint explains that a billing
+Under the top bar, the month picker heads the page. It lists the registered card agents, or says
+that none is connected, and offers a billing month, which defaults to the current one and lives in
+the URL's `month` parameter, so a reload or a shared link reopens it. A hint explains that a billing
 month is the month the card is charged.
 
 - "Start review" starts the review in the page's language; the report is written in it.

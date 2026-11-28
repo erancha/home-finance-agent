@@ -7,8 +7,10 @@
   "language": {
     "label": "Language"
   },
+  "menu": {
+    "open": "Open the menu"
+  },
   "session": {
-    "signedInAs": "Signed in as {{name}}",
     "signOut": "Sign out"
   },
   "landing": {

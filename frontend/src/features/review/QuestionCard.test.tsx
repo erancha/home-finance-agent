@@ -138,7 +138,7 @@ describe('QuestionCard', () => {
     expect(screen.queryByRole('button', { name: t('question.action.skip', { agent: 'amex' }) })).not.toBeInTheDocument()
     await user.click(await screen.findByRole('button', { name: 'Continue with Google' }))
     expect(auth.signIn).toHaveBeenCalledExactlyOnceWith(FakeGoogleIdentity.credential)
-    expect(await screen.findByText(t('question.signedInAgain', { name: 'dana@example.com' }))).toBeInTheDocument()
+    expect(await screen.findByText(t('question.signedInAgain', { name: 'Dana' }))).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: t('question.continue') }))
     expect(onSubmit).toHaveBeenCalledExactlyOnceWith({ 'remote:amex': 'continue' })

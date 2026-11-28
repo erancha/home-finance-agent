@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { SessionHeader } from './auth/SessionHeader.tsx'
+import { displayName } from './auth/displayName.ts'
 import { useSession } from './auth/useSession.ts'
+import { AppHeader } from './components/AppHeader.tsx'
 import { failureText } from './i18n/errorText.ts'
-import { LanguageSwitcher } from './i18n/LanguageSwitcher.tsx'
 import { Landing } from './features/landing/Landing.tsx'
 import { ReviewPage } from './features/review/ReviewPage.tsx'
 
@@ -30,11 +30,12 @@ export function App() {
     case 'signed-in':
       return (
         <>
-          <SessionHeader user={session.user} onSignOut={() => void signOut()} />
+          <AppHeader
+            appName={t('app.title')}
+            person={{ name: displayName(session.user), email: session.user.email }}
+            onSignOut={() => void signOut()}
+          />
           <ReviewPage />
-          <div className="page-language">
-            <LanguageSwitcher />
-          </div>
         </>
       )
   }

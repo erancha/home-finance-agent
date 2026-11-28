@@ -254,7 +254,7 @@ export function ReviewPage() {
 
   return (
     <main>
-      <h1>{t('review.title')}</h1>
+      <h2>{t('review.title')}</h2>
       <MonthPicker
         month={month}
         view={view}
