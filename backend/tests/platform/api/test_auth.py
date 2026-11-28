@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from hfm.platform.api.auth import COOKIE
 from hfm.platform.app import create_app
 from tests.fakes import FakeTokenVerifier
-from tests.platform.support import DANA, DANA_TOKEN, MONTH, TOKENS, app_deps, scripted
+from tests.platform.support import DANA, DANA_TOKEN, MONTH, TOKENS, app_deps, scripted, start_body
 
 
 def set_cookie(response) -> SimpleCookie:
@@ -63,7 +63,8 @@ def test_a_bad_credential_is_401_with_the_reason_and_sets_no_cookie() -> None:
         response = client.post("/api/auth/session", json={"credential": "forged"})
         assert response.status_code == 401
         assert response.headers["WWW-Authenticate"] == "Bearer"
-        assert "not valid" in response.json()["detail"]
+        assert response.json()["detail"]["code"] == "sign-in-invalid"
+        assert "not valid" in response.json()["detail"]["message"]
         assert "set-cookie" not in response.headers
 
 
@@ -73,13 +74,14 @@ def test_protected_routes_are_401_without_a_valid_cookie() -> None:
                      "/api/reviews/r1/events"):
             response = client.get(path)
             assert response.status_code == 401, path
-            assert response.json() == {"detail": "sign in to continue"}
+            assert response.json()["detail"]["code"] == "not-signed-in"
+            assert response.json()["detail"]["message"] == "sign in to continue"
             assert response.headers["WWW-Authenticate"] == "Bearer"
-        assert client.post("/api/reviews", json={"month": MONTH}).status_code == 401
+        assert client.post("/api/reviews", json=start_body(MONTH)).status_code == 401
         client.cookies.set(COOKIE, "stale-token")
         response = client.get("/api/auth/me")
         assert response.status_code == 401
-        assert "not valid" in response.json()["detail"]
+        assert response.json()["detail"]["code"] == "sign-in-invalid"
         assert client.get("/health").status_code == 200
 
 

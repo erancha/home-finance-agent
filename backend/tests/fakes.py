@@ -20,10 +20,12 @@ from dataclasses import replace
 from datetime import UTC, datetime
 
 from hfm.adapters.memory_bus import InMemoryEventBus
+from hfm.domain.error_codes import ErrorCode
 from hfm.domain.errors import InvalidTokenError, StaleStatusError
 from hfm.domain.events import ReviewEvent
 from hfm.domain.models import (
     AgentConfig,
+    Language,
     Review,
     ReviewStatus,
     StatusChange,
@@ -168,16 +170,18 @@ class InMemoryReportMemory:
     """Keeps every text for good; retention is the Postgres memory's concern."""
 
     def __init__(self) -> None:
-        # Key: (user id, prompt). Value: the report text the prompt got.
-        self._texts: dict[tuple[str, str], str] = {}
+        # Key: (user id, prompt, language). Value: the report text the prompt got in the language.
+        self._texts: dict[tuple[str, str, Language], str] = {}
 
-    async def lookup(self, user_id: str, prompt: str) -> str | None:
-        return self._texts.get((user_id, prompt))
+    async def lookup(self, user_id: str, prompt: str, language: Language) -> str | None:
+        return self._texts.get((user_id, prompt, language))
 
-    async def remember(self, user_id: str, month: str, prompt: str, text: str) -> None:
-        if (user_id, prompt) in self._texts:
-            raise ValueError(f"user {user_id} already has a text for the prompt")
-        self._texts[(user_id, prompt)] = text
+    async def remember(
+        self, user_id: str, month: str, prompt: str, language: Language, text: str
+    ) -> None:
+        if (user_id, prompt, language) in self._texts:
+            raise ValueError(f"user {user_id} already has a {language} text for the prompt")
+        self._texts[(user_id, prompt, language)] = text
 
 
 class InMemoryLocks:
@@ -211,7 +215,9 @@ class FakeTokenVerifier:
 
     def verify(self, token: str) -> VerifiedToken:
         if token not in self._tokens:
-            raise InvalidTokenError("the token is not valid: unknown to the fake verifier")
+            raise InvalidTokenError(
+                "the token is not valid: unknown to the fake verifier", ErrorCode.SIGN_IN_INVALID
+            )
         return VerifiedToken(self._tokens[token], self._expires_at)
 
 

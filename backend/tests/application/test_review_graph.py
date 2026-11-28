@@ -12,6 +12,7 @@ from langgraph.types import Command
 
 from hfm.application.event_sink import ReviewEventSink
 from hfm.application.questions import build_questions
+from hfm.application.report import Reports
 from hfm.application.review_graph import GraphDeps, build_review_graph, checkpoint_serde
 from hfm.application.user_token import current_user_token, with_user_token
 from hfm.domain.errors import AgentUnusableError, InvalidAnswersError, ReviewError
@@ -54,6 +55,7 @@ from tests.fakes import (
     InMemoryReviewRepository,
     ScriptedCardAgentClient,
 )
+from tests.platform.support import LANGUAGE, category_names
 
 MONTH = "2026-09"
 AMEX = AgentConfig("amex", "http://amex.test", "token", "http://localhost:8020")
@@ -111,16 +113,15 @@ def deps(
     memory, store = InMemoryMerchantMemory(), InMemoryReviewEventStore(InMemoryReviewRepository())
     writer = FakeReportWriter()
     sink = ReviewEventSink(store, InMemoryEventBus())
-    graph_deps = GraphDeps(
-        client, memory, BUDGET, writer, InMemoryReportMemory(), sink, {a.name: a for a in agents}
-    )
+    reports = Reports(writer, InMemoryReportMemory(), BUDGET.currency, category_names())
+    graph_deps = GraphDeps(client, memory, BUDGET, reports, sink, {a.name: a for a in agents})
     saver = saver or InMemorySaver(serde=checkpoint_serde())
     return Harness(build_review_graph(graph_deps, saver), saver, client, memory, store, writer)
 
 
 async def run(h: Harness, payload: Any = None, config: Any = CONFIG) -> dict[str, Any]:
     """Invokes the graph the way the runner does: with the person's token in the run's context."""
-    start = {"month": MONTH, "user_id": USER}
+    start = {"month": MONTH, "user_id": USER, "language": LANGUAGE}
     with with_user_token(USER_TOKEN):
         result: dict[str, Any] = await h.graph.ainvoke(
             start if payload is None else payload, config
@@ -410,7 +411,7 @@ async def test_no_checkpoint_or_pending_write_holds_an_agent_or_user_token() -> 
 async def test_a_fetch_without_a_signed_in_person_is_a_bug_not_a_review_failure() -> None:
     h = deps([batch(GROCERIES), COMPLETED])
     with pytest.raises(LookupError):
-        await h.graph.ainvoke({"month": MONTH, "user_id": USER}, CONFIG)
+        await h.graph.ainvoke({"month": MONTH, "user_id": USER, "language": LANGUAGE}, CONFIG)
     with pytest.raises(LookupError):
         current_user_token()
 

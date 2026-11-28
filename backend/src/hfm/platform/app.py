@@ -6,8 +6,9 @@ Core building blocks:
   injected, then the ReviewRunner, which fails the reviews a stopped replica left running before
   the app serves
 - production_deps: database engine, repositories, locks, Postgres checkpointer, card-agent
-  client, the card-agent registry and the budget file, report writer, token verifier, event bus
-  and the review graph, all closed in reverse order on shutdown
+  client, the card-agent registry, the budget and category-names files, the reports (writer and
+  report memory), token verifier, event bus and the review graph, all closed in reverse order on
+  shutdown
 - open_event_bus: the in-process bus, or the Redis bus when REDIS_URL is set
 - /health answers while the process runs; /ready also needs the database to answer SELECT 1
 - signal_shutdown: tells open event streams to end when the server is asked to stop
@@ -38,7 +39,7 @@ from pydantic import SecretStr
 from sqlalchemy import text
 
 from hfm.adapters.a2a_client import A2ACardAgentClient
-from hfm.adapters.config_files import load_budget, load_card_agents
+from hfm.adapters.config_files import load_budget, load_card_agents, load_category_names
 from hfm.adapters.google_tokens import GoogleTokenVerifier, JwksKeys, StaticKey
 from hfm.adapters.memory_bus import InMemoryEventBus
 from hfm.adapters.postgres.locks import PostgresLocks
@@ -51,6 +52,7 @@ from hfm.adapters.postgres.repositories import (
 from hfm.adapters.redis_bus import RedisEventBus
 from hfm.adapters.report_writer import CannedReportWriter, build_report_writer
 from hfm.application.event_sink import ReviewEventSink
+from hfm.application.report import Reports
 from hfm.application.review_graph import GraphDeps, build_review_graph
 from hfm.platform.api import agents, auth, events, reviews
 from hfm.platform.checkpointer import libpq_dsn, open_checkpointer
@@ -95,6 +97,7 @@ async def production_deps(settings: Settings) -> AsyncIterator[AppDeps]:
     """Config files load first, so a bad file fails startup before any connection opens."""
     card_agents = load_card_agents(settings.card_agents_file)
     budget = load_budget(settings.budget_config)
+    category_names = load_category_names(settings.categories_config)
     verifier = token_verifier(settings)
     writer = (
         CannedReportWriter() if settings.hfm_e2e else build_report_writer(*settings.report_model())
@@ -112,16 +115,16 @@ async def production_deps(settings: Settings) -> AsyncIterator[AppDeps]:
         store = PostgresReviewEventStore(sessions)
         bus = await stack.enter_async_context(open_event_bus(settings.redis_url))
         sink = ReviewEventSink(store, bus)
-        graph_deps = GraphDeps(
-            card_client,
-            PostgresMerchantMemory(sessions),
-            budget,
+        reports = Reports(
             writer,
             PostgresReportMemory(
                 sessions, timedelta(days=settings.report_memory_retention_days)
             ),
-            sink,
-            card_agents,
+            budget.currency,
+            category_names,
+        )
+        graph_deps = GraphDeps(
+            card_client, PostgresMerchantMemory(sessions), budget, reports, sink, card_agents
         )
         yield AppDeps(
             reviews=PostgresReviewRepository(sessions),
@@ -129,6 +132,7 @@ async def production_deps(settings: Settings) -> AsyncIterator[AppDeps]:
             bus=bus,
             sink=sink,
             graph=build_review_graph(graph_deps, checkpointer),
+            reports=reports,
             locks=PostgresLocks(sessions),
             sessions=sessions,
             verifier=verifier,
@@ -198,7 +202,7 @@ def create_app(settings: Settings | None = None, deps: AppDeps | None = None) ->
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         async with source as resolved:
             runner = ReviewRunner(
-                resolved.graph, resolved.reviews, resolved.sink, resolved.locks
+                resolved.graph, resolved.reviews, resolved.sink, resolved.locks, resolved.reports
             )
             await runner.fail_interrupted()
             shutdown = asyncio.Event()

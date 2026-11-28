@@ -6,6 +6,7 @@ from decimal import Decimal
 import pytest
 import structlog.testing
 
+from hfm.domain.error_codes import ErrorCode
 from hfm.domain.errors import InvalidAnswersError
 from hfm.domain.events import REVIEW_FAILED, REVIEW_QUESTION, REVIEW_REPORT, REVIEW_STATUS
 from hfm.domain.models import Review, ReviewStatus
@@ -29,6 +30,7 @@ from tests.platform.support import (
     DANA,
     DANA_TOKEN,
     GROCERIES,
+    LANGUAGE,
     MONTH,
     NOAM,
     NOAM_TOKEN,
@@ -63,6 +65,7 @@ class Run:
             self.deps.reviews,
             self.deps.sink,
             self.deps.locks,
+            self.deps.reports,
             settle_seconds=SETTLE_SECONDS,
         )
         self._runners.append(runner)
@@ -114,7 +117,7 @@ async def new_run() -> AsyncIterator[NewRun]:
 
 async def test_start_waits_with_the_posed_question(new_run: NewRun) -> None:
     run = new_run(scripted(UNKNOWN_MERCHANT))
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
     view = await run.runner.status(DANA, review_id)
@@ -131,7 +134,7 @@ async def test_a_missing_remote_answer_is_rejected_and_the_graph_stays_resumable
 ) -> None:
     client = scripted(UNKNOWN_MERCHANT_AND_CODE)
     run = new_run(client)
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
     fetches = len(client.calls)
 
@@ -154,7 +157,7 @@ async def test_a_missing_remote_answer_is_rejected_and_the_graph_stays_resumable
 
 async def test_full_answers_complete_the_review_with_a_report(new_run: NewRun) -> None:
     run = new_run(scripted(UNKNOWN_MERCHANT))
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
     await run.runner.answer(DANA, review_id, {CATEGORY_QUESTION: "dining"}, DANA_TOKEN)
@@ -174,7 +177,7 @@ async def test_every_status_change_after_the_start_is_logged_after_the_runs_even
     new_run: NewRun,
 ) -> None:
     run = new_run(scripted(UNKNOWN_MERCHANT))
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
     await run.runner.answer(DANA, review_id, {CATEGORY_QUESTION: "dining"}, DANA_TOKEN)
     await run.runner.drain()
@@ -190,7 +193,7 @@ async def test_answers_sent_right_after_the_question_wait_for_the_pausing_run(
     new_run: NewRun,
 ) -> None:
     run = new_run(scripted(UNKNOWN_MERCHANT))
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     assert (await run.runner.status(DANA, review_id)).questions == []
 
     await run.runner.answer(DANA, review_id, {CATEGORY_QUESTION: "dining"}, DANA_TOKEN)
@@ -203,40 +206,46 @@ async def test_answers_sent_right_after_the_question_wait_for_the_pausing_run(
 
 async def test_domain_failure_reaches_the_user_verbatim(new_run: NewRun) -> None:
     run = new_run(UnusableCardClient())
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
     assert (await run.runner.status(DANA, review_id)).status == ReviewStatus.FAILED
     events = await run.deps.events.list(review_id)
-    assert events[-1][1] == failed_event("amex does not advertise the skill")
+    assert events[-1][1] == failed_event(
+        ErrorCode.AGENT_UNUSABLE, "amex does not advertise the skill", agent="amex"
+    )
 
 
 async def test_an_agent_task_failure_reaches_the_user_verbatim(new_run: NewRun) -> None:
     run = new_run(scripted([WORKING, TaskFailed("amex", "statement file is unreadable")]))
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
     assert (await run.runner.status(DANA, review_id)).status == ReviewStatus.FAILED
     events = await run.deps.events.list(review_id)
-    assert events[-1][1] == failed_event("amex statement file is unreadable")
+    assert events[-1][1] == failed_event(
+        ErrorCode.AGENT_FAILED, "amex statement file is unreadable", agent="amex"
+    )
 
 
 async def test_infrastructure_failure_hides_its_detail_and_logs_it(new_run: NewRun) -> None:
     run = new_run(BrokenCardClient())
     with structlog.testing.capture_logs() as logged:
-        review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+        review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
         await run.runner.drain()
 
     assert (await run.runner.status(DANA, review_id)).status == ReviewStatus.FAILED
     events = await run.deps.events.list(review_id)
-    assert events[-1][1] == failed_event("ConnectionError: see the server log")
+    assert events[-1][1] == failed_event(
+        ErrorCode.INTERNAL_ERROR, "an unexpected error; see the server log"
+    )
     [failure] = [entry for entry in logged if entry["log_level"] == "error"]
     assert "10.0.0.5" in str(failure["exc_info"])
 
 
 async def test_answering_a_run_that_does_not_settle_is_refused(new_run: NewRun) -> None:
     run = new_run(BlockedCardClient())
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
 
     with pytest.raises(ReviewConflictError, match="still running"):
         await run.runner.answer(DANA, review_id, {}, DANA_TOKEN)
@@ -254,7 +263,7 @@ async def test_unknown_review_is_not_found(new_run: NewRun) -> None:
 async def test_aclose_cancels_running_reviews(new_run: NewRun) -> None:
     client = BlockedCardClient()
     run = new_run(client)
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await asyncio.wait_for(client.entered.wait(), timeout=5)
 
     await run.runner.aclose()
@@ -279,7 +288,7 @@ async def test_fail_interrupted_fails_running_reviews_and_leaves_waiting_ones(
 
     assert (await run.deps.reviews.get("r-running")).status == ReviewStatus.FAILED
     assert await run.deps.events.list("r-running") == [
-        (1, failed_event(INTERRUPTED_MESSAGE))
+        (1, failed_event(ErrorCode.REVIEW_INTERRUPTED, INTERRUPTED_MESSAGE))
     ]
     assert (await run.deps.reviews.get("r-waiting")).status == ReviewStatus.WAITING
     assert await run.deps.events.list("r-waiting") == []
@@ -290,7 +299,7 @@ async def test_a_starting_replica_leaves_a_review_another_replica_runs(
 ) -> None:
     client = BlockedCardClient()
     run = new_run(client)
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await asyncio.wait_for(client.entered.wait(), timeout=5)
 
     await run.replica().fail_interrupted()
@@ -304,21 +313,22 @@ async def test_a_review_whose_replica_stopped_is_failed_by_the_next_startup(
 ) -> None:
     client = BlockedCardClient()
     run = new_run(client)
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await asyncio.wait_for(client.entered.wait(), timeout=5)
     await run.runner.aclose()
 
     await run.replica().fail_interrupted()
 
     assert (await run.runner.status(DANA, review_id)).status == ReviewStatus.FAILED
-    assert (await run.deps.events.list(review_id))[-1][1] == failed_event(INTERRUPTED_MESSAGE)
+    events = await run.deps.events.list(review_id)
+    assert events[-1][1] == failed_event(ErrorCode.REVIEW_INTERRUPTED, INTERRUPTED_MESSAGE)
 
 
 async def test_answers_reaching_two_replicas_at_once_resume_the_review_once(
     new_run: NewRun,
 ) -> None:
     run = new_run(scripted(UNKNOWN_MERCHANT), RoundTripReviews())
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
     replica = run.replica()
     answers = {CATEGORY_QUESTION: "dining"}
@@ -350,8 +360,8 @@ async def test_starts_reaching_two_replicas_at_once_stay_within_the_daily_limit(
         )
 
     outcomes = await asyncio.gather(
-        run.runner.start(DANA, MONTH, DANA_TOKEN),
-        run.replica().start(DANA, OTHER_MONTH, DANA_TOKEN),
+        run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN),
+        run.replica().start(DANA, OTHER_MONTH, LANGUAGE, DANA_TOKEN),
         return_exceptions=True,
     )
 
@@ -362,7 +372,7 @@ async def test_recategorizing_a_completed_review_reruns_it_to_a_new_report(
     new_run: NewRun,
 ) -> None:
     run = new_run(scripted(UNKNOWN_MERCHANT))
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
     await run.runner.answer(DANA, review_id, {CATEGORY_QUESTION: "dining"}, DANA_TOKEN)
     await run.runner.drain()
@@ -379,7 +389,7 @@ async def test_recategorizing_a_completed_review_reruns_it_to_a_new_report(
 
 async def test_recategorizing_a_review_that_is_not_completed_is_refused(new_run: NewRun) -> None:
     run = new_run(scripted(UNKNOWN_MERCHANT))
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
     with pytest.raises(ReviewConflictError, match="not completed"):
@@ -390,7 +400,7 @@ async def test_recategorizing_an_unknown_merchant_leaves_the_review_completed(
     new_run: NewRun,
 ) -> None:
     run = new_run(scripted([batch(GROCERIES), COMPLETED]))
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
     with pytest.raises(InvalidAnswersError) as rejected:
@@ -401,31 +411,31 @@ async def test_recategorizing_an_unknown_merchant_leaves_the_review_completed(
 
 async def test_a_month_with_a_standing_review_cannot_start_again(new_run: NewRun) -> None:
     run = new_run(scripted([batch(GROCERIES), COMPLETED]))
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
     with pytest.raises(MonthReviewedError) as refused:
-        await run.runner.start(DANA, MONTH, DANA_TOKEN)
+        await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     assert refused.value.review_id == review_id
 
 
 async def test_clearing_a_review_frees_its_month_and_hides_it(new_run: NewRun) -> None:
     run = new_run(scripted([batch(GROCERIES), COMPLETED], [batch(GROCERIES), COMPLETED]))
-    cleared_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    cleared_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
     await run.runner.clear(DANA, cleared_id)
 
     with pytest.raises(ReviewNotFoundError, match="was cleared"):
         await run.runner.status(DANA, cleared_id)
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
     assert (await run.runner.status(DANA, review_id)).status == ReviewStatus.COMPLETED
 
 
 async def test_a_running_review_cannot_be_cleared(new_run: NewRun) -> None:
     run = new_run(BlockedCardClient())
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
 
     with pytest.raises(ReviewConflictError, match="still running"):
         await run.runner.clear(DANA, review_id)
@@ -445,7 +455,7 @@ async def test_starts_beyond_the_daily_limit_are_refused_cleared_ones_included(
         await run.runner.clear(DANA, f"r-{n}")
 
     with pytest.raises(DailyLimitError) as refused:
-        await run.runner.start(DANA, MONTH, DANA_TOKEN)
+        await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     assert refused.value.next_start == now + timedelta(hours=1)
 
 
@@ -457,7 +467,7 @@ async def test_starts_older_than_the_window_do_not_count(new_run: NewRun) -> Non
             Review(f"r-{n}", DANA.id, f"2025-0{n + 1}", ReviewStatus.FAILED, stale)
         )
 
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
 
     assert (await run.runner.status(DANA, review_id)).status == ReviewStatus.RUNNING
 
@@ -466,7 +476,7 @@ async def test_the_month_view_names_the_standing_review_and_the_starts_left(
     new_run: NewRun,
 ) -> None:
     run = new_run(scripted([batch(GROCERIES), COMPLETED]))
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
     reviewed = await run.runner.month(DANA, MONTH)
@@ -492,7 +502,7 @@ async def test_the_month_view_says_when_the_next_start_is_allowed(new_run: NewRu
 
 async def test_another_persons_review_is_not_found_and_their_month_is_free(new_run: NewRun) -> None:
     run = new_run(scripted([batch(GROCERIES), COMPLETED], [batch(GROCERIES), COMPLETED]))
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
     with pytest.raises(ReviewNotFoundError):
@@ -501,7 +511,7 @@ async def test_another_persons_review_is_not_found_and_their_month_is_free(new_r
         await run.runner.clear(NOAM, review_id)
     assert (await run.runner.month(NOAM, MONTH)).review is None
 
-    theirs = await run.runner.start(NOAM, MONTH, NOAM_TOKEN)
+    theirs = await run.runner.start(NOAM, MONTH, LANGUAGE, NOAM_TOKEN)
     await run.runner.drain()
     assert theirs != review_id
     assert (await run.runner.status(NOAM, theirs)).status == ReviewStatus.COMPLETED
@@ -517,9 +527,9 @@ async def test_the_daily_limit_counts_each_persons_own_starts(new_run: NewRun) -
         )
 
     with pytest.raises(DailyLimitError):
-        await run.runner.start(DANA, MONTH, DANA_TOKEN)
+        await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     assert (await run.runner.month(NOAM, MONTH)).starts_left == DAILY_REVIEW_LIMIT
-    review_id = await run.runner.start(NOAM, MONTH, NOAM_TOKEN)
+    review_id = await run.runner.start(NOAM, MONTH, LANGUAGE, NOAM_TOKEN)
     assert (await run.runner.status(NOAM, review_id)).status == ReviewStatus.RUNNING
 
 
@@ -528,7 +538,7 @@ async def test_each_fetch_forwards_the_token_of_the_request_that_started_it(
 ) -> None:
     client = scripted(UNKNOWN_MERCHANT_AND_CODE, [batch(GROCERIES), COMPLETED])
     run = new_run(client)
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
     await run.runner.answer(
@@ -544,9 +554,9 @@ async def test_expected_charges_project_the_latest_earlier_reviews_standing_orde
 ) -> None:
     gym = make_tx(id="9", raw_merchant="וים קלאבס", category="health", standing_order=True)
     run = new_run(scripted([batch(GROCERIES, gym), COMPLETED], [batch(GROCERIES), COMPLETED]))
-    await run.runner.start(DANA, OTHER_MONTH, DANA_TOKEN)
+    await run.runner.start(DANA, OTHER_MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
     view = await run.runner.expected(DANA, review_id)
@@ -563,7 +573,7 @@ async def test_expected_charges_without_an_earlier_review_are_the_actual_totals(
     new_run: NewRun,
 ) -> None:
     run = new_run(scripted([batch(GROCERIES), COMPLETED]))
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
     view = await run.runner.expected(DANA, review_id)
@@ -578,7 +588,7 @@ async def test_expected_charges_of_a_review_that_is_not_completed_are_refused(
     new_run: NewRun,
 ) -> None:
     run = new_run(scripted(UNKNOWN_MERCHANT))
-    review_id = await run.runner.start(DANA, MONTH, DANA_TOKEN)
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
     with pytest.raises(ReviewConflictError, match="not completed"):

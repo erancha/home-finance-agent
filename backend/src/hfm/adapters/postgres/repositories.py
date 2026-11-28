@@ -7,8 +7,8 @@ Core building blocks:
   numbers never collide and a status change the event carries is checked against the locked row
   and written in the same transaction
 - PostgresMerchantMemory: per-user merchant key to category upserts
-- PostgresReportMemory: per-user prompt digest to report text, written once; a write forgets
-  the user's rows older than the retention it was built with
+- PostgresReportMemory: per-user prompt digest and language to report text, written once; a
+  write forgets the user's rows older than the retention it was built with
 
 Each call runs in its own session; a write commits before the call returns.
 """
@@ -32,7 +32,7 @@ from hfm.adapters.postgres.orm import (
 )
 from hfm.domain.errors import StaleStatusError
 from hfm.domain.events import ReviewEvent
-from hfm.domain.models import Review, ReviewStatus, StatusChange
+from hfm.domain.models import Language, Review, ReviewStatus, StatusChange
 
 UNIQUE_VIOLATION = "23505"
 
@@ -215,16 +215,19 @@ class PostgresReportMemory:
         self._sessions = sessions
         self._retention = retention
 
-    async def lookup(self, user_id: str, prompt: str) -> str | None:
+    async def lookup(self, user_id: str, prompt: str, language: Language) -> str | None:
         async with self._sessions() as session:
             return await session.scalar(
                 select(ReportMemoryRow.text).where(
                     ReportMemoryRow.user_id == user_id,
                     ReportMemoryRow.prompt_digest == _digest(prompt),
+                    ReportMemoryRow.language == language,
                 )
             )
 
-    async def remember(self, user_id: str, month: str, prompt: str, text: str) -> None:
+    async def remember(
+        self, user_id: str, month: str, prompt: str, language: Language, text: str
+    ) -> None:
         async with self._sessions.begin() as session:
             await session.execute(
                 delete(ReportMemoryRow).where(
@@ -236,6 +239,7 @@ class PostgresReportMemory:
                 ReportMemoryRow(
                     user_id=user_id,
                     prompt_digest=_digest(prompt),
+                    language=language,
                     month=month,
                     prompt=prompt,
                     text=text,

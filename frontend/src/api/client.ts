@@ -1,14 +1,22 @@
 /** Fired on window when the server answers 401: the sign-in ended, whatever the page was doing. */
 export const SIGNED_OUT_EVENT = 'hfm:signed-out'
 
+/**
+ * A failed API answer. The server's `detail` carries a stable `code` and the `params` that fill
+ * its translated text; `message` is the English text for logs. FastAPI's own validation 422
+ * (a list) has the frontend-only code `request-invalid`; an answer without a code, such as a
+ * proxy's bare 500, leaves `code` undefined.
+ */
 export class ApiException extends Error {
   readonly status: number
-  readonly detail: unknown
+  readonly code: string | undefined
+  readonly params: Record<string, unknown>
 
   constructor(status: number, detail: unknown) {
-    super(detailText(status, detail))
+    super(messageOf(status, detail))
     this.status = status
-    this.detail = detail
+    this.code = codeOf(detail)
+    this.params = paramsOf(detail)
   }
 }
 
@@ -16,34 +24,38 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-/** The 422 for an answer set names the question ids that are missing, unknown or invalid. */
-function rejectedAnswersText(detail: Record<string, unknown>): string | null {
-  const { missing, unknown, invalid } = detail
-  if (!Array.isArray(missing) || !Array.isArray(unknown) || !isRecord(invalid)) return null
-  const parts = [
-    missing.length > 0 && `missing ${missing.join(', ')}`,
-    unknown.length > 0 && `unknown ${unknown.join(', ')}`,
-    ...Object.entries(invalid).map(([id, reason]) => `${id}: ${String(reason)}`),
-  ].filter((part) => part !== false)
-  return `answers rejected: ${parts.join('; ')}`
+function codeOf(detail: unknown): string | undefined {
+  if (Array.isArray(detail)) return 'request-invalid'
+  return isRecord(detail) && typeof detail.code === 'string' ? detail.code : undefined
 }
 
-/** FastAPI's request validation 422 is a list of errors, each with a msg. */
-function validationText(detail: unknown[]): string {
-  const messages = detail.map((item) => (isRecord(item) ? String(item.msg) : String(item)))
-  return `request rejected: ${messages.join('; ')}`
+function paramsOf(detail: unknown): Record<string, unknown> {
+  if (!isRecord(detail) || typeof detail.code !== 'string') return {}
+  if (!isRecord(detail.params)) throw new Error(`error ${detail.code} carries no params`)
+  return detail.params
 }
 
-function detailText(status: number, detail: unknown): string {
+function messageOf(status: number, detail: unknown): string {
   if (typeof detail === 'string') return detail
-  if (Array.isArray(detail)) return validationText(detail)
   if (isRecord(detail) && typeof detail.message === 'string') return detail.message
-  const answers = isRecord(detail) ? rejectedAnswersText(detail) : null
-  return answers ?? `request failed with status ${status}`
+  return `request failed with status ${status}`
+}
+
+/** The request never got an answer: fetch itself rejected, as it does when the server cannot be
+ * reached. The rejection is kept as the cause. */
+export class NetworkError extends Error {
+  constructor(path: string, cause: unknown) {
+    super(`no answer from ${path}`, { cause })
+  }
 }
 
 async function send<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, init)
+  let response: Response
+  try {
+    response = await fetch(path, init)
+  } catch (e) {
+    throw new NetworkError(path, e)
+  }
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null)
     const detail =

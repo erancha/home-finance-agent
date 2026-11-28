@@ -56,6 +56,8 @@ class Settings(BaseSettings):
     agents. Relative to the working directory, the repo root on the host; compose sets this key to
     the path of the secret that holds the registry."""
     budget_config: Path = Path("config/budget.yaml")
+    categories_config: Path = Path("config/categories.json")
+    """Category names in both languages; the built page reads its own copy of the same file."""
     hfm_frontend_dist: Path | None = None
     redis_url: SecretStr | None = None
     """A Redis that carries live review events between replicas of this agent; unset, events

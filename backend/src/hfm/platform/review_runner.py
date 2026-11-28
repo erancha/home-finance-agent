@@ -1,9 +1,9 @@
 """Starts review graphs, resumes them with validated answers and reports their state.
 
 Core building blocks:
-- ReviewRunner: start, answer, recategorize, clear, status, expected and month for the API, each on
-  behalf of the signed-in person; every graph invocation runs as a background task so a request
-  returns as soon as the review is recorded
+- ReviewRunner: start, answer, recategorize, clear, status, expected, report and month for the
+  API, each on behalf of the signed-in person; every graph invocation runs as a background task
+  so a request returns as soon as the review is recorded
 - ReviewView: a review's record joined with what its checkpoint knows (questions, totals, report)
 - ExpectedView: a completed review's totals with the charges it still expects added
 - MonthView: whether a month has a standing review and whether a review may start now
@@ -59,12 +59,15 @@ from hfm.application.event_sink import ReviewEventSink
 from hfm.application.expected import expected_charges, with_expected
 from hfm.application.questions import validate_answers, validate_categories
 from hfm.application.reconcile import standing_orders
-from hfm.application.review_graph import ReviewState
+from hfm.application.report import Reports
+from hfm.application.review_graph import ReviewState, review_language
 from hfm.application.user_token import with_user_token
+from hfm.domain.error_codes import ErrorCode, error_payload
 from hfm.domain.errors import ReviewError, StaleStatusError
 from hfm.domain.events import REVIEW_FAILED, ReviewEvent
 from hfm.domain.models import (
     CategoryTotal,
+    Language,
     Review,
     ReviewStatus,
     StatusChange,
@@ -81,20 +84,27 @@ SETTLE_SECONDS = 30.0
 DAILY_REVIEW_LIMIT = 5
 REVIEW_LIMIT_WINDOW = timedelta(hours=24)
 
+UNEXPECTED_MESSAGE = "an unexpected error; see the server log"
+
 INTERRUPTED_MESSAGE = "interrupted by a server restart; clear the review and start it again"
 
 ReviewGraph = CompiledStateGraph[ReviewState, None, ReviewState, ReviewState]
 
 
 class ReviewNotFoundError(KeyError):
-    def __init__(self, review_id: str, reason: str = "does not exist") -> None:
+    def __init__(self, review_id: str, *, cleared: bool = False) -> None:
+        reason = "was cleared" if cleared else "does not exist"
         super().__init__(f"review {review_id!r} {reason}")
+        self.code = ErrorCode.REVIEW_CLEARED if cleared else ErrorCode.REVIEW_NOT_FOUND
         self.review_id = review_id
 
 
 class ReviewConflictError(Exception):
-    def __init__(self, review_id: str, status: ReviewStatus, reason: str) -> None:
+    def __init__(
+        self, code: ErrorCode, review_id: str, status: ReviewStatus, reason: str
+    ) -> None:
         super().__init__(f"review {review_id!r} is {status}: {reason}")
+        self.code = code
         self.review_id = review_id
         self.status = status
 
@@ -102,6 +112,7 @@ class ReviewConflictError(Exception):
 class MonthReviewedError(Exception):
     def __init__(self, month: str, review_id: str) -> None:
         super().__init__(f"{month} already has a review; clear it to start a new one")
+        self.code = ErrorCode.MONTH_REVIEWED
         self.month = month
         self.review_id = review_id
 
@@ -113,6 +124,8 @@ class DailyLimitError(Exception):
             f"{limit} reviews were started in the last {hours:g} hours; "
             f"the next can start at {next_start:%Y-%m-%d %H:%M} UTC"
         )
+        self.code = ErrorCode.DAILY_LIMIT
+        self.limit = limit
         self.next_start = next_start
 
 
@@ -161,6 +174,7 @@ class ReviewRunner:
         reviews: ReviewRepository,
         sink: ReviewEventSink,
         locks: Locks,
+        reports: Reports,
         settle_seconds: float = SETTLE_SECONDS,
         daily_limit: int = DAILY_REVIEW_LIMIT,
     ) -> None:
@@ -168,15 +182,17 @@ class ReviewRunner:
         self._reviews = reviews
         self._sink = sink
         self._locks = locks
+        self._reports = reports
         self._settle_seconds = settle_seconds
         self._daily_limit = daily_limit
         # Key: review id. Value: its invocation in flight on this replica; the strong reference
         # keeps it from being garbage-collected.
         self._runs: dict[str, asyncio.Task[None]] = {}
 
-    async def start(self, user: User, month: str, token: str) -> str:
-        """Raises MonthReviewedError when the person's month has a review that is not cleared,
-        and DailyLimitError when their window's starts are used up."""
+    async def start(self, user: User, month: str, language: Language, token: str) -> str:
+        """The report is written in the language. Raises MonthReviewedError when the person's
+        month has a review that is not cleared, and DailyLimitError when their window's starts
+        are used up."""
         async with self._locks.hold(_starts_key(user.id)):
             now = datetime.now(UTC)
             view = await self._month_view(user, month, now)
@@ -189,7 +205,9 @@ class ReviewRunner:
                 await self._reviews.add(
                     Review(review_id, user.id, month, ReviewStatus.RUNNING, now)
                 )
-        self._schedule(review_id, {"month": month, "user_id": user.id}, token, owner)
+        self._schedule(
+            review_id, {"month": month, "user_id": user.id, "language": language}, token, owner
+        )
         return review_id
 
     async def month(self, user: User, month: str) -> MonthView:
@@ -222,12 +240,19 @@ class ReviewRunner:
             settled, _ = await asyncio.wait({running}, timeout=self._settle_seconds)
             if not settled:
                 raise ReviewConflictError(
+                    ErrorCode.REVIEW_BUSY,
                     review_id,
                     ReviewStatus.RUNNING,
                     f"still running after {self._settle_seconds:g} s, not waiting for answers",
                 )
         async with self._owning(review_id) as owner:
-            await self._expect(user, review_id, ReviewStatus.WAITING, "not waiting for answers")
+            await self._expect(
+                user,
+                review_id,
+                ReviewStatus.WAITING,
+                ErrorCode.REVIEW_NOT_WAITING,
+                "not waiting for answers",
+            )
             snapshot = await self._graph.aget_state(_config(review_id))
             validate_answers(snapshot.values["questions"], answers)
             await self._set_running(review_id, ReviewStatus.WAITING)
@@ -242,7 +267,13 @@ class ReviewRunner:
         the review or an illegal category.
         """
         async with self._owning(review_id) as owner:
-            await self._expect(user, review_id, ReviewStatus.COMPLETED, "not completed")
+            await self._expect(
+                user,
+                review_id,
+                ReviewStatus.COMPLETED,
+                ErrorCode.REVIEW_NOT_COMPLETED,
+                "not completed",
+            )
             snapshot = await self._graph.aget_state(_config(review_id))
             chosen = validate_categories(snapshot.values["transactions"], categories)
             await self._set_running(review_id, ReviewStatus.COMPLETED)
@@ -256,7 +287,9 @@ class ReviewRunner:
         try:
             await self._reviews.clear(review_id, datetime.now(UTC))
         except StaleStatusError as stale:
-            raise ReviewConflictError(review_id, stale.status, "still running") from stale
+            raise ReviewConflictError(
+                ErrorCode.REVIEW_BUSY, review_id, stale.status, "still running"
+            ) from stale
 
     async def status(self, user: User, review_id: str) -> ReviewView:
         review = await self.review(user, review_id)
@@ -284,7 +317,9 @@ class ReviewRunner:
         of an earlier month; reads only saved reviews and reaches no card agent."""
         review = await self.review(user, review_id)
         if review.status != ReviewStatus.COMPLETED:
-            raise ReviewConflictError(review_id, review.status, "not completed")
+            raise ReviewConflictError(
+                ErrorCode.REVIEW_NOT_COMPLETED, review_id, review.status, "not completed"
+            )
         values = (await self._graph.aget_state(_config(review_id))).values
         actual: list[Transaction] = values["transactions"]
         base = await self._reviews.latest_completed_before(user.id, review.month)
@@ -301,6 +336,35 @@ class ReviewRunner:
             standing_orders=standing_orders([*actual, *expected]),
         )
 
+    async def report(self, user: User, review_id: str, language: Language) -> str:
+        """The completed review's report in the language. In its start language it is the text
+        the review wrote; in the other, that text translated once and read from the person's
+        report memory afterwards, so both say the same thing. Raises ReviewOutdatedError when the
+        review has no language, and ReviewError when the translation fails, whose detail stays
+        in the log."""
+        await self._expect(
+            user,
+            review_id,
+            ReviewStatus.COMPLETED,
+            ErrorCode.REVIEW_NOT_COMPLETED,
+            "not completed",
+        )
+        values = (await self._graph.aget_state(_config(review_id))).values
+        report: str = values["report"]
+        if language == review_language(values):
+            return report
+        prompt = self._reports.prompt(values)
+        # Without the lock, two switches at once would both translate, and the memory would
+        # refuse the second text for a prompt and language it already holds.
+        async with self._locks.hold(_reports_key(user.id)):
+            try:
+                return await self._reports.translated(
+                    user.id, values["month"], prompt, report, language
+                )
+            except Exception as error:
+                log.error("report translation failed", review_id=review_id, exc_info=error)
+                raise ReviewError(ErrorCode.INTERNAL_ERROR, UNEXPECTED_MESSAGE) from error
+
     async def fail_interrupted(self) -> None:
         """Fail every RUNNING review whose run lock no one holds; called before the runner serves.
 
@@ -314,7 +378,9 @@ class ReviewRunner:
                     continue
                 log.warning("failing a review interrupted by a restart", review_id=review.id)
                 try:
-                    await self._fail(review.id, INTERRUPTED_MESSAGE)
+                    await self._fail(
+                        review.id, error_payload(ErrorCode.REVIEW_INTERRUPTED, INTERRUPTED_MESSAGE)
+                    )
                 except StaleStatusError:
                     # Its run recorded its outcome between the listing and taking the lock.
                     continue
@@ -329,7 +395,7 @@ class ReviewRunner:
         if review.user_id != user.id:
             raise ReviewNotFoundError(review_id)
         if review.cleared_at is not None:
-            raise ReviewNotFoundError(review_id, "was cleared")
+            raise ReviewNotFoundError(review_id, cleared=True)
         return review
 
     async def drain(self) -> None:
@@ -357,7 +423,9 @@ class ReviewRunner:
         owner = AsyncExitStack()
         if not await owner.enter_async_context(self._locks.try_hold(_run_key(review_id))):
             await owner.aclose()
-            raise ReviewConflictError(review_id, ReviewStatus.RUNNING, "a run of it is in flight")
+            raise ReviewConflictError(
+                ErrorCode.REVIEW_BUSY, review_id, ReviewStatus.RUNNING, "a run of it is in flight"
+            )
         try:
             yield owner
         except BaseException:
@@ -365,11 +433,11 @@ class ReviewRunner:
             raise
 
     async def _expect(
-        self, user: User, review_id: str, status: ReviewStatus, reason: str
+        self, user: User, review_id: str, status: ReviewStatus, code: ErrorCode, reason: str
     ) -> None:
         review = await self.review(user, review_id)
         if review.status != status:
-            raise ReviewConflictError(review_id, review.status, reason)
+            raise ReviewConflictError(code, review_id, review.status, reason)
 
     async def _set_running(self, review_id: str, before: ReviewStatus) -> None:
         try:
@@ -377,7 +445,7 @@ class ReviewRunner:
         except StaleStatusError as stale:
             # The run lock keeps the status as read, so only a clear can have moved it on.
             assert stale.cleared, stale
-            raise ReviewNotFoundError(review_id, "was cleared") from stale
+            raise ReviewNotFoundError(review_id, cleared=True) from stale
 
     def _schedule(
         self,
@@ -407,15 +475,15 @@ class ReviewRunner:
                     )
             except Exception as error:
                 log.error("review failed", review_id=review_id, exc_info=error)
-                await self._fail(review_id, failure_message(error))
+                await self._fail(review_id, failure_payload(error))
                 return
             outcome = ReviewStatus.WAITING if result.interrupts else ReviewStatus.COMPLETED
             await self._sink.set_status(review_id, StatusChange(ReviewStatus.RUNNING, outcome))
 
-    async def _fail(self, review_id: str, message: str) -> None:
+    async def _fail(self, review_id: str, payload: dict[str, Any]) -> None:
         await self._sink.emit(
             review_id,
-            ReviewEvent(REVIEW_FAILED, {"message": message}),
+            ReviewEvent(REVIEW_FAILED, payload),
             StatusChange(ReviewStatus.RUNNING, ReviewStatus.FAILED),
         )
 
@@ -427,11 +495,11 @@ class ReviewRunner:
             log.error("review run crashed", exc_info=task.exception())
 
 
-def failure_message(error: Exception) -> str:
+def failure_payload(error: Exception) -> dict[str, Any]:
     """ReviewError messages are written for the user; any other error's detail stays in the log."""
     if isinstance(error, ReviewError):
-        return str(error)
-    return f"{type(error).__name__}: see the server log"
+        return error_payload(error.code, str(error), **error.params)
+    return error_payload(ErrorCode.INTERNAL_ERROR, UNEXPECTED_MESSAGE)
 
 
 def _run_key(review_id: str) -> str:
@@ -442,6 +510,11 @@ def _run_key(review_id: str) -> str:
 def _starts_key(user_id: str) -> str:
     """The lock one person's starts are checked under, so concurrent starts count each other."""
     return f"starts:{user_id}"
+
+
+def _reports_key(user_id: str) -> str:
+    """The lock one person's report translations are made under, so each is made once."""
+    return f"reports:{user_id}"
 
 
 def _config(review_id: str) -> RunnableConfig:

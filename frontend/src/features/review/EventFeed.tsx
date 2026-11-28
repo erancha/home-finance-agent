@@ -1,47 +1,35 @@
-import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ReviewEvent } from '../../api/types.ts'
 import { CollapsibleSection } from '../../components/CollapsibleSection.tsx'
 import { formatTimestamp } from '../../format.ts'
+import { i18n } from '../../i18n/index.ts'
 
-const INPUT_REQUIRED = 'TASK_STATE_INPUT_REQUIRED'
-
-const STATUS_TEXT = {
-  running: 'Resumed',
-  waiting: 'Waiting for answers',
-  completed: 'Review completed',
-} as const
-
-/** An agent's request for input is shown here alone; the question below offers only the action. */
-function statusText(state: string, text: string): ReactNode {
-  return state === INPUT_REQUIRED ? <span className="error">{text}</span> : text
+/** A state the page has no wording for reads as a generic label, never as its key. */
+function agentState(state: string): string {
+  const key = `agentState.${state}`
+  return i18n.exists(key) ? i18n.t(key) : i18n.t('agentState.unknown')
 }
 
-function describe(event: ReviewEvent): ReactNode {
+function describe(event: ReviewEvent): string {
   switch (event.type) {
     case 'agent.discovered':
-      return `Agent ${event.data.agent} discovered`
+      return i18n.t('feed.agentDiscovered', { agent: event.data.agent })
     case 'agent.status':
-      return event.data.text === null ? (
-        `${event.data.agent}: ${event.data.state}`
-      ) : (
-        <>
-          {event.data.agent}: {event.data.state} — {statusText(event.data.state, event.data.text)}
-        </>
-      )
+      return `${event.data.agent}: ${agentState(event.data.state)}`
     case 'transactions.batch':
-      return `${event.data.count} transactions from ${event.data.agent}`
+      return i18n.t('feed.transactionsBatch', { n: event.data.count, agent: event.data.agent })
     case 'review.question':
-      return `Question posed (${event.data.questions.length})`
+      return i18n.t('feed.questionPosed', { n: event.data.questions.length })
     case 'review.totals':
-      return 'Totals updated'
+      return i18n.t('feed.totalsUpdated')
     case 'review.writing':
-      return 'Writing the summary'
+      return i18n.t('feed.writing')
     case 'review.report':
-      return 'Report ready'
+      return i18n.t('feed.reportReady')
     case 'review.failed':
-      return 'Review failed'
+      return i18n.t('feed.failed')
     case 'review.status':
-      return STATUS_TEXT[event.data.status]
+      return i18n.t(`feed.status.${event.data.status}`)
   }
 }
 
@@ -53,10 +41,13 @@ interface Props {
   inProgress: boolean
 }
 
+/** Its lines are worded by `describe` in the current language, so the feed re-renders on a
+ * switch. */
 export function EventFeed({ events, working, inProgress }: Props) {
-  const spinner = <span className="spinner" role="status" aria-label="Working" />
+  const { t } = useTranslation()
+  const spinner = <span className="spinner" role="status" aria-label={t('feed.working')} />
   return (
-    <CollapsibleSection key={String(inProgress)} title="Progress" defaultCollapsed={!inProgress}>
+    <CollapsibleSection key={String(inProgress)} title={t('feed.title')} defaultCollapsed={!inProgress}>
       <ul className="feed">
         {events.map((event, index) => (
           <li key={index}>

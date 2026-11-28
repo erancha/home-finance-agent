@@ -1,30 +1,29 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { User } from '../../api/types.ts'
 import { SignInButton } from '../../auth/SignInButton.tsx'
 import { withBold } from '../../components/withBold.tsx'
-import {
-  APP_TAGLINE,
-  APP_TITLE,
-  INVITE_LINK,
-  INVITE_MARK,
-  LANDING_DETAILS,
-  LANDING_LEAD,
-  LANDING_STEPS,
-  LESS,
-  MORE,
-  SOURCE_LINK,
-} from './copy.ts'
+import { LanguageSwitcher } from '../../i18n/LanguageSwitcher.tsx'
+import { listOf } from '../../i18n/index.ts'
 import { whatsAppInviteUrl } from './invite.ts'
 
 const SOURCE_URL = 'https://github.com/erancha/home-finance-agent'
+/** The mark before the invite link, the same as the invite message's own. */
+const INVITE_MARK = '💬'
+
+interface Step {
+  title: string
+  text: string
+}
 
 /**
  * The signed-out page: one card in the middle of the page, under the tab's icon, the product name
  * and the tagline, that pitches the agent over the sign-in button, with a toggle that adds the
- * details. Links under the card invite a friend or open the source. Its markup is
- * loan-simulator's, which the shared landing.css styles.
+ * details. Links under the card invite a friend or open the source; the language switch sits
+ * under them. Its markup is loan-simulator's, which the shared landing.css styles.
  */
 export function Landing({ onSignedIn }: { onSignedIn: (user: User) => void }) {
+  const { t } = useTranslation()
   const [expanded, setExpanded] = useState(false)
   // Opening the sign-in explanation folds the details back, so one subject is open at a time.
   const foldOnExplain = (event: { target: EventTarget }) => {
@@ -36,17 +35,17 @@ export function Landing({ onSignedIn }: { onSignedIn: (user: User) => void }) {
       <div className="landing-card" onClick={foldOnExplain}>
         <h1 className="app-heading">
           {/* The same file as the tab's icon, so the two cannot drift apart; decorative. */}
-          <img className="app-icon" src="/favicon.svg" alt="" /> {APP_TITLE}
+          <img className="app-icon" src="/favicon.svg" alt="" /> {t('app.title')}
         </h1>
         {/* A sibling of the heading, so the heading's accessible name stays the bare title. */}
-        <p className="app-tagline landing-flash">{APP_TAGLINE}</p>
-        {LANDING_LEAD.map((line) => (
+        <p className="app-tagline landing-flash">{t('landing.tagline')}</p>
+        {listOf('landing.lead').map((line) => (
           <p key={line} className="landing-pitch">
             {withBold(line)}
           </p>
         ))}
         <ol className="landing-steps">
-          {LANDING_STEPS.map((step) => (
+          {listOf<Step>('landing.steps').map((step) => (
             <li key={step.title}>
               <span>
                 <strong>{step.title}</strong>: {step.text}
@@ -56,7 +55,7 @@ export function Landing({ onSignedIn }: { onSignedIn: (user: User) => void }) {
         </ol>
         {expanded && (
           <ul className="landing-details">
-            {LANDING_DETAILS.map((detail) => (
+            {listOf('landing.details').map((detail) => (
               <li key={detail}>{withBold(detail)}</li>
             ))}
           </ul>
@@ -67,7 +66,7 @@ export function Landing({ onSignedIn }: { onSignedIn: (user: User) => void }) {
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? LESS : MORE}
+          {expanded ? t('landing.less') : t('landing.more')}
         </button>
         <SignInButton onSignedIn={onSignedIn} />
       </div>
@@ -76,12 +75,15 @@ export function Landing({ onSignedIn }: { onSignedIn: (user: User) => void }) {
           <span className="link-mark" aria-hidden="true">
             {INVITE_MARK}
           </span>
-          {INVITE_LINK}
+          {t('landing.inviteLink')}
         </a>
         <a href={SOURCE_URL} target="_blank" rel="noreferrer">
-          {SOURCE_LINK}
+          {t('landing.sourceLink')}
         </a>
       </footer>
+      <div className="page-language">
+        <LanguageSwitcher />
+      </div>
     </main>
   )
 }

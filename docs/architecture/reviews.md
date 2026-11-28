@@ -37,7 +37,7 @@ flowchart TD
 | `pose` | Turns uncertain merchants and paused card agents into questions. |
 | `ask` | Pauses until the answers arrive, then remembers the chosen categories. |
 | `recategorize` | Applies categories chosen on a finished review, without fetching again. |
-| `report` | Has the model narrate the totals, or reuses the text it wrote for the same totals before. |
+| `report` | Has the model narrate the totals in the review's language, or reuses the text it wrote for the same totals in that language before. |
 
 Two loops run through the graph. The human loop pauses at `ask` for as long as it takes. The fetch
 loop returns to `fetch_agent` for every card agent whose question was answered "continue", and the

@@ -52,8 +52,10 @@ person may start a limited number of reviews per day, cleared ones included. A u
 the one-standing-review rule in the database as well, whichever replica receives the start.
 
 **Failures are readable.** A review error, such as an unreachable card agent or its failed task,
-reaches the person verbatim. Anything else is shown as its type with "see the server log" and is
-logged in full.
+is sent with its [error code](api.md#error-codes), its params and an English message for logs;
+the page words the code in the person's language and fills it from the params. Anything else is
+sent as `internal-error` with a message that only points to the server log, where it is logged
+in full.
 
 ## `migrate`
 

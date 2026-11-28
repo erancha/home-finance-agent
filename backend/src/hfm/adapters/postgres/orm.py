@@ -67,6 +67,8 @@ class ReportMemoryRow(Base):
     user_id: Mapped[str] = mapped_column(Text, primary_key=True)
     prompt_digest: Mapped[str] = mapped_column(Text, primary_key=True)
     """SHA-256 hex digest of the prompt, whose table of totals is too long to index as is."""
+    language: Mapped[str] = mapped_column(Text, primary_key=True)
+    """The language of the text; the prompt names none, so it is part of the key."""
     month: Mapped[str] = mapped_column(Text)
     """The reviewed month, so a row reads without parsing its prompt."""
     prompt: Mapped[str] = mapped_column(Text)

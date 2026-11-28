@@ -1,0 +1,227 @@
+{
+  "app": {
+    "title": "Home Finance Agent",
+    "checkingSession": "Checking who is signed in…",
+    "sessionCheckFailed": "The sign-in could not be checked: {{message}}"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "session": {
+    "signedInAs": "Signed in as {{name}}",
+    "signOut": "Sign out"
+  },
+  "landing": {
+    "tagline": "Card spending, reviewed by AI",
+    "lead": [
+      "**Where did this month's card money go?** The agent gathers every charge from your cards, sorts them into categories and sets them against your budget.",
+      "**It asks only what it cannot decide,** like a merchant it does not recognize, and remembers your answer for next month."
+    ],
+    "steps": [
+      {
+        "title": "Load your statements",
+        "text": "on each card's own page, signed in with the same Google account."
+      },
+      {
+        "title": "Pick a month and press start",
+        "text": "every card's charges come in as you watch."
+      },
+      {
+        "title": "Read the summary",
+        "text": "a pie of spending by category, and the totals against your budget in a few plain sentences."
+      }
+    ],
+    "details": [
+      "Works with **American Express Israel** and **Cal** cards, in shekels.",
+      "The totals are computed, **never guessed**: the AI only puts them into words.",
+      "A question **waits as long as it takes**, even across a restart.",
+      "A missing statement links straight to the card's page: load the file there, press **continue**, and the review goes on.",
+      "In a finished review, choose a category in the **spending pie** to list just its charges; moving a merchant to another category redoes the totals and the summary.",
+      "Mid-month, **Include expected charges** adds the standing orders and installments still to come, so you see where the month is heading.",
+      "Each person sees **only their own** reviews and statements."
+    ],
+    "more": "More",
+    "less": "Less",
+    "inviteLink": "Invite friends on WhatsApp",
+    "inviteMessage": [
+      "Hi! 👋 I got a recommendation for Home Finance Agent, an AI agent that reviews your monthly card spending.",
+      "💳 It gathers the month's charges from your American Express Israel and Cal cards, sorts them into categories and compares them with your budget.",
+      "💬 It asks only about what it cannot decide, and remembers your answers for next month.",
+      "Have a look:"
+    ],
+    "sourceLink": "Source code on GitHub"
+  },
+  "signIn": {
+    "button": "Sign in with Google",
+    "why": "Why sign in with Google?",
+    "closeExplanation": "Close the explanation",
+    "reasonsLead": "Signing in with Google is **safer and easier** than opening an account with a new password.",
+    "reasons": [
+      "**Google approves the sign-in.** Google gives the app only a confirmation of who you are, with no access to your data (emails, contacts and more).",
+      "**You stay in control:** you can disconnect the app at any time in your Google account's settings.",
+      "**No new password to remember,** and none that could leak from here: the app stores no passwords at all.",
+      "**Google's protections work for you:** two-step verification and alerts on a suspicious sign-in guard your sign-in here too."
+    ],
+    "googleExplanation": "Google's full explanation",
+    "googleExplanationLabel": "Google's full explanation (opens in a new tab)"
+  },
+  "review": {
+    "title": "Monthly card review",
+    "streamError": "Stream error: {{message}}",
+    "failed": "Review failed: {{message}}",
+    "includeExpected": "Include expected charges",
+    "noExpectedBasis": "No earlier month has a completed review to project from.",
+    "expectedBasis": "Expected charges are projected from {{month}}."
+  },
+  "month": {
+    "noAgents": "No card agents are connected yet.",
+    "registeredAgents": "Registered card agents: {{agents}}",
+    "billingMonth": "Billing month",
+    "clear": "Clear review",
+    "start": "Start review",
+    "hint": "The month the card is charged: October's statement mostly holds September's purchases.",
+    "hasReview": "This month has its review. Clear it to review the month again.",
+    "limitUsed": "All {{limit}} reviews of the last 24 hours are used; the next can start at {{time}}.",
+    "startsLeft": "{{left}} of {{limit}} reviews left in any 24 hours."
+  },
+  "feed": {
+    "title": "Progress",
+    "working": "Working",
+    "agentDiscovered": "Agent {{agent}} discovered",
+    "transactionsBatch": "{{n}} transactions from {{agent}}",
+    "questionPosed": "Question posed ({{n}})",
+    "totalsUpdated": "Totals updated",
+    "writing": "Writing the summary",
+    "reportReady": "Report ready",
+    "failed": "Review failed",
+    "status": {
+      "running": "Resumed",
+      "waiting": "Waiting for answers",
+      "completed": "Review completed"
+    }
+  },
+  "report": {
+    "title": "Report",
+    "translating": "Translating the report…"
+  },
+  "question": {
+    "title": "Questions",
+    "intro": "The card agent is unsure of these merchants. Categorize the ones you recognize; the rest keep the card agent's guess.",
+    "chargesAt": "Charges at {{merchant}}",
+    "categoryFor": "Category for {{merchant}}",
+    "notSureMixed": "Not sure: keep the card agents' categories",
+    "notSureUncategorized": "Not sure: leave uncategorized",
+    "notSureKeep": "Not sure: keep {{category}}",
+    "openStatements": "Open the {{agent}} statements page",
+    "signedInAgain": "Signed in again as {{name}}; now continue.",
+    "continue": "continue",
+    "columns": {
+      "date": "Date",
+      "card": "Card",
+      "statementText": "Statement text",
+      "amount": "Amount",
+      "details": "Details"
+    },
+    "reason": {
+      "statement-missing": "The card agent has no statement for this month. Load it on its statements page, then continue.",
+      "sign-in-required": "The card agent could not verify who you are. Sign in again, then continue."
+    },
+    "action": {
+      "skip": "skip {{agent}}"
+    }
+  },
+  "transactions": {
+    "title": "Raw transactions ({{total}})",
+    "titleFiltered": "Raw transactions: {{filters}} ({{shown}} of {{total}})",
+    "table": "Raw transactions",
+    "standingOrders": "standing orders",
+    "standingOrdersOnly": "Standing orders only",
+    "recategorizeHint": "A category chosen here applies to every charge of that merchant and is remembered.",
+    "categoryFor": "Category for {{merchant}} on {{date}}",
+    "expected": "expected",
+    "overruled": "{{confidence}} (overruled)",
+    "applyOne": "Apply categories (1 merchant)",
+    "applyMany": "Apply categories ({{n}} merchants)",
+    "apply": "Apply categories",
+    "columns": {
+      "date": "Date",
+      "agent": "Agent",
+      "merchant": "Merchant",
+      "amount": "Amount",
+      "details": "Details",
+      "category": "Category",
+      "confidence": "AI confidence"
+    }
+  },
+  "confidence": {
+    "high": "high",
+    "medium": "medium",
+    "low": "low"
+  },
+  "details": {
+    "installment": "{{number}} of {{total}}",
+    "abroad": "abroad",
+    "standingOrder": "standing order"
+  },
+  "totals": {
+    "title": "Totals",
+    "choose": "Choose a category to see only its transactions.",
+    "showing": "Showing the transactions of {{category}}; choose Totals to show all.",
+    "skipped": "Skipped: {{agents}}. Their spend is missing from the totals.",
+    "nothingSpent": "Nothing spent.",
+    "pie": "Spending by category: {{summary}}",
+    "category": "Category",
+    "spentLimit": "Spent / limit",
+    "share": "Share",
+    "overBudget": "over budget",
+    "noLimit": "no limit",
+    "total": "Total",
+    "totalWithExpected": "Total, with expected charges",
+    "standingOrders": "Standing orders",
+    "acrossCategories": "across categories"
+  },
+  "errors": {
+    "not-signed-in": "Sign in to continue.",
+    "sign-in-expired": "Your sign-in has expired; sign in again.",
+    "sign-in-invalid": "The sign-in could not be verified; sign in again.",
+    "review-not-found": "This review does not exist.",
+    "review-cleared": "This review was cleared.",
+    "review-busy": "The review is still running; try again when it stops.",
+    "review-not-waiting": "The review is not waiting for answers.",
+    "review-not-completed": "The review has not completed yet.",
+    "review-interrupted": "The review was interrupted by a server restart; clear it and start again.",
+    "review-outdated": "This review predates the language switch; clear it and start it again.",
+    "month-reviewed": "{{month}} already has a review. Clear it to review the month again.",
+    "daily-limit": "All {{limit}} reviews of the last 24 hours are used; the next can start at {{nextStart}}.",
+    "invalid-answers": "The answers were rejected: {{details}}.",
+    "no-agents": "No card agents are connected.",
+    "agent-not-configured": "Card agent {{agent}} is no longer configured.",
+    "agent-unusable": "Card agent {{agent}} could not be used: it is unreachable or does not follow the contract.",
+    "agent-failed": "Card agent {{agent}} failed.",
+    "agent-stream-incomplete": "Card agent {{agent}} stopped before it completed or asked for input.",
+    "internal-error": "An unexpected error occurred; the details are in the server log.",
+    "request-invalid": "The request was rejected.",
+    "unknown": "The request failed.",
+    "network": "Could not reach the server; check the connection and try again."
+  },
+  "errorParts": {
+    "missing": "missing {{ids}}",
+    "unknown": "unknown {{ids}}",
+    "invalid": "invalid {{ids}}"
+  },
+  "agentState": {
+    "TASK_STATE_SUBMITTED": "received",
+    "TASK_STATE_WORKING": "working",
+    "TASK_STATE_INPUT_REQUIRED": "asked for input",
+    "TASK_STATE_AUTH_REQUIRED": "asked for sign-in",
+    "TASK_STATE_COMPLETED": "completed",
+    "TASK_STATE_FAILED": "failed",
+    "TASK_STATE_CANCELED": "canceled",
+    "TASK_STATE_REJECTED": "rejected",
+    "unknown": "unknown state"
+  },
+  "streamErrors": {
+    "malformed-frame": "an update of type {{type}} could not be read",
+    "frame-without-sequence": "an update of type {{type}} has no sequence number"
+  }
+}

@@ -11,7 +11,7 @@ Core building blocks:
   cookie
 - router: /api/auth/config (the public client id), /api/auth/session (sign in, sign out),
   /api/auth/me (who is signed in)
-- register_error_handlers: a missing or bad token answers 401 with the reason
+- register_error_handlers: a missing or bad token answers 401 with a code and the reason
 """
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ from fastapi import APIRouter, Depends, FastAPI, Request, Response, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from hfm.domain.error_codes import ErrorCode, error_payload
 from hfm.domain.errors import InvalidTokenError
 from hfm.domain.models import User, VerifiedToken
 from hfm.platform.dependencies import Deps
@@ -35,6 +36,8 @@ router = APIRouter(prefix="/api/auth")
 
 class NotSignedInError(Exception):
     """The request carries no token at all."""
+
+    code = ErrorCode.NOT_SIGNED_IN
 
 
 @dataclass(frozen=True)
@@ -121,7 +124,7 @@ def register_error_handlers(app: FastAPI) -> None:
     async def unauthorized(request: Request, error: Exception) -> JSONResponse:
         assert isinstance(error, InvalidTokenError | NotSignedInError)
         return JSONResponse(
-            {"detail": str(error)},
+            {"detail": error_payload(error.code, str(error))},
             status_code=status.HTTP_401_UNAUTHORIZED,
             headers={"WWW-Authenticate": "Bearer"},
         )

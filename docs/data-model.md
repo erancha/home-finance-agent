@@ -36,6 +36,7 @@ erDiagram
   report_memory {
     text user_id PK "the person"
     text prompt_digest PK "SHA-256 of the prompt"
+    text language PK "he or en, the text's language"
     text month
     text prompt
     text text "what the model wrote"
@@ -94,10 +95,16 @@ home finance agent's own: the merchant text in lower case, without company suffi
 numbers, so no card agent has to share the rule.
 
 **Report memory** holds each report prompt of a person's recent reviews with the text the model
-wrote for it. The prompt is everything the model sees, so a review with the same totals, such as a
-repeated start or a category change undone, shows the remembered text without a model call. A
-changed number or a changed prompt in code gets a new text. Rows older than the retention period
-are forgotten when the person's next report is written.
+wrote for it, one row per language. The prompt is the table of totals and the instruction, naming
+no language, so a review with the same totals, such as a repeated start or a category change
+undone, shows the remembered text without a model call. A report is written in the review's start
+language; reading it in the other language translates it once into a second row under the same
+prompt, so switching back and forth asks no model. The key covers the totals table and its
+instruction only: a changed number, or a changed table or instruction in code, gets a new text,
+while the line naming the language, the translation instruction and the category names in
+`config/categories.json` are outside it, so a change to them reaches only texts not yet
+remembered. Rows older than the retention period are forgotten when the person's next report
+is written.
 
 **Connections** are checked before use, so a database restart fails only the requests in flight
 at that moment and the agent itself needs no restart.

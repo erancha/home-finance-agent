@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { User } from '../api/types.ts'
+import { failureText } from '../i18n/errorText.ts'
 import { useGoogleButton } from './GoogleSignIn.tsx'
 import { SignInReasons } from './SignInReasons.tsx'
 
@@ -11,6 +13,7 @@ import { SignInReasons } from './SignInReasons.tsx'
  * explanation is open, the whole area is framed as one panel.
  */
 export function SignInButton({ onSignedIn }: { onSignedIn: (user: User) => void }) {
+  const { t } = useTranslation()
   const [explained, setExplained] = useState(false)
   const shared = useRef<HTMLButtonElement>(null)
   const overlay = useRef<HTMLDivElement>(null)
@@ -53,12 +56,12 @@ export function SignInButton({ onSignedIn }: { onSignedIn: (user: User) => void 
         tabIndex={-1}
       >
         <span className="sign-in-mark" aria-hidden="true">G</span>
-        Sign in with Google
+        {t('signIn.button')}
       </button>
       <div ref={overlay} className="sign-in-google">
         <div ref={slot} />
       </div>
-      {error !== null && <p role="alert" className="error">{error}</p>}
+      {error !== null && <p role="alert" className="error">{failureText(error)}</p>}
       <SignInReasons open={explained} onOpenChange={setExplained} />
     </div>
   )

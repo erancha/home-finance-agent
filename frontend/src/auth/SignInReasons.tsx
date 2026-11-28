@@ -1,28 +1,15 @@
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { withBold } from '../components/withBold.tsx'
+import { listOf } from '../i18n/index.ts'
 
 // Google's help page "How Sign in with Google helps you share data safely". It carries no
 // language parameter, so Google answers in the visitor's own language.
 const GOOGLE_HELP_URL = 'https://support.google.com/accounts/answer/12921417'
-const LINK = "Google's full explanation"
-const LEAD =
-  'Signing in with Google is **safer and easier** than opening an account with a new password.'
 
-/**
- * The reasons; **marked** words show in bold. The first two answer the fear of handing the agent
- * access to a Google account, since a worried reader discounts advantages until then; the last
- * two argue the advantages.
- */
-const POINTS = [
-  `**Google approves the sign-in.** Google gives the app only a` +
-    ' confirmation of who you are, with no access to your data (emails, contacts and more).',
-  `**You stay in control:** you can disconnect the app at any time in your Google account's` +
-    ' settings.',
-  '**No new password to remember,** and none that could leak from here: the app stores no' +
-    ' passwords at all.',
-  "**Google's protections work for you:** two-step verification and alerts on a suspicious" +
-    ' sign-in guard your sign-in here too.',
-]
+// The reasons are `signIn.reasons` in the locale files; **marked** words show in bold. The first
+// two answer the fear of handing the agent access to a Google account, since a worried reader
+// discounts advantages until then; the last two argue the advantages.
 
 /**
  * The toggle under the landing page's sign-in button and the text it opens in place: why signing
@@ -38,6 +25,7 @@ export function SignInReasons({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const { t } = useTranslation()
   const toggle = useRef<HTMLButtonElement>(null)
   const text = useRef<HTMLDivElement>(null)
   // Opening scrolls down to the explanation's last line, which on a phone opens below the fold.
@@ -54,13 +42,13 @@ export function SignInReasons({
           aria-expanded={open}
           onClick={() => onOpenChange(!open)}
         >
-          Why sign in with Google?
+          {t('signIn.why')}
         </button>
         {open && (
           <button
             type="button"
             className="sign-in-why-close"
-            aria-label="Close the explanation"
+            aria-label={t('signIn.closeExplanation')}
             onClick={() => {
               onOpenChange(false)
               // The close button leaves with the text, so focus returns to what reopens it.
@@ -73,9 +61,9 @@ export function SignInReasons({
       </div>
       {open && (
         <div ref={text} className="sign-in-why-text">
-          <p>{withBold(LEAD)}</p>
+          <p>{withBold(t('signIn.reasonsLead'))}</p>
           <ul className="landing-details">
-            {POINTS.map((point) => (
+            {listOf('signIn.reasons').map((point) => (
               <li key={point}>{withBold(point)}</li>
             ))}
           </ul>
@@ -83,9 +71,9 @@ export function SignInReasons({
             href={GOOGLE_HELP_URL}
             target="_blank"
             rel="noreferrer"
-            aria-label={`${LINK} (opens in a new tab)`}
+            aria-label={t('signIn.googleExplanationLabel')}
           >
-            {LINK} <span aria-hidden="true">↗</span>
+            {t('signIn.googleExplanation')} <span aria-hidden="true">↗</span>
           </a>
         </div>
       )}

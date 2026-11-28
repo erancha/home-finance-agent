@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import categories from '../../../../config/categories.json'
 import contract from '../../../../docs/a2a-contract.md?raw'
-import { CATEGORY_MEANINGS } from './categoryMeanings.ts'
 
 /** The rows of the contract's taxonomy table: category to meaning. */
 function contractMeanings(): Record<string, string> {
@@ -9,10 +9,13 @@ function contractMeanings(): Record<string, string> {
   return Object.fromEntries(rows.map(([, category, meaning]) => [category, meaning]))
 }
 
-describe('CATEGORY_MEANINGS', () => {
-  it('is the taxonomy table of the A2A contract, word for word', () => {
+describe('category descriptions', () => {
+  it('the English ones are the taxonomy table of the A2A contract, word for word', () => {
     const meanings = contractMeanings()
     expect(Object.keys(meanings)).toHaveLength(14)
-    expect(CATEGORY_MEANINGS).toEqual(meanings)
+    const english = Object.fromEntries(
+      Object.entries(categories).map(([key, texts]) => [key, texts.en.description]),
+    )
+    expect(english).toEqual(meanings)
   })
 })

@@ -1,5 +1,9 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { t } from 'i18next'
+import { shekels } from '../../test/shekels.ts'
+import { categoryName } from '../../i18n/index.ts'
+import { formatDate } from '../../format.ts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as agentsApi from '../../api/agents.ts'
 import * as api from '../../api/reviews.ts'
@@ -28,6 +32,9 @@ const question = {
 const remoteQuestion = {
   id: 'remote:amex', kind: 'remote-input' as const, agent: 'amex', text: 'Enter the SMS code',
   reason: 'auth', link: null, actions: ['continue', 'skip'],
+}
+const unusable = {
+  code: 'agent-unusable', params: { agent: 'amex' }, message: 'amex does not advertise the skill',
 }
 const totals = {
   currency: 'ILS',
@@ -81,7 +88,7 @@ function emit(type: string, data: object, seq: number) {
 async function startReview() {
   const user = userEvent.setup()
   render(<ReviewPage />)
-  const start = screen.getByRole('button', { name: 'Start review' })
+  const start = screen.getByRole('button', { name: t('month.start') })
   await waitFor(() => expect(start).toBeEnabled())
   await user.click(start)
   await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1))
@@ -98,6 +105,7 @@ beforeEach(() => {
     return Promise.resolve({ id: 'r1' })
   })
   vi.mocked(api.answerReview).mockResolvedValue(undefined)
+  vi.mocked(api.fetchReport).mockResolvedValue('Budget review for 2026-09')
   vi.mocked(agentsApi.getAgents).mockResolvedValue({ agents: ['amex'] })
 })
 afterEach(() => {
@@ -110,13 +118,15 @@ describe('ReviewPage', () => {
   it('explains that no card agent is connected and offers no start', async () => {
     vi.mocked(agentsApi.getAgents).mockResolvedValue({ agents: [] })
     render(<ReviewPage />)
-    expect(await screen.findByRole('status')).toHaveTextContent('No card agents are connected yet.')
-    expect(screen.queryByRole('button', { name: 'Start review' })).toBeNull()
+    expect(await screen.findByRole('status')).toHaveTextContent(t('month.noAgents'))
+    expect(screen.queryByRole('button', { name: t('month.start') })).toBeNull()
   })
 
+  // Its simulated clicks and selections each re-render the whole page; on a loaded machine they
+  // pass the 5 s default, so this test gets three times that.
   it('runs a review from start to report on its events alone', async () => {
     const user = await startReview()
-    expect(api.startReview).toHaveBeenCalledWith(expect.stringMatching(/^\d{4}-\d{2}$/))
+    expect(api.startReview).toHaveBeenCalledWith(expect.stringMatching(/^\d{4}-\d{2}$/), 'he')
 
     emit('transactions.batch', {
       agent: 'amex', month: '2026-09', count: 1, transactions: [row],
@@ -124,27 +134,46 @@ describe('ReviewPage', () => {
     emit('review.question', { questions: [question] }, 2)
     expect(screen.queryByRole('combobox')).toBeNull()
     emit('review.status', { status: 'waiting' }, 3)
-    expect(screen.getByText('1 transactions from amex')).toBeInTheDocument()
-    expect(screen.queryByRole('table', { name: 'Raw transactions' })).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Raw transactions (1)' }))
-    const raw = screen.getByRole('table', { name: 'Raw transactions' })
+    expect(screen.getByText(t('feed.transactionsBatch', { n: 1, agent: 'amex' }))).toBeInTheDocument()
+    expect(screen.queryByRole('table', { name: t('transactions.table') })).toBeNull()
+    await user.click(screen.getByRole('button', { name: t('transactions.title', { total: 1 }) }))
+    const raw = screen.getByRole('table', { name: t('transactions.table') })
     expect(within(raw).getByText('שופרסל')).toHaveAttribute('dir', 'auto')
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Category for שופרסל' }), 'dining')
-    await user.click(screen.getByRole('button', { name: 'continue' }))
+    await user.selectOptions(screen.getByRole('combobox', { name: t('question.categoryFor', { merchant: 'שופרסל' }) }), 'dining')
+    await user.click(screen.getByRole('button', { name: t('question.continue') }))
     expect(api.answerReview).toHaveBeenCalledExactlyOnceWith('r1', { 'cat:שופרסל': 'dining' })
     await waitFor(() => expect(screen.queryByRole('combobox')).not.toBeInTheDocument())
 
-    const progress = () => screen.getByRole('button', { name: 'Progress' })
+    const progress = () => screen.getByRole('button', { name: t('feed.title') })
     expect(progress()).toHaveAttribute('aria-expanded', 'true')
     emit('review.status', { status: 'running' }, 4)
     emit('review.totals', totals, 5)
     emit('review.report', { text: 'Budget review for 2026-09' }, 6)
-    expect(screen.getByText('₪121 / ₪100')).toBeInTheDocument()
+    expect(screen.getByText(`${shekels('120.5')} / ${shekels('100')}`)).toBeInTheDocument()
     expect(screen.getByText('Budget review for 2026-09')).toBeInTheDocument()
     expect(progress()).toHaveAttribute('aria-expanded', 'true')
     emit('review.status', { status: 'completed' }, 7)
     expect(progress()).toHaveAttribute('aria-expanded', 'false')
+  }, 15_000)
+
+  it('names a review saved before languages in place of its report on a reload', async () => {
+    standing = { id: 'r1', status: 'completed' }
+    vi.mocked(api.fetchReport).mockRejectedValue(
+      new ApiException(409, {
+        code: 'review-outdated',
+        params: {},
+        message: 'the review has no language; clear it and start it again',
+      }),
+    )
+    render(<ReviewPage />)
+    await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1))
+    emit('review.totals', totals, 1)
+    emit('review.report', { text: 'Budget review for 2026-09' }, 2)
+    emit('review.status', { status: 'completed' }, 3)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(t('errors.review-outdated'))
+    expect(screen.queryByText('Budget review for 2026-09')).toBeNull()
   })
 
   it('keeps the raw transactions folded when a reload replays a review that already completed', async () => {
@@ -161,7 +190,7 @@ describe('ReviewPage', () => {
     emit('review.report', { text: 'Budget review for 2026-09' }, 7)
     emit('review.status', { status: 'completed' }, 8)
 
-    expect(await screen.findByRole('button', { name: 'Raw transactions (1)' }))
+    expect(await screen.findByRole('button', { name: t('transactions.title', { total: 1 }) }))
       .toHaveAttribute('aria-expanded', 'false')
   })
 
@@ -170,12 +199,16 @@ describe('ReviewPage', () => {
     emit('transactions.batch', { agent: 'amex', month: '2026-09', count: 1, transactions: [row] }, 1)
     emit('review.totals', totals, 2)
 
-    await user.click(screen.getByRole('button', { name: 'dining' }))
-    const filtered = screen.getByRole('button', { name: 'Raw transactions: dining (1 of 1)' })
+    await user.click(screen.getByRole('button', { name: categoryName('dining') }))
+    const filtered = screen.getByRole('button', {
+      name: t('transactions.titleFiltered', {
+        filters: categoryName('dining'), shown: 1, total: 1,
+      }),
+    })
     expect(filtered).toHaveAttribute('aria-expanded', 'true')
 
-    await user.click(screen.getByRole('button', { name: 'Totals' }))
-    expect(screen.getByRole('button', { name: 'Raw transactions (1)' }))
+    await user.click(screen.getByRole('button', { name: t('totals.title') }))
+    expect(screen.getByRole('button', { name: t('transactions.title', { total: 1 }) }))
       .toHaveAttribute('aria-expanded', 'true')
   })
 
@@ -186,28 +219,28 @@ describe('ReviewPage', () => {
     emit('transactions.batch', { agent: 'amex', month: '2026-09', count: 2, transactions: rows }, 1)
     emit('review.totals', { ...totals, standingOrders: '120.50' }, 2)
 
-    await user.click(screen.getByRole('button', { name: 'Standing orders' }))
-    expect(screen.getByRole('button', { name: 'Raw transactions: standing orders (1 of 2)' }))
+    await user.click(screen.getByRole('button', { name: t('totals.standingOrders') }))
+    expect(screen.getByRole('button', { name: t('transactions.titleFiltered', { filters: t('transactions.standingOrders'), shown: 1, total: 2 }) }))
       .toHaveAttribute('aria-expanded', 'true')
 
-    await user.click(screen.getByRole('checkbox', { name: 'Standing orders only' }))
-    expect(screen.getByRole('button', { name: 'Raw transactions (2)' })).toBeInTheDocument()
+    await user.click(screen.getByRole('checkbox', { name: t('transactions.standingOrdersOnly') }))
+    expect(screen.getByRole('button', { name: t('transactions.title', { total: 2 }) })).toBeInTheDocument()
   })
 
   it('recategorizes a merchant from the raw transactions once the review completed', async () => {
     const user = await startReview()
     emit('transactions.batch', { agent: 'amex', month: '2026-09', count: 1, transactions: [row] }, 1)
-    await user.click(screen.getByRole('button', { name: 'Raw transactions (1)' }))
+    await user.click(screen.getByRole('button', { name: t('transactions.title', { total: 1 }) }))
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
 
     emit('review.totals', totals, 2)
     emit('review.report', { text: 'Budget review for 2026-09' }, 3)
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
     emit('review.status', { status: 'completed' }, 4)
-    const category = screen.getByRole('combobox', { name: 'Category for שופרסל on 02/09/2026' })
+    const category = screen.getByRole('combobox', { name: t('transactions.categoryFor', { merchant: 'שופרסל', date: formatDate('2026-09-02') }) })
     expect(category).toHaveValue('dining')
     await user.selectOptions(category, 'groceries')
-    await user.click(screen.getByRole('button', { name: 'Apply categories (1 merchant)' }))
+    await user.click(screen.getByRole('button', { name: t('transactions.applyOne') }))
 
     expect(api.recategorizeReview).toHaveBeenCalledExactlyOnceWith('r1', { shufersal: 'groceries' })
     await waitFor(() => expect(screen.queryByRole('combobox')).not.toBeInTheDocument())
@@ -216,7 +249,7 @@ describe('ReviewPage', () => {
     emit('review.report', { text: 'Rewritten' }, 7)
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
     emit('review.status', { status: 'completed' }, 8)
-    expect(screen.getByRole('combobox', { name: /Category for/ })).toHaveValue('groceries')
+    expect(screen.getByRole('combobox', { name: /קטגוריה עבור/ })).toHaveValue('groceries')
     expect(screen.getByText('Rewritten')).toBeInTheDocument()
   })
 
@@ -237,28 +270,28 @@ describe('ReviewPage', () => {
     expect(FakeEventSource.last().url).toBe('/api/reviews/r1/events')
     emit('review.question', { questions: [question] }, 1)
 
-    expect(screen.getByRole('combobox', { name: 'Category for שופרסל' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Start review' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Clear review' })).toBeEnabled()
+    expect(screen.getByRole('combobox', { name: t('question.categoryFor', { merchant: 'שופרסל' }) })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: t('month.start') })).toBeNull()
+    expect(screen.getByRole('button', { name: t('month.clear') })).toBeEnabled()
   })
 
   it('hides the review once another month without one is picked', async () => {
     const user = await startReview()
     standing = null
-    const input = screen.getByLabelText('Billing month')
+    const input = screen.getByLabelText(t('month.billingMonth'))
     await user.clear(input)
     await user.type(input, '2020-01')
 
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Start review' })).toBeEnabled())
-    expect(screen.queryByRole('button', { name: 'Clear review' })).toBeNull()
+    await waitFor(() => expect(screen.getByRole('button', { name: t('month.start') })).toBeEnabled())
+    expect(screen.queryByRole('button', { name: t('month.clear') })).toBeNull()
     expect(new URLSearchParams(window.location.search).get('month')).toBe('2020-01')
   })
 
   it('shows why the month cannot be read', async () => {
     vi.mocked(api.getMonth).mockRejectedValue(new ApiException(500, 'Internal Server Error'))
     render(<ReviewPage />)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Internal Server Error')
-    expect(screen.getByRole('button', { name: 'Start review' })).toBeDisabled()
+    expect(await screen.findByRole('alert')).toHaveTextContent(t('errors.unknown'))
+    expect(screen.getByRole('button', { name: t('month.start') })).toBeDisabled()
   })
 
   it('shows a question posed again before the answer was acknowledged', async () => {
@@ -271,40 +304,50 @@ describe('ReviewPage', () => {
     const user = await startReview()
     emit('review.question', { questions: [remoteQuestion] }, 1)
     emit('review.status', { status: 'waiting' }, 2)
-    await user.click(screen.getByRole('button', { name: 'continue' }))
-    expect(screen.getByRole('button', { name: 'continue' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: t('question.continue') }))
+    expect(screen.getByRole('button', { name: t('question.continue') })).toBeDisabled()
 
     emit('review.status', { status: 'running' }, 3)
     emit('review.question', { questions: [remoteQuestion] }, 4)
     emit('review.status', { status: 'waiting' }, 5)
     await act(async () => acknowledge())
 
-    expect(screen.getByRole('button', { name: 'continue' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: t('question.continue') })).toBeEnabled()
   })
 
   it('shows a failure once, prominently', async () => {
     await startReview()
-    emit('review.failed', { message: 'agent unreachable' }, 1)
-    expect(screen.getByRole('alert')).toHaveTextContent('Review failed: agent unreachable')
-    expect(screen.getAllByText(/agent unreachable/)).toHaveLength(1)
+    emit('review.failed', unusable, 1)
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      t('review.failed', { message: t('errors.agent-unusable', { agent: 'amex' }) }),
+    )
+    expect(screen.getAllByText(/amex/)).toHaveLength(2)
+    expect(screen.queryByText(/does not advertise/)).toBeNull()
   })
 
   it('shows a malformed frame as a stream error', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     await startReview()
     act(() => FakeEventSource.last().emit('review.report', '{oops', '1'))
-    expect(screen.getByRole('alert')).toHaveTextContent('Stream error: malformed review.report frame')
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      t('review.streamError', {
+        message: t('streamErrors.malformed-frame', { type: 'review.report' }),
+      }),
+    )
     error.mockRestore()
   })
 
   it('shows a refused start', async () => {
-    vi.mocked(api.startReview).mockRejectedValue(new ApiException(429, '3 reviews were started'))
+    const detail = { code: 'month-reviewed', params: { month: '2026-09', reviewId: 'r9' }, message: 'x' }
+    vi.mocked(api.startReview).mockRejectedValue(new ApiException(409, detail))
     const user = userEvent.setup()
     render(<ReviewPage />)
-    const start = screen.getByRole('button', { name: 'Start review' })
+    const start = screen.getByRole('button', { name: t('month.start') })
     await waitFor(() => expect(start).toBeEnabled())
     await user.click(start)
-    expect(await screen.findByRole('alert')).toHaveTextContent('3 reviews were started')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      t('errors.month-reviewed', { month: '2026-09' }),
+    )
   })
 
   it('clears a review once it ended, offering Start again', async () => {
@@ -313,65 +356,67 @@ describe('ReviewPage', () => {
       return Promise.resolve()
     })
     const user = await startReview()
-    expect(screen.getByRole('button', { name: 'Clear review' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: t('month.clear') })).toBeDisabled()
 
-    emit('review.failed', { message: 'agent unreachable' }, 1)
-    await user.click(screen.getByRole('button', { name: 'Clear review' }))
+    emit('review.failed', unusable, 1)
+    await user.click(screen.getByRole('button', { name: t('month.clear') }))
 
     expect(api.clearReview).toHaveBeenCalledExactlyOnceWith('r1')
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Start review' })).toBeEnabled())
-    expect(screen.queryByText(/agent unreachable/)).toBeNull()
+    await waitFor(() => expect(screen.getByRole('button', { name: t('month.start') })).toBeEnabled())
+    expect(screen.queryByText(t('errors.agent-unusable', { agent: 'amex' }))).toBeNull()
   })
 
   it('shows the error text when answers are refused', async () => {
-    vi.mocked(api.answerReview).mockRejectedValue(new Error('review is running'))
+    vi.mocked(api.answerReview).mockRejectedValue(new ApiException(409, { code: 'review-not-waiting', params: {}, message: 'x' }))
     const user = await startReview()
     emit('review.question', { questions: [question] }, 1)
     emit('review.status', { status: 'waiting' }, 2)
     await user.selectOptions(screen.getByRole('combobox'), 'dining')
-    await user.click(screen.getByRole('button', { name: 'continue' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('review is running')
+    await user.click(screen.getByRole('button', { name: t('question.continue') }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(t('errors.review-not-waiting'))
   })
 
   it('adds the charges still expected to the rows and totals, and dims the report', async () => {
     vi.mocked(api.getExpected).mockResolvedValue(expected)
     const user = await completedReview()
-    const box = screen.getByRole('checkbox', { name: 'Include expected charges' })
+    const box = screen.getByRole('checkbox', { name: t('review.includeExpected') })
     const report = () => screen.getByText('Budget review for 2026-09').closest('section')
 
     await user.click(box)
 
     expect(api.getExpected).toHaveBeenCalledExactlyOnceWith('r1')
-    expect(await screen.findByText('Expected charges are projected from 2026-08.'))
+    expect(await screen.findByText(t('review.expectedBasis', { month: '2026-08' })))
       .toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Raw transactions (2)' }))
+    expect(screen.getByRole('button', { name: t('transactions.title', { total: 2 }) }))
       .toHaveAttribute('aria-expanded', 'true')
-    const raw = screen.getByRole('table', { name: 'Raw transactions' })
+    const raw = screen.getByRole('table', { name: t('transactions.table') })
     const [first] = within(raw).getAllByRole('row').slice(1)
     expect(first).toHaveClass('expected')
     expect(within(first).getByText('וים קלאבס')).toBeInTheDocument()
-    expect(within(first).getByText('high (overruled)')).toBeInTheDocument()
-    expect(within(raw).getByText('expected, standing order')).toBeInTheDocument()
+    expect(within(first).getByText(t('transactions.overruled', { confidence: t('confidence.high') }))).toBeInTheDocument()
+    expect(within(raw).getByText(`${t('transactions.expected')}, ${t('details.standingOrder')}`)).toBeInTheDocument()
     expect(screen.getAllByRole('combobox')).toHaveLength(1)
-    expect(screen.getByRole('button', { name: 'health' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Standing orders' }).closest('p'))
-      .toHaveTextContent('Standing orders ₪250 across categories')
+    expect(screen.getByRole('button', { name: categoryName('health') })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: t('totals.standingOrders') }).closest('p'))
+      .toHaveTextContent(
+        `${t('totals.standingOrders')} ${shekels('250')} ${t('totals.acrossCategories')}`,
+      )
     expect(report()).toHaveClass('out-of-sync')
 
     await user.click(box)
-    expect(screen.getByRole('button', { name: 'Raw transactions (1)' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'health' })).toBeNull()
+    expect(screen.getByRole('button', { name: t('transactions.title', { total: 1 }) })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: categoryName('health') })).toBeNull()
     expect(report()).not.toHaveClass('out-of-sync')
 
     await user.click(box)
-    expect(screen.getByRole('button', { name: 'Raw transactions (2)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: t('transactions.title', { total: 2 }) })).toBeInTheDocument()
     expect(api.getExpected).toHaveBeenCalledOnce()
   })
 
   it('asks again for the expected charges once the totals changed', async () => {
     vi.mocked(api.getExpected).mockResolvedValue(expected)
     const user = await completedReview()
-    await user.click(screen.getByRole('checkbox', { name: 'Include expected charges' }))
+    await user.click(screen.getByRole('checkbox', { name: t('review.includeExpected') }))
     await waitFor(() => expect(api.getExpected).toHaveBeenCalledOnce())
 
     emit('review.status', { status: 'running' }, 5)
@@ -387,8 +432,8 @@ describe('ReviewPage', () => {
       standingOrders: '0.00',
     })
     const user = await completedReview()
-    await user.click(screen.getByRole('checkbox', { name: 'Include expected charges' }))
-    expect(await screen.findByText('No earlier month has a completed review to project from.'))
+    await user.click(screen.getByRole('checkbox', { name: t('review.includeExpected') }))
+    expect(await screen.findByText(t('review.noExpectedBasis')))
       .toBeInTheDocument()
   })
 
@@ -402,13 +447,13 @@ describe('ReviewPage', () => {
     expect(api.getExpected).not.toHaveBeenCalled()
     emit('review.status', { status: 'completed' }, 4)
 
-    const box = screen.getByRole('checkbox', { name: 'Include expected charges' })
+    const box = screen.getByRole('checkbox', { name: t('review.includeExpected') })
     expect(box).toBeChecked()
-    expect(await screen.findByRole('button', { name: 'Raw transactions (2)' }))
+    expect(await screen.findByRole('button', { name: t('transactions.title', { total: 2 }) }))
       .toHaveAttribute('aria-expanded', 'true')
 
     await user.click(box)
     expect(box).not.toBeChecked()
-    expect(screen.getByRole('button', { name: 'Raw transactions (1)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: t('transactions.title', { total: 1 }) })).toBeInTheDocument()
   })
 })

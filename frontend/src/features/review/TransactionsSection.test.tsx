@@ -1,6 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { t } from 'i18next'
+import { formatDate, formatShekels } from '../../format.ts'
+import { shekels } from '../../test/shekels.ts'
+import { categoryName } from '../../i18n/index.ts'
 import type { ReviewEvent, TotalsData, Transaction } from '../../api/types.ts'
 import { TransactionsSection } from './TransactionsSection.tsx'
 
@@ -41,15 +45,15 @@ describe('TransactionsSection', () => {
         picks={0}
       />,
     )
-    const toggle = screen.getByRole('button', { name: 'Raw transactions (2)' })
+    const toggle = screen.getByRole('button', { name: t('transactions.title', { total: 2 }) })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByRole('table')).toBeNull()
 
     fireEvent.click(toggle)
 
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(3)
-    expect(screen.getAllByText('uncategorized')).toHaveLength(2)
-    expect(screen.getAllByText('₪1,121')).toHaveLength(2)
+    expect(screen.getAllByText(categoryName('uncategorized'))).toHaveLength(2)
+    expect(screen.getAllByText(shekels('1121'))).toHaveLength(2)
   })
 
   it('lists the rows of every card agent together by purchase date', () => {
@@ -97,7 +101,9 @@ describe('TransactionsSection', () => {
     )
     const cells = within(screen.getAllByRole('row')[1]).getAllByRole('cell')
     expect(cells.map((c) => c.textContent)).toEqual([
-      '02/09/2026', 'amex', 'שופרסל', '₪1,121', '3 of 10', 'uncategorized', 'low',
+      formatDate('2026-09-02'), 'amex', 'שופרסל', formatShekels('1121'),
+      t('details.installment', { number: 3, total: 10 }), categoryName('uncategorized'),
+      t('confidence.low'),
     ])
     expect(cells[2]).toHaveAttribute('title', 'SHUFERSAL 12')
     expect(cells[6]).toHaveClass('confidence-low')
@@ -115,8 +121,8 @@ describe('TransactionsSection', () => {
         inProgress
         picks={0}
       />)
-    fireEvent.click(screen.getByRole('button', { name: 'Raw transactions (1)' }))
-    expect(screen.getByText('dining')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: t('transactions.title', { total: 1 }) }))
+    expect(screen.getByText(categoryName('dining'))).toBeInTheDocument()
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   })
 
@@ -136,17 +142,17 @@ describe('TransactionsSection', () => {
         picks={0}
       />,
     )
-    await user.click(screen.getByRole('button', { name: 'Raw transactions (2)' }))
-    const apply = screen.getByRole('button', { name: 'Apply categories' })
+    await user.click(screen.getByRole('button', { name: t('transactions.title', { total: 2 }) }))
+    const apply = screen.getByRole('button', { name: t('transactions.apply') })
     expect(apply).toBeDisabled()
 
     const [first, second] = screen.getAllByRole('combobox')
     await user.selectOptions(first, 'groceries')
     expect(second).toHaveValue('groceries')
-    await user.click(screen.getByRole('button', { name: 'Apply categories (1 merchant)' }))
+    await user.click(screen.getByRole('button', { name: t('transactions.applyOne') }))
 
     expect(onRecategorize).toHaveBeenCalledExactlyOnceWith({ shufersal: 'groceries' })
-    expect(screen.getByRole('button', { name: 'Apply categories' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: t('transactions.apply') })).toBeDisabled()
   })
 
   it('moves focus to the apply button and sweeps its edge on every category change', async () => {
@@ -164,19 +170,19 @@ describe('TransactionsSection', () => {
         picks={0}
       />,
     )
-    await user.click(screen.getByRole('button', { name: 'Raw transactions (2)' }))
-    const idle = screen.getByRole('button', { name: 'Apply categories' })
+    await user.click(screen.getByRole('button', { name: t('transactions.title', { total: 2 }) }))
+    const idle = screen.getByRole('button', { name: t('transactions.apply') })
     expect(idle).not.toHaveClass('border-sweep')
     expect(idle).not.toHaveFocus()
 
     const [first, second] = screen.getAllByRole('combobox')
     await user.selectOptions(first, 'groceries')
-    const once = screen.getByRole('button', { name: 'Apply categories (1 merchant)' })
+    const once = screen.getByRole('button', { name: t('transactions.applyOne') })
     expect(once).toHaveClass('border-sweep')
     expect(once).toHaveFocus()
 
     await user.selectOptions(second, 'groceries')
-    const twice = screen.getByRole('button', { name: 'Apply categories (2 merchants)' })
+    const twice = screen.getByRole('button', { name: t('transactions.applyMany', { n: 2 }) })
     expect(twice).not.toBe(once)
     expect(twice).toHaveClass('border-sweep')
     expect(twice).toHaveFocus()
@@ -198,12 +204,12 @@ describe('TransactionsSection', () => {
         picks={0}
       />,
     )
-    await user.click(screen.getByRole('button', { name: 'Raw transactions (1)' }))
+    await user.click(screen.getByRole('button', { name: t('transactions.title', { total: 1 }) }))
     await user.selectOptions(screen.getByRole('combobox'), 'groceries')
-    await user.click(screen.getByRole('button', { name: 'Apply categories (1 merchant)' }))
+    await user.click(screen.getByRole('button', { name: t('transactions.applyOne') }))
 
     expect(screen.getByRole('combobox')).toHaveValue('groceries')
-    expect(screen.getByRole('button', { name: 'Apply categories (1 merchant)' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: t('transactions.applyOne') })).toBeEnabled()
   })
 
   it('opens on a chosen category and lists only the rows the totals counted under it', () => {
@@ -224,7 +230,7 @@ describe('TransactionsSection', () => {
         picks={1}
       />,
     )
-    const toggle = screen.getByRole('button', { name: 'Raw transactions: transport (1 of 3)' })
+    const toggle = screen.getByRole('button', { name: t('transactions.titleFiltered', { filters: categoryName('transport'), shown: 1, total: 3 }) })
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(2)
     expect(screen.getByText('Gett')).toBeInTheDocument()
@@ -246,12 +252,12 @@ describe('TransactionsSection', () => {
         picks={1}
       />,
     )
-    expect(screen.getByRole('button', { name: 'Raw transactions: standing orders (1 of 2)' }))
+    expect(screen.getByRole('button', { name: t('transactions.titleFiltered', { filters: t('transactions.standingOrders'), shown: 1, total: 2 }) }))
       .toBeInTheDocument()
     expect(screen.getByText('וים קלאבס')).toBeInTheDocument()
     expect(screen.queryByText('שופרסל')).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Standing orders only' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: t('transactions.standingOrdersOnly') }))
     expect(onStandingOrders).toHaveBeenCalledExactlyOnceWith(false)
   })
 
@@ -261,12 +267,12 @@ describe('TransactionsSection', () => {
       onStandingOrders: vi.fn(), inProgress: true, picks: 0,
     }
     const { rerender } = render(<TransactionsSection events={[batch(row)]} {...props} />)
-    expect(screen.getByRole('button', { name: 'Raw transactions (1)' }))
+    expect(screen.getByRole('button', { name: t('transactions.title', { total: 1 }) }))
       .toHaveAttribute('aria-expanded', 'false')
 
     const unsure: Transaction = { ...sameMerchant, confidence: 'low' }
     rerender(<TransactionsSection events={[batch(row), batch(unsure)]} {...props} />)
-    const toggle = screen.getByRole('button', { name: 'Raw transactions (2)' })
+    const toggle = screen.getByRole('button', { name: t('transactions.title', { total: 2 }) })
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
 
     fireEvent.click(toggle)
@@ -277,7 +283,7 @@ describe('TransactionsSection', () => {
         inProgress={false}
       />,
     )
-    expect(screen.getByRole('button', { name: 'Raw transactions (2)' }))
+    expect(screen.getByRole('button', { name: t('transactions.title', { total: 2 }) }))
       .toHaveAttribute('aria-expanded', 'false')
   })
 
@@ -295,7 +301,7 @@ describe('TransactionsSection', () => {
         picks={0}
       />,
     )
-    expect(screen.getByRole('button', { name: 'Raw transactions (1)' }))
+    expect(screen.getByRole('button', { name: t('transactions.title', { total: 1 }) }))
       .toHaveAttribute('aria-expanded', 'false')
   })
 
@@ -314,7 +320,7 @@ describe('TransactionsSection', () => {
         picks={1}
       />,
     )
-    const cell = screen.getByRole('cell', { name: 'low (overruled)' })
+    const cell = screen.getByRole('cell', { name: t('transactions.overruled', { confidence: t('confidence.low') }) })
     expect(cell).not.toHaveClass('confidence-low')
   })
 
@@ -333,7 +339,7 @@ describe('TransactionsSection', () => {
         picks={0}
       />,
     )
-    expect(screen.getByRole('button', { name: 'Raw transactions (1)' }))
+    expect(screen.getByRole('button', { name: t('transactions.title', { total: 1 }) }))
       .toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText('וים קלאבס').closest('tr')).toHaveClass('expected')
   })

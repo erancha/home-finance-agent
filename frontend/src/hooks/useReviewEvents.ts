@@ -6,7 +6,13 @@ interface Stream {
   reviewId: string
   events: SequencedEvent[]
   lastEventId: string | null
-  streamError: string | null
+  streamError: StreamError | null
+}
+
+/** A frame the page could not use; the page words the code and names the event type. */
+export interface StreamError {
+  code: 'malformed-frame' | 'frame-without-sequence'
+  type: ReviewEventType
 }
 
 function parseSeq(lastEventId: string): number | null {
@@ -43,13 +49,13 @@ export function useReviewEvents(reviewId: string | null) {
         data = JSON.parse(frame.data)
       } catch (error) {
         console.error(`malformed ${type} frame`, frame.data, error)
-        update((current) => ({ ...current, streamError: `malformed ${type} frame` }))
+        update((current) => ({ ...current, streamError: { code: 'malformed-frame', type } }))
         return
       }
       const seq = parseSeq(frame.lastEventId)
       if (seq === null) {
         console.error(`${type} frame without a sequence number`, frame.lastEventId)
-        update((current) => ({ ...current, streamError: `${type} frame without a sequence number` }))
+        update((current) => ({ ...current, streamError: { code: 'frame-without-sequence', type } }))
         return
       }
       const event = { type, data, seq } as SequencedEvent

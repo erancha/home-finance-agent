@@ -9,8 +9,12 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
+from typing import Literal
 
 from hfm.domain.taxonomy import UNCATEGORIZED
+
+Language = Literal["he", "en"]
+"""The languages the person can read the agent in; Hebrew is the default."""
 
 
 @dataclass(frozen=True)

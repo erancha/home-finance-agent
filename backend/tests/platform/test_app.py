@@ -19,7 +19,7 @@ from hfm.platform.config import Settings
 from hfm.platform.db import build_engine, session_factory
 from hfm.platform.review_runner import INTERRUPTED_MESSAGE, ReviewRunner
 from tests.auth_keys import CLIENT_ID, PUBLIC_PEM, sign
-from tests.platform.support import DANA, MONTH, OTHER_MONTH, app_deps, scripted
+from tests.platform.support import DANA, MONTH, OTHER_MONTH, app_deps, scripted, start_body
 
 REPO_CONFIG = Path(__file__).resolve().parents[3] / "config"
 
@@ -58,6 +58,7 @@ def settings(
         hfm_e2e=True,
         card_agents_file=registry,
         budget_config=REPO_CONFIG / "budget.example.yaml",
+        categories_config=REPO_CONFIG / "categories.json",
         google_client_id=CLIENT_ID,
         auth_public_key_file=public_key,
         **extra,
@@ -118,7 +119,7 @@ def test_production_wiring_records_a_failed_review_in_postgres(
         assert client.get("/api/auth/me").status_code == 401
         signed_in = client.post("/api/auth/session", json={"credential": sign()})
         assert signed_in.json()["email"] == "dana@example.com"
-        review_id = client.post("/api/reviews", json={"month": MONTH}).json()["id"]
+        review_id = client.post("/api/reviews", json=start_body(MONTH)).json()["id"]
         app = client.app
         assert isinstance(app, FastAPI)
         runner: ReviewRunner = app.state.runner
@@ -153,6 +154,7 @@ async def test_startup_fails_a_review_a_stopped_server_left_running(
     assert view["status"] == "failed"
     [(seq, event)] = events
     assert (seq, event.type, event.data["message"]) == (1, REVIEW_FAILED, INTERRUPTED_MESSAGE)
+    assert event.data["code"] == "review-interrupted"
     datetime.fromisoformat(event.data["at"])
 
 

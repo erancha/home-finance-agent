@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { t } from 'i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as auth from './api/auth.ts'
-import { ApiException, SIGNED_OUT_EVENT } from './api/client.ts'
+import { ApiException, NetworkError, SIGNED_OUT_EVENT } from './api/client.ts'
 import type { User } from './api/types.ts'
 import { App } from './App.tsx'
 import { FakeGoogleIdentity } from './test/fakeGoogle.ts'
@@ -31,7 +32,7 @@ describe('App', () => {
     vi.mocked(auth.me).mockResolvedValue(dana)
     render(<App />)
     expect(await screen.findByText('the review page')).toBeInTheDocument()
-    expect(screen.getByText('Signed in as dana@example.com')).toBeInTheDocument()
+    expect(screen.getByText(t('session.signedInAs', { name: 'dana@example.com' }))).toBeInTheDocument()
   })
 
   it("offers Google's button to a stranger and signs them in with its credential", async () => {
@@ -56,7 +57,7 @@ describe('App', () => {
     const google = await screen.findByRole('button', { name: 'Sign in with Google' })
     const area = container.querySelector('main.landing > .landing-card > .sign-in') as HTMLElement
     const shared = area.querySelector(':scope > button.sign-in-button') as HTMLElement
-    expect(shared).toHaveTextContent('GSign in with Google')
+    expect(shared).toHaveTextContent(`G${t('signIn.button')}`)
     // The shared button only shows; Google's own button, laid over it, takes the click.
     expect(shared).toHaveAttribute('aria-hidden', 'true')
     expect(shared).toHaveAttribute('tabindex', '-1')
@@ -67,9 +68,9 @@ describe('App', () => {
     vi.mocked(auth.me).mockRejectedValue(notSignedIn)
     const { container } = render(<App />)
 
-    const heading = await screen.findByRole('heading', { level: 1, name: 'Home Finance Agent' })
+    const heading = await screen.findByRole('heading', { level: 1, name: t('app.title') })
     expect(heading.querySelector('img.app-icon')).toHaveAttribute('src', '/favicon.svg')
-    expect(screen.getByText('Card spending, reviewed by AI')).toHaveClass(
+    expect(screen.getByText(t('landing.tagline'))).toHaveClass(
       'app-tagline',
     )
     // The build makes no stamp, so no line names the build.
@@ -77,7 +78,7 @@ describe('App', () => {
     expect(container.querySelectorAll('.landing-pitch')).toHaveLength(2)
     expect(container.querySelectorAll('.landing-steps > li')).toHaveLength(3)
     expect(container.querySelectorAll('.landing-steps > li')[2]).toHaveTextContent(
-      /^Read the summary: a pie of spending by category/,
+      /^קראו את הסיכום: עוגה של ההוצאות לפי קטגוריה/,
     )
   })
 
@@ -86,22 +87,22 @@ describe('App', () => {
     const user = userEvent.setup()
     const { container } = render(<App />)
 
-    const more = await screen.findByRole('button', { name: 'More' })
+    const more = await screen.findByRole('button', { name: t('landing.more') })
     expect(more).toHaveAttribute('aria-expanded', 'false')
     expect(container.querySelector('.landing-card > .landing-details')).toBeNull()
     await user.click(more)
 
-    const less = screen.getByRole('button', { name: 'Less' })
+    const less = screen.getByRole('button', { name: t('landing.less') })
     expect(less).toHaveAttribute('aria-expanded', 'true')
     const details = container.querySelector('.landing-card > .landing-details') as HTMLElement
     expect(details.nextElementSibling).toBe(less)
-    expect(within(details).getByText(/never guessed/)).toBeInTheDocument()
+    expect(within(details).getByText(/מנוחשים/)).toBeInTheDocument()
   })
 
   it('opening the sign-in explanation folds the details back', async () => {
     vi.mocked(auth.me).mockRejectedValue(notSignedIn)
     render(<App />)
-    const more = await screen.findByRole('button', { name: 'More' })
+    const more = await screen.findByRole('button', { name: t('landing.more') })
     fireEvent.click(more)
     fireEvent.click(document.querySelector('.sign-in-why') as HTMLElement)
     expect(document.querySelector('.landing-card > .landing-details')).toBeNull()
@@ -116,16 +117,16 @@ describe('App', () => {
     const footer = container.querySelector('main.landing > footer.landing-links') as HTMLElement
     const [invite, source, ...rest] = within(footer).getAllByRole('link')
     expect(rest).toHaveLength(0)
-    expect(invite).toHaveAccessibleName('Invite friends on WhatsApp')
+    expect(invite).toHaveAccessibleName(t('landing.inviteLink'))
     expect(invite.querySelector('.link-mark')).toHaveTextContent('💬')
     expect(invite).toHaveAttribute('target', '_blank')
     expect(invite).toHaveAttribute('rel', 'noreferrer')
     const url = new URL(invite.getAttribute('href') as string)
     expect(`${url.origin}${url.pathname}`).toBe('https://wa.me/')
     const paragraphs = (url.searchParams.get('text') as string).split('\n\n')
-    expect(paragraphs[0]).toMatch(/^Hi! 👋 I got a recommendation for Home Finance Agent/)
+    expect(paragraphs[0]).toMatch(/^היי! 👋 קיבלתי המלצה על סוכן הכספים הביתי/)
     expect(paragraphs[paragraphs.length - 1]).toMatch(new RegExp(`\n${window.location.origin}$`))
-    expect(source).toHaveAccessibleName('Source code on GitHub')
+    expect(source).toHaveAccessibleName(t('landing.sourceLink'))
     expect(source).toHaveAttribute('href', 'https://github.com/erancha/home-finance-agent')
     expect(source).toHaveAttribute('target', '_blank')
     expect(source).toHaveAttribute('rel', 'noreferrer')
@@ -133,12 +134,12 @@ describe('App', () => {
 
   it('shows why a sign-in was refused', async () => {
     vi.mocked(auth.me).mockRejectedValue(notSignedIn)
-    vi.mocked(auth.signIn).mockRejectedValue(new ApiException(401, 'the sign-in has expired'))
+    vi.mocked(auth.signIn).mockRejectedValue(new ApiException(401, { code: 'sign-in-expired', params: {}, message: 'expired' }))
     const user = userEvent.setup()
     render(<App />)
 
     await user.click(await screen.findByRole('button', { name: 'Sign in with Google' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('the sign-in has expired')
+    expect(await screen.findByRole('alert')).toHaveTextContent(t('errors.sign-in-expired'))
   })
 
   it('signs out on request and drops to the button', async () => {
@@ -146,7 +147,7 @@ describe('App', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(await screen.findByRole('button', { name: 'Sign out' }))
+    await user.click(await screen.findByRole('button', { name: t('session.signOut') }))
     expect(auth.signOut).toHaveBeenCalledOnce()
     expect(await screen.findByRole('button', { name: 'Sign in with Google' })).toBeInTheDocument()
   })
@@ -165,9 +166,13 @@ describe('App', () => {
   })
 
   it('reports a server that cannot say who is signed in', async () => {
-    vi.mocked(auth.me).mockRejectedValue(new TypeError('Failed to fetch'))
+    vi.mocked(auth.me).mockRejectedValue(
+      new NetworkError('/api/auth/me', new TypeError('Failed to fetch')),
+    )
     render(<App />)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Failed to fetch')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      t('app.sessionCheckFailed', { message: t('errors.network') }),
+    )
     expect(screen.queryByRole('button', { name: 'Sign in with Google' })).not.toBeInTheDocument()
   })
 })

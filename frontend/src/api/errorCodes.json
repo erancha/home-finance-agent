@@ -1,0 +1,21 @@
+[
+  "not-signed-in",
+  "sign-in-expired",
+  "sign-in-invalid",
+  "review-not-found",
+  "review-cleared",
+  "review-busy",
+  "review-not-waiting",
+  "review-not-completed",
+  "review-interrupted",
+  "review-outdated",
+  "month-reviewed",
+  "daily-limit",
+  "invalid-answers",
+  "no-agents",
+  "agent-not-configured",
+  "agent-unusable",
+  "agent-failed",
+  "agent-stream-incomplete",
+  "internal-error"
+]

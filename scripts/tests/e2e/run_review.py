@@ -104,7 +104,7 @@ class ReviewSession:
     def __init__(self, client: httpx.Client, month: str) -> None:
         self._client = client
         self.month = month
-        response = client.post("/api/reviews", json={"month": month})
+        response = client.post("/api/reviews", json={"month": month, "language": "en"})
         expect_status(response, 202, f"start the {month} review")
         self.id: str = response.json()["id"]
         self.seen: list[Frame] = []

@@ -107,10 +107,11 @@ follow: **scaling safety**, that it is safe to run more than one replica without
 
 ## Configuration
 
-Three settings files under `scripts/lib/` carry this agent's own settings, one committed and two
-gitignored; the card agents live in a registry per target, and the person's budget in
-`config/budget.yaml`. A missing or malformed required setting stops startup rather than
-defaulting ([Development & deployment](development.md#configuration)).
+Three settings files under `scripts/lib/` carry this agent's own settings; the card agents live
+in a registry per target, the budget in `config/budget.yaml`, and the categories' names and
+descriptions in both languages in `config/categories.json`, which the backend and the page both
+read ([Features](features.md)). A missing or malformed required setting stops startup
+([Development & deployment](development.md#configuration)).
 
 ## The edge
 
@@ -143,8 +144,7 @@ The backend package is in layers whose imports point inwards
   `alembic/`, the tests under `tests/` and the Dockerfile that also builds the page.
 - `frontend/` — the React page in TypeScript, built with Vite, its Vitest tests beside the code.
 - `nginx/` — the edge's configuration, which Compose bakes into the edge's image.
-- `config/` — the budget example; the person's own `budget.yaml` beside it is gitignored.
-- `scripts/` — the entry points and `common.sh`, the settings files and the EC2 target under
-  `lib/`, the EC2 template, `tools/` and the shell and end-to-end tests under `tests/`.
+- `config/` — the categories, the budget example and the gitignored `budget.yaml`.
+- `scripts/` — the entry points, `common.sh`, `lib/`, the EC2 template, `tools/` and `tests/`.
 - `docs/` — this document, the topic documents, `architecture/` for the reviews, the events and
   scaling, the A2A contract's JSON Schemas under `a2a-contract/` and the ADRs under `adr/`.

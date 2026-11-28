@@ -2,20 +2,25 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping
 from datetime import UTC, datetime
 from decimal import Decimal
+from functools import cache
+from pathlib import Path
 from typing import Any
 
 from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from hfm.adapters.config_files import load_category_names
 from hfm.application.event_sink import ReviewEventSink
+from hfm.application.report import Reports
 from hfm.application.review_graph import GraphDeps, build_review_graph, checkpoint_serde
+from hfm.domain.error_codes import ErrorCode, error_payload
 from hfm.domain.errors import AgentUnusableError
 from hfm.domain.events import REVIEW_FAILED, ReviewEvent
 from hfm.domain.merchants import merchant_key
-from hfm.domain.models import AgentConfig, Budget, TaskRef, Transaction, User
+from hfm.domain.models import AgentConfig, Budget, Language, TaskRef, Transaction, User
 from hfm.platform.app import AppDeps
 from hfm.ports import (
     SIGN_IN_REQUIRED,
@@ -23,6 +28,7 @@ from hfm.ports import (
     AgentInfo,
     CardAgentClient,
     InputRequired,
+    ReportWriter,
     StatusEvent,
     TaskCompleted,
     TransactionsBatch,
@@ -52,12 +58,26 @@ AMEX_INFO = AgentInfo("amex", "http://amex.test", True, ("monthly-transactions",
 TASK = TaskRef("amex", "t1", "c1")
 BUDGET = Budget("ILS", {"groceries": Decimal(500)})
 REPORT = "canned report"
+LANGUAGE: Language = "he"
+"""The language the test reviews start in."""
+CATEGORIES_FILE = Path(__file__).resolve().parents[3] / "config" / "categories.json"
 EVENT_TIME = datetime(2026, 10, 14, 9, 0, tzinfo=UTC)
 """The time the test sink stamps on every event."""
 
 
-def failed_event(message: str) -> ReviewEvent:
-    return ReviewEvent(REVIEW_FAILED, {"message": message, "at": EVENT_TIME.isoformat()})
+@cache
+def category_names() -> Mapping[Language, Mapping[str, str]]:
+    return load_category_names(CATEGORIES_FILE)
+
+
+def start_body(month: str) -> dict[str, str]:
+    """The body of a start request for the month, in the test reviews' language."""
+    return {"month": month, "language": LANGUAGE}
+
+
+def failed_event(code: ErrorCode, message: str, **params: object) -> ReviewEvent:
+    data = error_payload(code, message, **params)
+    return ReviewEvent(REVIEW_FAILED, {**data, "at": EVENT_TIME.isoformat()})
 
 GROCERIES = make_tx(id="1", raw_merchant="שופרסל דיל", merchant="Shufersal", category="groceries")
 UNKNOWN = make_tx(id="3")
@@ -146,23 +166,22 @@ def app_deps(
     sessions: Any = None,
     card_agents: tuple[str, ...] = ("amex",),
     reviews: InMemoryReviewRepository | None = None,
+    writer: ReportWriter | None = None,
 ) -> AppDeps:
     """App wiring over the given card client, in-memory fakes for the other ports and a review
     graph on an in-memory checkpointer; sessions default to an unreachable database, reviews to
-    a fresh repository."""
+    a fresh repository, the writer to one answering REPORT."""
     reviews = InMemoryReviewRepository() if reviews is None else reviews
     store = InMemoryReviewEventStore(reviews)
     bus = InMemoryEventBus()
     sink = ReviewEventSink(store, bus, lambda: EVENT_TIME)
-    graph_deps = GraphDeps(
-        client,
-        InMemoryMerchantMemory(),
-        BUDGET,
-        FakeReportWriter(REPORT),
+    reports = Reports(
+        FakeReportWriter(REPORT) if writer is None else writer,
         InMemoryReportMemory(),
-        sink,
-        {"amex": AMEX},
+        BUDGET.currency,
+        category_names(),
     )
+    graph_deps = GraphDeps(client, InMemoryMerchantMemory(), BUDGET, reports, sink, {"amex": AMEX})
     graph = build_review_graph(graph_deps, InMemorySaver(serde=checkpoint_serde()))
     return AppDeps(
         reviews=reviews,
@@ -170,6 +189,7 @@ def app_deps(
         bus=bus,
         sink=sink,
         graph=graph,
+        reports=reports,
         locks=InMemoryLocks(),
         sessions=UnreachableDatabase() if sessions is None else sessions,
         verifier=FakeTokenVerifier(TOKENS),

@@ -23,7 +23,7 @@ time it was logged, so a replayed event shows when it happened.
 | `review.writing` | The model is writing the summary, which can take a while. |
 | `review.report` | The summary. |
 | `review.status` | The review's new status: `running`, `waiting` or `completed`. |
-| `review.failed` | The failure message; the review is now `failed`. |
+| `review.failed` | The failure's [error code](../api.md#error-codes), params and message; the review is now `failed`. |
 
 ## The stream
 

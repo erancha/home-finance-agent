@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiException, SIGNED_OUT_EVENT, apiDelete, apiGet, apiPost } from './client.ts'
+import {
+  ApiException,
+  NetworkError,
+  SIGNED_OUT_EVENT,
+  apiDelete,
+  apiGet,
+  apiPost,
+} from './client.ts'
 
 function respond(status: number, body: unknown) {
   vi.stubGlobal(
@@ -13,26 +20,29 @@ function respond(status: number, body: unknown) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('client', () => {
-  it('turns an error body into an ApiException carrying status and detail', async () => {
-    const detail = { missing: ['q1'], unknown: [], invalid: {} }
-    respond(422, { detail })
+  it('turns an error body into an ApiException carrying status, code and params', async () => {
+    const detail = { code: 'month-reviewed', params: { month: '2026-09' }, message: 'cleared' }
+    respond(409, { detail })
     const error = await apiPost('/x', {}).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(ApiException)
-    expect(error).toMatchObject({ status: 422, detail })
-  })
-
-  it('names the rejected answer ids in the message', async () => {
-    respond(422, {
-      detail: { missing: ['q1'], unknown: ['q9'], invalid: { q2: "'x' is not one of a, b" } },
+    expect(error).toMatchObject({
+      status: 409, code: 'month-reviewed', params: { month: '2026-09' }, message: 'cleared',
     })
-    await expect(apiPost('/x', {})).rejects.toThrow(
-      "answers rejected: missing q1; unknown q9; q2: 'x' is not one of a, b",
-    )
   })
 
-  it('lists request validation messages', async () => {
+  it('maps request validation messages to the request-invalid code', async () => {
     respond(422, { detail: [{ loc: ['body', 'month'], msg: 'String should match pattern' }] })
-    await expect(apiPost('/x', {})).rejects.toThrow('request rejected: String should match pattern')
+    await expect(apiPost('/x', {})).rejects.toMatchObject({ status: 422, code: 'request-invalid' })
+  })
+
+  it('leaves the code undefined for an answer without one', async () => {
+    respond(500, { detail: 'Internal Server Error' })
+    await expect(apiGet('/x')).rejects.toMatchObject({ code: undefined, params: {} })
+  })
+
+  it('refuses a coded detail without params', async () => {
+    respond(409, { detail: { code: 'review-busy', message: 'busy' } })
+    await expect(apiGet('/x')).rejects.toThrow('error review-busy carries no params')
   })
 
   it('uses a string detail as the message', async () => {
@@ -40,9 +50,12 @@ describe('client', () => {
     await expect(apiGet('/x')).rejects.toThrow('review is running')
   })
 
-  it("uses a record detail's message as the message", async () => {
-    respond(409, { detail: { message: '2026-09 already has a review', reviewId: 'r1' } })
-    await expect(apiPost('/x', {})).rejects.toThrow('2026-09 already has a review')
+  it('turns a fetch that never answers into a NetworkError', async () => {
+    const refused = new TypeError('Failed to fetch')
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(refused))
+    const error = await apiGet('/x').catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(NetworkError)
+    expect(error).toMatchObject({ cause: refused })
   })
 
   it('sends DELETE', async () => {

@@ -1,7 +1,8 @@
 """REST routes that start reviews, report their state, accept answers to their questions,
 recategorize the merchants of a completed review, project the charges a completed review still
-expects, clear a review to free its month, and say whether a month has a review and whether one may
-start; every one of them for the signed-in person."""
+expects, give a completed review's report in a language, clear a review to free its month, and say
+whether a month has a review and whether one may start; every one of them for the signed-in
+person."""
 from __future__ import annotations
 
 import math
@@ -12,7 +13,8 @@ from fastapi import APIRouter, FastAPI, Request, Response, status
 from fastapi import Path as PathParam
 from fastapi.responses import JSONResponse
 
-from hfm.domain.errors import InvalidAnswersError
+from hfm.domain.error_codes import error_payload
+from hfm.domain.errors import InvalidAnswersError, ReviewError, ReviewOutdatedError
 from hfm.platform.api.auth import CurrentSession
 from hfm.platform.api.schemas import (
     MONTH_PATTERN,
@@ -20,6 +22,8 @@ from hfm.platform.api.schemas import (
     CategoriesRequest,
     ExpectedResponse,
     MonthResponse,
+    ReportRequest,
+    ReportResponse,
     ReviewResponse,
     StartReviewRequest,
     StartReviewResponse,
@@ -40,7 +44,8 @@ months_router = APIRouter(prefix="/api/months")
 async def start_review(
     body: StartReviewRequest, runner: Runner, session: CurrentSession
 ) -> StartReviewResponse:
-    return StartReviewResponse(id=await runner.start(session.user, body.month, session.token))
+    review_id = await runner.start(session.user, body.month, body.language, session.token)
+    return StartReviewResponse(id=review_id)
 
 
 @router.get("/{review_id}")
@@ -71,6 +76,13 @@ async def expected_charges(
     return ExpectedResponse.from_view(await runner.expected(session.user, review_id))
 
 
+@router.post("/{review_id}/report")
+async def review_report(
+    review_id: str, body: ReportRequest, runner: Runner, session: CurrentSession
+) -> ReportResponse:
+    return ReportResponse(text=await runner.report(session.user, review_id, body.language))
+
+
 @router.delete("/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def clear_review(review_id: str, runner: Runner, session: CurrentSession) -> Response:
     await runner.clear(session.user, review_id)
@@ -87,36 +99,60 @@ async def get_month(
 
 
 def register_error_handlers(app: FastAPI) -> None:
-    """Map the runner's refusals to 404, 409, 422 and 429 for every route."""
+    """Map the runner's refusals to 404, 409, 422 and 429 for every route, a review whose
+    checkpoint predates languages to 409, and any other review failure a request meets, such as
+    a report that cannot be translated, to 500 with its code."""
 
     async def not_found(request: Request, error: Exception) -> JSONResponse:
         assert isinstance(error, ReviewNotFoundError)
-        return JSONResponse({"detail": error.args[0]}, status_code=status.HTTP_404_NOT_FOUND)
+        detail = error_payload(error.code, error.args[0])
+        return JSONResponse({"detail": detail}, status_code=status.HTTP_404_NOT_FOUND)
 
     async def conflict(request: Request, error: Exception) -> JSONResponse:
         assert isinstance(error, ReviewConflictError)
-        return JSONResponse({"detail": str(error)}, status_code=status.HTTP_409_CONFLICT)
+        detail = error_payload(error.code, str(error))
+        return JSONResponse({"detail": detail}, status_code=status.HTTP_409_CONFLICT)
 
     async def month_reviewed(request: Request, error: Exception) -> JSONResponse:
         """Names the standing review so the page can open it instead."""
         assert isinstance(error, MonthReviewedError)
-        detail = {"message": str(error), "reviewId": error.review_id}
+        detail = error_payload(
+            error.code, str(error), month=error.month, reviewId=error.review_id
+        )
         return JSONResponse({"detail": detail}, status_code=status.HTTP_409_CONFLICT)
 
     async def daily_limit(request: Request, error: Exception) -> JSONResponse:
         assert isinstance(error, DailyLimitError)
         wait = math.ceil((error.next_start - datetime.now(UTC)).total_seconds())
+        detail = error_payload(
+            error.code,
+            str(error),
+            limit=error.limit,
+            nextStart=error.next_start.astimezone(UTC).isoformat(),
+        )
         return JSONResponse(
-            {"detail": str(error)},
+            {"detail": detail},
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             headers={"Retry-After": str(max(wait, 0))},
         )
 
     async def invalid_answers(request: Request, error: Exception) -> JSONResponse:
         assert isinstance(error, InvalidAnswersError)
-        detail = {"missing": error.missing, "unknown": error.unknown, "invalid": error.invalid}
+        detail = error_payload(error.code, str(error), **error.params)
         return JSONResponse(
             {"detail": detail}, status_code=status.HTTP_422_UNPROCESSABLE_CONTENT
+        )
+
+    async def review_outdated(request: Request, error: Exception) -> JSONResponse:
+        assert isinstance(error, ReviewOutdatedError)
+        detail = error_payload(error.code, str(error))
+        return JSONResponse({"detail": detail}, status_code=status.HTTP_409_CONFLICT)
+
+    async def review_failed(request: Request, error: Exception) -> JSONResponse:
+        assert isinstance(error, ReviewError)
+        detail = error_payload(error.code, str(error), **error.params)
+        return JSONResponse(
+            {"detail": detail}, status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
 
     app.add_exception_handler(ReviewNotFoundError, not_found)
@@ -124,3 +160,5 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(MonthReviewedError, month_reviewed)
     app.add_exception_handler(DailyLimitError, daily_limit)
     app.add_exception_handler(InvalidAnswersError, invalid_answers)
+    app.add_exception_handler(ReviewOutdatedError, review_outdated)
+    app.add_exception_handler(ReviewError, review_failed)

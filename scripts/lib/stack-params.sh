@@ -59,11 +59,12 @@ export POSTGRES_DB="hfm"
 
 # ── Files ────────────────────────────────────────────────────────────────────────
 # For an agent started on the host only, relative to the repo root: the card-agent registry
-# (tools/add-card-agent.sh writes it; absent means no card agents) and the monthly budget. In
-# Compose the registry reaches the manager as a secret and the budget is baked into the image, so
-# compose passes neither key.
+# (tools/add-card-agent.sh writes it; absent means no card agents), the monthly budget and the
+# category names. In Compose the registry reaches the manager as a secret and the other two are
+# baked into the image, so compose passes none of these keys.
 # export CARD_AGENTS_FILE="backend/card-agents.yaml"
 # export BUDGET_CONFIG="config/budget.yaml"
+# export CATEGORIES_CONFIG="config/categories.json"
 # The built page's folder. The image sets it to its own copy and compose does not pass this key.
 # An agent started on the host sets it to frontend/dist, or leaves it unset to serve the API only.
 # export HFM_FRONTEND_DIST=""

@@ -37,7 +37,10 @@ describe('useReviewEvents', () => {
     })
     expect(error).toHaveBeenCalledTimes(2)
     expect(result.current.events).toHaveLength(1)
-    expect(result.current.streamError).toBe('review.report frame without a sequence number')
+    expect(result.current.streamError).toEqual({
+      code: 'frame-without-sequence',
+      type: 'review.report',
+    })
     error.mockRestore()
   })
 

@@ -5,7 +5,8 @@ Core building blocks:
   it names agents and never holds their configs, and the person's ID token reaches the fetch
   through user_token, so no secret of either kind reaches a checkpoint
 - Nodes: discover, fetch_agent (one per agent), reconcile, pose, ask, recategorize, report;
-  the report asks the model only for a prompt the person's report memory does not hold
+  the report is written in the review's language, by the model only for a prompt the person's
+  report memory holds no text of in that language
 - Routing: an initial fan-out to every agent, and after answers a fan-out only to agents told to
   continue, each resuming its own task; a completed review run again with categories goes
   straight to recategorize and report
@@ -18,7 +19,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Annotated, Any, TypedDict
+from typing import Annotated, Any, TypedDict, cast
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
@@ -42,9 +43,10 @@ from hfm.application.reconcile import (
     totals,
     unsure_merchants,
 )
-from hfm.application.report import report_prompt
+from hfm.application.report import Reports
 from hfm.application.user_token import current_user_token
-from hfm.domain.errors import ReviewError
+from hfm.domain.error_codes import ErrorCode
+from hfm.domain.errors import ReviewError, ReviewOutdatedError
 from hfm.domain.events import (
     AGENT_DISCOVERED,
     AGENT_STATUS,
@@ -66,6 +68,7 @@ from hfm.domain.models import (
     CategoryTotal,
     Confidence,
     Installment,
+    Language,
     TaskRef,
     Transaction,
 )
@@ -81,8 +84,6 @@ from hfm.ports import (
     CardAgentClient,
     InputRequired,
     MerchantMemory,
-    ReportMemory,
-    ReportWriter,
     StatusEvent,
     TaskCompleted,
     TaskFailed,
@@ -100,6 +101,8 @@ class ReviewState(TypedDict, total=False):
     month: str
     user_id: str
     """The Google account id of the person the review is for, fixed when it starts."""
+    language: Language
+    """The language the report is written in, fixed when the review starts."""
     agents: list[str]
     """Names of the agents the review fetches from, fixed when it starts."""
     infos: Annotated[dict[str, AgentInfo], merge_dict]
@@ -133,8 +136,7 @@ class GraphDeps:
     card_client: CardAgentClient
     memory: MerchantMemory
     budget: Budget
-    report_writer: ReportWriter
-    reports: ReportMemory
+    reports: Reports
     sink: ReviewEventSink
     agents: Mapping[str, AgentConfig]
     """Agent name to its config; a review's agent names resolve here, never in state."""
@@ -143,6 +145,14 @@ class GraphDeps:
 def checkpoint_serde() -> JsonPlusSerializer:
     """Serializer that restores the review's value types and blocks every other unknown type."""
     return JsonPlusSerializer(allowed_msgpack_modules=CHECKPOINTED_TYPES)
+
+
+def review_language(state: Mapping[str, object]) -> Language:
+    """A checkpoint written before reviews had a language holds none; its review is refused as
+    outdated rather than reported in a guessed language."""
+    if "language" not in state:
+        raise ReviewOutdatedError()
+    return cast(Language, state["language"])
 
 
 def _fetch(agent: str, month: str, resume: TaskRef | None) -> Send:
@@ -193,13 +203,15 @@ def build_review_graph(
     def agent_config(name: str) -> AgentConfig:
         """A paused review keeps its agent names while the registry may change under it."""
         if name not in deps.agents:
-            raise ReviewError(f"{name} is no longer configured")
+            raise ReviewError(
+                ErrorCode.AGENT_NOT_CONFIGURED, f"{name} is no longer configured", agent=name
+            )
         return deps.agents[name]
 
     async def discover(state: ReviewState) -> dict[str, Any]:
         """An unusable agent fails the whole review."""
         if not deps.agents:
-            raise ReviewError("no card agents are connected")
+            raise ReviewError(ErrorCode.NO_AGENTS, "no card agents are connected")
         infos: dict[str, AgentInfo] = {}
         for name, agent in deps.agents.items():
             info = await deps.card_client.discover(agent)
@@ -237,9 +249,15 @@ def build_review_graph(
                 case TaskCompleted():
                     task = event.task
                 case TaskFailed():
-                    raise ReviewError(f"{name} {event.message}")
+                    raise ReviewError(
+                        ErrorCode.AGENT_FAILED, f"{name} {event.message}", agent=name
+                    )
         if task is None:
-            raise ReviewError(f"{name}: stream ended without completing or asking for input")
+            raise ReviewError(
+                ErrorCode.AGENT_STREAM_INCOMPLETE,
+                f"{name}: stream ended without completing or asking for input",
+                agent=name,
+            )
         return {"transactions": fetched, "tasks": {name: task}, "pending_remote": {name: pending}}
 
     async def reconcile(state: ReviewState) -> dict[str, Any]:
@@ -305,18 +323,15 @@ def build_review_graph(
         return {"transactions": transactions, "totals": current, "recategorize": {}}
 
     async def report(state: ReviewState) -> dict[str, Any]:
-        prompt = report_prompt(
-            state["month"],
-            deps.budget.currency,
-            state["totals"],
-            len(state["transactions"]),
-            list(state["skipped"]),
-        )
-        text = await deps.reports.lookup(state["user_id"], prompt)
-        if text is None:
+        language = review_language(state)
+        prompt = deps.reports.prompt(state)
+
+        async def writing() -> None:
             await emit(REVIEW_WRITING, {})
-            text = await deps.report_writer.write(prompt)
-            await deps.reports.remember(state["user_id"], state["month"], prompt, text)
+
+        text = await deps.reports.written(
+            state["user_id"], state["month"], prompt, language, writing
+        )
         await emit(REVIEW_REPORT, {"text": text})
         return {"report": text}
 

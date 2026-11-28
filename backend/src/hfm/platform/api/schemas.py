@@ -7,7 +7,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from hfm.domain.events import money_text, row_categories, total_to_dict, transaction_to_dict
-from hfm.domain.models import ReviewStatus
+from hfm.domain.models import Language, ReviewStatus
 from hfm.platform.review_runner import ExpectedView, MonthView, ReviewView
 
 MONTH_PATTERN = r"^\d{4}-(0[1-9]|1[0-2])$"
@@ -15,10 +15,20 @@ MONTH_PATTERN = r"^\d{4}-(0[1-9]|1[0-2])$"
 
 class StartReviewRequest(BaseModel):
     month: str = Field(pattern=MONTH_PATTERN, examples=["2026-09"])
+    language: Language
+    """The language the review's report is written in."""
 
 
 class StartReviewResponse(BaseModel):
     id: str
+
+
+class ReportRequest(BaseModel):
+    language: Language
+
+
+class ReportResponse(BaseModel):
+    text: str
 
 
 class AnswersRequest(BaseModel):

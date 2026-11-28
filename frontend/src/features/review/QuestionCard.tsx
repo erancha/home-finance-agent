@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SIGN_IN_REQUIRED } from '../../api/types.ts'
 import type { Answers, Question, Transaction, User } from '../../api/types.ts'
 import { GoogleSignIn } from '../../auth/GoogleSignIn.tsx'
 import { displayName } from '../../auth/SessionHeader.tsx'
 import { formatDate, formatShekels } from '../../format.ts'
+import { categoryName, i18n } from '../../i18n/index.ts'
 import { transactionDetails } from './transactionDetails.ts'
 
 interface Props {
@@ -26,9 +28,23 @@ function continueAll(questions: Question[]): Answers {
 /** Rows left unanswered keep the category their card agent guessed. */
 function notSureLabel(transactions: Transaction[]): string {
   const guesses = new Set(transactions.map((t) => t.category))
-  if (guesses.size > 1) return "Not sure: keep the card agents' categories"
+  if (guesses.size > 1) return i18n.t('question.notSureMixed')
   const [guess] = guesses
-  return guess === 'uncategorized' ? 'Not sure: leave uncategorized' : `Not sure: keep ${guess}`
+  return guess === 'uncategorized'
+    ? i18n.t('question.notSureUncategorized')
+    : i18n.t('question.notSureKeep', { category: categoryName(guess) })
+}
+
+/** A reason the page knows is worded in the page language; any other shows the agent's own text. */
+function reasonText(question: Question & { kind: 'remote-input' }): string {
+  const key = `question.reason.${question.reason}`
+  return i18n.exists(key) ? i18n.t(key) : question.text
+}
+
+/** The action is a wire value; one the page has no wording for reads as the action itself. */
+function actionLabel(action: string, agent: string): string {
+  const key = `question.action.${action}`
+  return i18n.exists(key) ? i18n.t(key, { agent }) : `${action} ${agent}`
 }
 
 function MerchantRows({
@@ -38,16 +54,17 @@ function MerchantRows({
   merchant: string
   transactions: Transaction[]
 }) {
+  const { t } = useTranslation()
   return (
     <div className="question-rows">
-      <table aria-label={`Charges at ${merchant}`}>
+      <table aria-label={t('question.chargesAt', { merchant })}>
       <thead>
         <tr>
-          <th>Date</th>
-          <th>Card</th>
-          <th>Statement text</th>
-          <th>Amount</th>
-          <th>Details</th>
+          <th>{t('question.columns.date')}</th>
+          <th>{t('question.columns.card')}</th>
+          <th>{t('question.columns.statementText')}</th>
+          <th>{t('question.columns.amount')}</th>
+          <th>{t('question.columns.details')}</th>
         </tr>
       </thead>
       <tbody>
@@ -75,6 +92,7 @@ function MerchantQuestion({
   value: string | undefined
   onChange: (value: string | undefined) => void
 }) {
+  const { t } = useTranslation()
   return (
     <div className="question">
       <p className="question-name">
@@ -82,14 +100,14 @@ function MerchantQuestion({
       </p>
       <MerchantRows merchant={question.merchant} transactions={question.transactions} />
       <select
-        aria-label={`Category for ${question.merchant}`}
+        aria-label={t('question.categoryFor', { merchant: question.merchant })}
         value={value ?? ''}
         onChange={(e) => onChange(e.target.value === '' ? undefined : e.target.value)}
       >
         <option value="">{notSureLabel(question.transactions)}</option>
         {question.options.map((option) => (
           <option key={option} value={option}>
-            {option}
+            {categoryName(option)}
           </option>
         ))}
       </select>
@@ -110,11 +128,13 @@ function AgentQuestion({
   submitting: boolean
   onAction: (action: string) => void
 }) {
+  const { t } = useTranslation()
   return (
     <div className="question">
       <p className="question-name">
         <strong>{question.agent}</strong>
       </p>
+      <p>{reasonText(question)}</p>
       {question.reason === SIGN_IN_REQUIRED && <SignInAgain />}
       {question.link !== null && (
         <p>
@@ -124,7 +144,7 @@ function AgentQuestion({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open the {question.agent} statements page
+            {t('question.openStatements', { agent: question.agent })}
           </a>
         </p>
       )}
@@ -138,7 +158,7 @@ function AgentQuestion({
             disabled={submitting}
             onClick={() => onAction(action)}
           >
-            {action} {question.agent}
+            {actionLabel(action, question.agent)}
           </button>
         ))}
     </div>
@@ -150,9 +170,10 @@ function AgentQuestion({
  * continue that follows carries the fresh token.
  */
 function SignInAgain() {
+  const { t } = useTranslation()
   const [refreshed, setRefreshed] = useState<User | null>(null)
   if (refreshed !== null) {
-    return <p className="muted">Signed in again as {displayName(refreshed)}; now continue.</p>
+    return <p className="muted">{t('question.signedInAgain', { name: displayName(refreshed) })}</p>
   }
   return <GoogleSignIn onSignedIn={setRefreshed} text="continue_with" />
 }
@@ -162,6 +183,7 @@ function SignInAgain() {
  * card agent asking. Merchants left unanswered keep their guess, so the button is always live.
  */
 export function QuestionCard({ questions, submitting, onSubmit }: Props) {
+  const { t } = useTranslation()
   const [categories, setCategories] = useState<Answers>({})
   const choose = (id: string, value: string | undefined) =>
     setCategories((current) =>
@@ -173,11 +195,10 @@ export function QuestionCard({ questions, submitting, onSubmit }: Props) {
     onSubmit({ ...categories, ...continueAll(questions), ...overrides })
   return (
     <section className="question-card">
-      <h2>Questions</h2>
+      <h2>{t('question.title')}</h2>
       {questions.some((q) => q.kind === 'categorize') && (
         <p className="muted">
-          The card agent is unsure of these merchants. Categorize the ones you recognize; the rest
-          keep the card agent&apos;s guess.
+          {t('question.intro')}
         </p>
       )}
       {questions.map((q) =>
@@ -198,7 +219,7 @@ export function QuestionCard({ questions, submitting, onSubmit }: Props) {
         ),
       )}
       <button type="button" disabled={submitting} onClick={() => submit()}>
-        {CONTINUE}
+        {t('question.continue')}
       </button>
     </section>
   )

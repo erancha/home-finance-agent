@@ -1,17 +1,22 @@
-"""Loads the card-agent registry and the monthly budget from their YAML files."""
+"""Loads the card-agent registry, the monthly budget and the category names from their files."""
 from __future__ import annotations
 
+import json
+from collections.abc import Mapping
 from decimal import Decimal
 from pathlib import Path
+from typing import get_args
 from urllib.parse import urlsplit
 
 import yaml
 
-from hfm.domain.models import AgentConfig, Budget
-from hfm.domain.taxonomy import require_category
+from hfm.domain.models import AgentConfig, Budget, Language
+from hfm.domain.taxonomy import TAXONOMY, require_category
 
 REGISTRY_FILE_NAME = "card-agents.yaml"
 """The registry's file name in backend/; scripts/tools/add-card-agent.sh writes it."""
+
+_LANGUAGES: tuple[Language, ...] = get_args(Language)
 
 _FIELDS = ("name", "url", "browser_url", "shared_secret")
 
@@ -54,3 +59,19 @@ def load_budget(path: Path) -> Budget:
     data = yaml.safe_load(path.read_text())
     limits = {require_category(c): Decimal(str(v)) for c, v in data["limits"].items()}
     return Budget(currency=data["currency"], limits=limits)
+
+
+def load_category_names(path: Path) -> Mapping[Language, Mapping[str, str]]:
+    """Language to category key to display name, from the file the frontend imports too."""
+    document = json.loads(path.read_text())
+    if set(document) != set(TAXONOMY):
+        wrong = sorted(set(document) ^ set(TAXONOMY))
+        raise ValueError(f"{path}: categories differ from the taxonomy at {', '.join(wrong)}")
+    names: dict[Language, dict[str, str]] = {language: {} for language in _LANGUAGES}
+    for key in TAXONOMY:
+        for language in _LANGUAGES:
+            name = document[key].get(language, {}).get("name")
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError(f"{path}: category '{key}' lacks a {language} name")
+            names[language][key] = name
+    return names

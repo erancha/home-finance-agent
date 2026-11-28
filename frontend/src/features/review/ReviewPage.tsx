@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { getAgents } from '../../api/agents.ts'
 import {
   answerReview,
@@ -17,6 +18,8 @@ import type {
   SequencedEvent,
   TotalsData,
 } from '../../api/types.ts'
+import { asError, errorText, failureText } from '../../i18n/errorText.ts'
+import { type Language, useLanguage } from '../../i18n/index.ts'
 import { useReviewEvents } from '../../hooks/useReviewEvents.ts'
 import { EventFeed } from './EventFeed.tsx'
 import { MonthPicker, currentMonth } from './MonthPicker.tsx'
@@ -86,10 +89,6 @@ function withExpectedRows(actual: TotalsData, expected: ExpectedData): TotalsDat
   }
 }
 
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
-
 /** The month lives in the URL so a reload or a shared link reopens the month and its review. */
 function putMonthInUrl(month: string) {
   const url = new URL(window.location.href)
@@ -97,7 +96,15 @@ function putMonthInUrl(month: string) {
   window.history.replaceState(window.history.state, '', url)
 }
 
+/** A review started in this page and the language it started in. */
+interface Started {
+  id: string
+  language: Language
+}
+
 export function ReviewPage() {
+  const { t } = useTranslation()
+  const { language } = useLanguage()
   const [agents, setAgents] = useState<string[] | null>(null)
   const [month, setMonth] = useState(
     () => new URLSearchParams(window.location.search).get(MONTH_PARAM) ?? currentMonth(new Date()),
@@ -105,8 +112,10 @@ export function ReviewPage() {
   const [fetchedView, setFetchedView] = useState<MonthView | null>(null)
   // Bumped after a start or a clear, so the month is read again.
   const [viewVersion, setViewVersion] = useState(0)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<Error | null>(null)
   const [busy, setBusy] = useState(false)
+  // A reloaded page holds none, so the report of a review it did not start has no known language.
+  const [started, setStarted] = useState<Started | null>(null)
   // The seq of the latest status event at the moment answers or categories were accepted.
   const [sentAt, setSentAt] = useState<number | null>(null)
   const [shown, setShown] = useState<Shown>(SHOW_ALL)
@@ -159,7 +168,7 @@ export function ReviewPage() {
     let current = true
     getAgents().then(
       (response) => current && setAgents(response.agents),
-      (e: unknown) => current && setError(errorText(e)),
+      (e: unknown) => current && setError(asError(e)),
     )
     return () => {
       current = false
@@ -172,7 +181,7 @@ export function ReviewPage() {
     let current = true
     getMonth(month).then(
       (fetched) => current && setFetchedView(fetched),
-      (e: unknown) => current && setError(errorText(e)),
+      (e: unknown) => current && setError(asError(e)),
     )
     return () => {
       current = false
@@ -188,7 +197,7 @@ export function ReviewPage() {
     let current = true
     getExpected(reviewId).then(
       (data) => current && setFetchedExpected({ totalsSeq, data }),
-      (e: unknown) => current && setError(errorText(e)),
+      (e: unknown) => current && setError(asError(e)),
     )
     return () => {
       current = false
@@ -208,7 +217,7 @@ export function ReviewPage() {
     try {
       await action()
     } catch (e) {
-      setError(errorText(e))
+      setError(asError(e))
     } finally {
       setBusy(false)
       setViewVersion((v) => v + 1)
@@ -223,7 +232,7 @@ export function ReviewPage() {
       await answerReview(reviewId, answers)
       setSentAt(statusSeq)
     } catch (e) {
-      setError(errorText(e))
+      setError(asError(e))
     } finally {
       setBusy(false)
     }
@@ -238,14 +247,14 @@ export function ReviewPage() {
       setSentAt(statusSeq)
       return true
     } catch (e) {
-      setError(errorText(e))
+      setError(asError(e))
       return false
     }
   }
 
   return (
     <main>
-      <h1>Monthly card review</h1>
+      <h1>{t('review.title')}</h1>
       <MonthPicker
         month={month}
         view={view}
@@ -255,16 +264,25 @@ export function ReviewPage() {
         onMonth={pick}
         onStart={() => {
           putMonthInUrl(month)
-          void act(() => startReview(month))
+          void act(async () => {
+            const { id } = await startReview(month, language)
+            setStarted({ id, language })
+          })
         }}
         onClear={() => {
           if (reviewId !== null) void act(() => clearReview(reviewId))
         }}
       />
-      {error !== null && <p role="alert" className="error">{error}</p>}
-      {streamError !== null && <p role="alert" className="error">Stream error: {streamError}</p>}
+      {error !== null && <p role="alert" className="error">{failureText(error)}</p>}
+      {streamError !== null && <p role="alert" className="error">{t('review.streamError', {
+            message: t(`streamErrors.${streamError.code}`, { type: streamError.type }),
+          })}</p>}
       {failure?.type === 'review.failed' && (
-        <p role="alert" className="failure">Review failed: {failure.data.message}</p>
+        <p role="alert" className="failure">
+          {t('review.failed', {
+            message: errorText(failure.data.code, failure.data.params),
+          })}
+        </p>
       )}
       {reviewId !== null && (
         <EventFeed events={events} working={status === 'running'} inProgress={inProgress} />
@@ -285,13 +303,13 @@ export function ReviewPage() {
               checked={withExpected}
               onChange={(e) => setExpectedChoice(e.target.checked)}
             />{' '}
-            Include expected charges
+            {t('review.includeExpected')}
           </label>{' '}
           {expected !== null && (
             <span className="muted">
               {expected.basedOn === null
-                ? 'No earlier month has a completed review to project from.'
-                : `Expected charges are projected from ${expected.basedOn}.`}
+                ? t('review.noExpectedBasis')
+                : t('review.expectedBasis', { month: expected.basedOn })}
             </span>
           )}
         </section>
@@ -325,7 +343,15 @@ export function ReviewPage() {
           }
         />
       )}
-      {report?.type === 'review.report' && <Report text={report.data.text} outOfSync={expected !== null} />}
+      {reviewId !== null && report?.type === 'review.report' && (
+        <Report
+          reviewId={reviewId}
+          streamed={report.data.text}
+          startLanguage={started?.id === reviewId ? started.language : null}
+          completed={completed}
+          outOfSync={expected !== null}
+        />
+      )}
     </main>
   )
 }

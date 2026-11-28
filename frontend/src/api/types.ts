@@ -121,7 +121,10 @@ export type ReviewEvent =
   | { type: 'review.totals'; data: Stamped<TotalsData> }
   | { type: 'review.writing'; data: Stamped<Record<never, never>> }
   | { type: 'review.report'; data: Stamped<{ text: string }> }
-  | { type: 'review.failed'; data: Stamped<{ message: string }> }
+  | {
+      type: 'review.failed'
+      data: Stamped<{ code: string; params: Record<string, unknown>; message: string }>
+    }
   /** The review's status changed; a failure is announced by review.failed instead. */
   | { type: 'review.status'; data: Stamped<{ status: Exclude<ReviewStatus, 'failed'> }> }
 

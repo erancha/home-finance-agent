@@ -45,7 +45,7 @@ SERVICES = COMPOSE["services"]
 EC2_SERVICES = _compose("docker-compose.ec2.yml")["services"]
 E2E_SERVICES = _compose("docker-compose.e2e.yml")["services"]
 # Set by the image to its own copies; a host path in the settings files would replace them.
-IMAGE_SET_KEYS = {"HFM_FRONTEND_DIST", "BUDGET_CONFIG"}
+IMAGE_SET_KEYS = {"HFM_FRONTEND_DIST", "BUDGET_CONFIG", "CATEGORIES_CONFIG"}
 # Read from the process environment rather than by Settings.
 ENVIRONMENT_KEYS = {"LANGGRAPH_STRICT_MSGPACK", f"{ENV_PREFIX}LOG_LEVEL", f"{ENV_PREFIX}LOG_LEVELS"}
 

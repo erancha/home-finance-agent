@@ -10,6 +10,7 @@ from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from hfm.application.event_sink import ReviewEventSink
+from hfm.application.report import Reports
 from hfm.platform.review_runner import ReviewGraph, ReviewRunner
 from hfm.ports import EventBus, Locks, ReviewEventStore, ReviewRepository, TokenVerifier
 
@@ -24,6 +25,8 @@ class AppDeps:
     sink: ReviewEventSink
     """Writes to events and publishes on bus; the graph emits through the same instance."""
     graph: ReviewGraph
+    reports: Reports
+    """The graph writes reports through the same instance; the runner translates them."""
     locks: Locks
     """Shared by every replica on the same database; the runner's run and start locks."""
     sessions: Callable[[], AsyncSession]

@@ -20,6 +20,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
 from jwt import PyJWK, PyJWKClient
 
+from hfm.domain.error_codes import ErrorCode
 from hfm.domain.errors import InvalidTokenError
 from hfm.domain.models import User, VerifiedToken
 
@@ -80,13 +81,19 @@ class GoogleTokenVerifier:
                 options={"require": ["exp", "iat", "sub", "aud", "iss"]},
             )
         except jwt.ExpiredSignatureError as error:
-            raise InvalidTokenError("the sign-in has expired") from error
+            raise InvalidTokenError("the sign-in has expired", ErrorCode.SIGN_IN_EXPIRED) from error
         except jwt.InvalidAudienceError as error:
-            raise InvalidTokenError("the token was issued for another application") from error
+            raise InvalidTokenError(
+                "the token was issued for another application", ErrorCode.SIGN_IN_INVALID
+            ) from error
         except jwt.InvalidIssuerError as error:
-            raise InvalidTokenError(f"the token was not issued by {self._issuers[0]}") from error
+            raise InvalidTokenError(
+                f"the token was not issued by {self._issuers[0]}", ErrorCode.SIGN_IN_INVALID
+            ) from error
         except jwt.PyJWTError as error:
-            raise InvalidTokenError(f"the token is not valid: {error}") from error
+            raise InvalidTokenError(
+                f"the token is not valid: {error}", ErrorCode.SIGN_IN_INVALID
+            ) from error
         return VerifiedToken(_user(claims), datetime.fromtimestamp(claims["exp"], UTC))
 
 

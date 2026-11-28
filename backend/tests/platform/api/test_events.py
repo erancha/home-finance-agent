@@ -38,6 +38,7 @@ from tests.platform.support import (
     UNKNOWN_MERCHANT,
     app_deps,
     scripted,
+    start_body,
 )
 
 DEADLINE_SECONDS = 5.0
@@ -184,7 +185,7 @@ async def test_sigterm_ends_open_streams_so_the_lifespan_teardown_runs() -> None
         with httpx.Client(
             base_url=base, timeout=DEADLINE_SECONDS, cookies={COOKIE: DANA_TOKEN}
         ) as client:
-            review_id = client.post("/api/reviews", json={"month": MONTH}).json()["id"]
+            review_id = client.post("/api/reviews", json=start_body(MONTH)).json()["id"]
             with client.stream("GET", f"/api/reviews/{review_id}/events") as response:
                 opened.set()
                 return sum(1 for _ in frames(response.iter_lines()))
@@ -241,7 +242,7 @@ async def test_signal_shutdown_restores_the_default_for_a_handler_python_cannot_
 def test_events_replays_persisted_events_before_tailing() -> None:
     app = create_app(deps=app_deps(scripted(UNKNOWN_MERCHANT)))
     with serve(app) as client:
-        review_id = client.post("/api/reviews", json={"month": MONTH}).json()["id"]
+        review_id = client.post("/api/reviews", json=start_body(MONTH)).json()["id"]
         wait_for_status(client, review_id, "waiting")
 
         with client.stream("GET", f"/api/reviews/{review_id}/events") as response:

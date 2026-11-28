@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { getAuthConfig, signIn } from '../api/auth.ts'
 import type { User } from '../api/types.ts'
+import { failureText } from '../i18n/errorText.ts'
 import { loadGoogleIdentity } from './google.ts'
 
 interface Props {
@@ -10,8 +11,8 @@ interface Props {
   text?: 'signin_with' | 'continue_with'
 }
 
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+function asError(error: unknown): Error {
+  return error instanceof Error ? error : new Error(String(error))
 }
 
 /**
@@ -23,8 +24,8 @@ export function useGoogleButton(
   slot: RefObject<HTMLDivElement | null>,
   onSignedIn: (user: User) => void,
   text: NonNullable<Props['text']> = 'signin_with',
-): string | null {
-  const [error, setError] = useState<string | null>(null)
+): Error | null {
+  const [error, setError] = useState<Error | null>(null)
 
   useEffect(() => {
     let current = true
@@ -36,12 +37,12 @@ export function useGoogleButton(
           callback: ({ credential }) =>
             signIn(credential).then(
               (user) => current && onSignedIn(user),
-              (e: unknown) => current && setError(errorText(e)),
+              (e: unknown) => current && setError(asError(e)),
             ),
         })
         google.renderButton(slot.current, { theme: 'outline', size: 'large', text })
       },
-      (e: unknown) => current && setError(errorText(e)),
+      (e: unknown) => current && setError(asError(e)),
     )
     return () => {
       current = false
@@ -59,7 +60,7 @@ export function GoogleSignIn({ onSignedIn, text }: Props) {
   return (
     <div className="sign-in">
       <div ref={slot} />
-      {error !== null && <p role="alert" className="error">{error}</p>}
+      {error !== null && <p role="alert" className="error">{failureText(error)}</p>}
     </div>
   )
 }

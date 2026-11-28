@@ -1,0 +1,142 @@
+{
+  "groceries": {
+    "he": {
+      "name": "מכולת וסופרמרקט",
+      "description": "מזון וציוד לבית מסופרמרקטים, משווקים וחנויות שכונתיות."
+    },
+    "en": {
+      "name": "Groceries",
+      "description": "Food and household supplies from supermarkets, markets and corner shops."
+    }
+  },
+  "dining": {
+    "he": {
+      "name": "מסעדות ובתי קפה",
+      "description": "אוכל ושתייה מוכנים: מסעדות, בתי קפה, טייק אוויי ומשלוחים."
+    },
+    "en": {
+      "name": "Dining",
+      "description": "Food and drink prepared for you: restaurants, cafés, takeaway, delivery."
+    }
+  },
+  "transport": {
+    "he": {
+      "name": "תחבורה",
+      "description": "התניידות יומיומית: דלק, חניה, כבישי אגרה, תחבורה ציבורית, מוניות, אחזקת הרכב וביטוח הרכב."
+    },
+    "en": {
+      "name": "Transport",
+      "description": "Getting around day to day: fuel, parking, tolls, public transport, taxis, car upkeep and car insurance."
+    }
+  },
+  "utilities": {
+    "he": {
+      "name": "חשבונות הבית",
+      "description": "חשבונות שוטפים של אספקה וחיבור למשק הבית: חשמל, מים, גז, אינטרנט, קו נייח וסלולר, טלוויזיה ושירותים נלווים להם, כמו שכירות של מטהר מים."
+    },
+    "en": {
+      "name": "Utilities",
+      "description": "The household's recurring supply and connection bills: electricity, water, gas, internet, landline and mobile plans, TV, and services on them such as a water purifier rental."
+    }
+  },
+  "housing": {
+    "he": {
+      "name": "דיור",
+      "description": "עלות הדירה עצמה: שכר דירה או משכנתה, ועד בית, ארנונה, ביטוח דירה ומכשירי חשמל, מכשירים הקבועים בבניין כמו מזגן או דוד שמש, תחזוקה ותיקונים של הבית ושל מתקניו, כולל גינה ובריכה, ושירותים הקשורים לנכס כמו ניקיון או סיור אבטחה."
+    },
+    "en": {
+      "name": "Housing",
+      "description": "The cost of the dwelling itself: rent or mortgage, building fees, property tax, home and appliance insurance, appliances fixed to the building such as an air conditioner or a water heater, the upkeep and repair of the home and its fixtures, garden and pool included, and services tied to the property such as cleaning or a security patrol."
+    }
+  },
+  "health": {
+    "he": {
+      "name": "בריאות",
+      "description": "טיפול בגוף ובנפש: רופאים, בית מרקחת, שיניים, משקפיים, טיפולים, חדר כושר, ביטוח בריאות."
+    },
+    "en": {
+      "name": "Health",
+      "description": "Care of body and mind: doctors, pharmacy, dental, glasses, therapy, the gym, health insurance."
+    }
+  },
+  "insurance": {
+    "he": {
+      "name": "ביטוח",
+      "description": "ביטוח מסווג לפי מה שהוא מגן עליו, ולכן ביטוח רכב, בריאות, דירה ומכשירי חשמל נכנס לתחבורה, לבריאות ולדיור; כאן נשאר רק ביטוח ללא מטרה כזו, כמו ביטוח חיים, או ביטוח שהדף אינו מציין את מטרתו."
+    },
+    "en": {
+      "name": "Insurance",
+      "description": "Insurance is filed by what it protects, so car, health, home and appliance policies go to transport, health and housing; only a policy with no such purpose, such as life insurance, or one whose purpose the statement does not tell, stays here."
+    }
+  },
+  "education": {
+    "he": {
+      "name": "חינוך ולימודים",
+      "description": "לימודים והשכלה: שכר לימוד, גן ילדים, קורסים, ספרי לימוד, חוגים לילדים."
+    },
+    "en": {
+      "name": "Education",
+      "description": "Schooling and learning: tuition, kindergarten, courses, study books, children's activities."
+    }
+  },
+  "shopping": {
+    "he": {
+      "name": "קניות",
+      "description": "דברים שקונים ושומרים: ביגוד, מוצרי חשמל ואלקטרוניקה, ריהוט, כלי בית, מכשירים שעוברים איתך."
+    },
+    "en": {
+      "name": "Shopping",
+      "description": "Things you buy and keep: clothing, electronics, furniture, home goods, appliances that move with you."
+    }
+  },
+  "entertainment": {
+    "he": {
+      "name": "בילויים ופנאי",
+      "description": "פנאי: קולנוע, סטרימינג, הופעות, תחביבים, משחקים, אירועי ספורט."
+    },
+    "en": {
+      "name": "Entertainment",
+      "description": "Leisure: cinema, streaming, concerts, hobbies, games, sports events."
+    }
+  },
+  "travel": {
+    "he": {
+      "name": "נסיעות וחופשות",
+      "description": "טיולים מחוץ לבית: טיסות, מלונות, השכרת רכב והוצאות בחו\"ל במהלך טיול."
+    },
+    "en": {
+      "name": "Travel",
+      "description": "Trips away from home: flights, hotels, car hire, and spending abroad on a trip."
+    }
+  },
+  "gifts": {
+    "he": {
+      "name": "מתנות ותרומות",
+      "description": "מתנות ותרומות."
+    },
+    "en": {
+      "name": "Gifts",
+      "description": "Presents and donations."
+    }
+  },
+  "other": {
+    "he": {
+      "name": "אחר",
+      "description": "חיוב אמיתי שאינו מתאים לאף קטגוריה: עמלות בנק, העברות, קנסות."
+    },
+    "en": {
+      "name": "Other",
+      "description": "A real charge that fits no category: bank fees, transfers, fines."
+    }
+  },
+  "uncategorized": {
+    "he": {
+      "name": "לא מסווג",
+      "description": "סוכן הכרטיס לא הצליח לקבוע; הסקירה שואלת את האדם."
+    },
+    "en": {
+      "name": "Uncategorized",
+      "description": "The card agent could not tell; the review asks the person."
+    }
+  }
+}

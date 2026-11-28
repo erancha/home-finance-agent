@@ -5,6 +5,8 @@ WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY frontend/ ./
+# The page imports the category names from the one file the backend reads too.
+COPY config/categories.json /config/categories.json
 RUN npm run build
 
 FROM python:3.14-slim

@@ -7,7 +7,7 @@ export type Session =
   | { state: 'loading' }
   | { state: 'signed-out' }
   | { state: 'signed-in'; user: User }
-  | { state: 'failed'; message: string }
+  | { state: 'failed'; error: Error }
 
 /**
  * Who is signed in, asked of the server once on mount and kept current afterwards: a sign-in
@@ -26,7 +26,10 @@ export function useSession() {
         if (error instanceof ApiException && error.status === 401) {
           setSession({ state: 'signed-out' })
         } else {
-          setSession({ state: 'failed', message: String(error) })
+          setSession({
+            state: 'failed',
+            error: error instanceof Error ? error : new Error(String(error)),
+          })
         }
       },
     )

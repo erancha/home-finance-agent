@@ -7,7 +7,7 @@ Core building blocks:
   added, its status changes only through this store, so every change is also an event in its log,
   and only from the status the change names
 - MerchantMemory: merchant key to category lookups learned from each person's own choices
-- ReportMemory: the report text each of a person's recent review prompts got
+- ReportMemory: the report text each of a person's recent review prompts got, per language
 
 Every row belongs to one user, named by their Google account id.
 """
@@ -19,7 +19,7 @@ from datetime import datetime
 from typing import Protocol, runtime_checkable
 
 from hfm.domain.events import ReviewEvent
-from hfm.domain.models import Review, ReviewStatus, StatusChange
+from hfm.domain.models import Language, Review, ReviewStatus, StatusChange
 
 
 @runtime_checkable
@@ -88,13 +88,19 @@ class MerchantMemory(Protocol):
 
 @runtime_checkable
 class ReportMemory(Protocol):
-    async def lookup(self, user_id: str, prompt: str) -> str | None:
-        """Return the text the user got for exactly this prompt; None when the memory holds none,
-        including one written longer ago than the implementation's retention."""
+    """The prompt is the language-free table of a review's totals, so one prompt holds a text in
+    each language the person read it in."""
+
+    async def lookup(self, user_id: str, prompt: str, language: Language) -> str | None:
+        """Return the text in the language the user got for exactly this prompt; None when the
+        memory holds none, including one written longer ago than the implementation's
+        retention."""
         ...
 
-    async def remember(self, user_id: str, month: str, prompt: str, text: str) -> None:
-        """Store the text the prompt got for the user's review of the month, a prompt the memory
-        does not hold; raises when it does. An implementation may forget the user's texts past
-        its retention here, so reading costs nothing."""
+    async def remember(
+        self, user_id: str, month: str, prompt: str, language: Language, text: str
+    ) -> None:
+        """Store the text in the language for the prompt of the user's review of the month, a
+        prompt and language the memory does not hold; raises when it does. An implementation may
+        forget the user's texts past its retention here, so reading costs nothing."""
         ...

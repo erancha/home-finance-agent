@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CollapsibleSection } from '../../components/CollapsibleSection.tsx'
 import type {
   MerchantCategories,
@@ -7,6 +8,7 @@ import type {
   Transaction,
 } from '../../api/types.ts'
 import { formatDate, formatShekels } from '../../format.ts'
+import { categoryName } from '../../i18n/index.ts'
 import { transactionDetails } from './transactionDetails.ts'
 
 /** A "continue" can resend rows already shown, so rows are unique by agent and id. */
@@ -61,6 +63,7 @@ export function TransactionsSection({
   inProgress,
   picks,
 }: Props) {
+  const { t } = useTranslation()
   const [pending, setPending] = useState<MerchantCategories>({})
   const [applying, setApplying] = useState(false)
   // Counts the category changes; each one remounts the apply button so it takes focus and its
@@ -70,23 +73,30 @@ export function TransactionsSection({
   // section once; folding it afterwards, or the review ending, does not reopen or close it.
   const [unfoldedForLow, setUnfoldedForLow] = useState(false)
   const all = uniqueTransactions(events)
-  if (!unfoldedForLow && inProgress && all.some((t) => t.confidence === 'low')) {
+  if (!unfoldedForLow && inProgress && all.some((row) => row.confidence === 'low')) {
     setUnfoldedForLow(true)
   }
   const isExpected = new Set(expected)
   const rows = [...[...expected].sort(byPurchaseDate), ...[...all].sort(byPurchaseDate)]
   if (rows.length === 0) return null
   // A row streamed after the latest totals is not counted yet and shows the card's category.
-  const counted = (t: Transaction) => totals?.categories[t.agent]?.[t.id] ?? t.category
-  const chosen = (t: Transaction) => totals?.chosen[t.agent]?.includes(t.id) === true
+  const counted = (row: Transaction) => totals?.categories[row.agent]?.[row.id] ?? row.category
+  const chosen = (row: Transaction) => totals?.chosen[row.agent]?.includes(row.id) === true
   const transactions = rows.filter(
-    (t) => (category === null || counted(t) === category) && (!standingOrders || t.standingOrder),
+    (row) => (category === null || counted(row) === category) && (!standingOrders || row.standingOrder),
   )
-  const filters = [category, standingOrders ? 'standing orders' : null].filter((f) => f !== null)
+  const filters = [
+    category === null ? null : categoryName(category),
+    standingOrders ? t('transactions.standingOrders') : null,
+  ].filter((f) => f !== null)
   const title =
     filters.length === 0
-      ? `Raw transactions (${rows.length})`
-      : `Raw transactions: ${filters.join(', ')} (${transactions.length} of ${rows.length})`
+      ? t('transactions.title', { total: rows.length })
+      : t('transactions.titleFiltered', {
+          filters: filters.join(', '),
+          shown: transactions.length,
+          total: rows.length,
+        })
   const editable = onRecategorize !== null && totals !== null && !applying
   const changed = Object.keys(pending).length
 
@@ -109,74 +119,81 @@ export function TransactionsSection({
           checked={standingOrders}
           onChange={(e) => onStandingOrders(e.target.checked)}
         />{' '}
-        Standing orders only
+        {t('transactions.standingOrdersOnly')}
       </label>
       {editable && (
         <p className="muted">
-          A category chosen here applies to every charge of that merchant and is remembered.
+          {t('transactions.recategorizeHint')}
         </p>
       )}
       <div className="table-scroll">
-        <table className="transactions" aria-label="Raw transactions">
+        <table className="transactions" aria-label={t('transactions.table')}>
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Agent</th>
-              <th>Merchant</th>
-              <th>Amount</th>
-              <th>Details</th>
-              <th>Category</th>
-              <th>AI confidence</th>
+              <th>{t('transactions.columns.date')}</th>
+              <th>{t('transactions.columns.agent')}</th>
+              <th>{t('transactions.columns.merchant')}</th>
+              <th>{t('transactions.columns.amount')}</th>
+              <th>{t('transactions.columns.details')}</th>
+              <th>{t('transactions.columns.category')}</th>
+              <th>{t('transactions.columns.confidence')}</th>
             </tr>
           </thead>
           <tbody>
-            {transactions.map((t) => (
-              <tr key={`${t.agent}/${t.id}`} className={isExpected.has(t) ? 'expected' : undefined}>
-                <td>{formatDate(t.transactionDate)}</td>
-                <td>{t.agent}</td>
+            {transactions.map((row) => (
+              <tr key={`${row.agent}/${row.id}`} className={isExpected.has(row) ? 'expected' : undefined}>
+                <td>{formatDate(row.transactionDate)}</td>
+                <td>{row.agent}</td>
                 <td
                   dir="auto"
                   className="merchant"
-                  title={t.rawMerchant !== t.merchant ? t.rawMerchant : undefined}
+                  title={row.rawMerchant !== row.merchant ? row.rawMerchant : undefined}
                 >
-                  {t.merchant}
+                  {row.merchant}
                 </td>
-                <td>{formatShekels(t.amount)}</td>
+                <td>{formatShekels(row.amount)}</td>
                 <td>
-                  {[isExpected.has(t) ? 'expected' : '', transactionDetails(t)]
+                  {[isExpected.has(row) ? t('transactions.expected') : '', transactionDetails(row)]
                     .filter((part) => part !== '')
                     .join(', ')}
                 </td>
                 <td>
-                  {editable && !isExpected.has(t) ? (
+                  {editable && !isExpected.has(row) ? (
                     <select
-                      aria-label={`Category for ${t.merchant} on ${formatDate(t.transactionDate)}`}
-                      value={pending[t.merchantKey] ?? counted(t)}
+                      aria-label={t('transactions.categoryFor', {
+                        merchant: row.merchant,
+                        date: formatDate(row.transactionDate),
+                      })}
+                      value={pending[row.merchantKey] ?? counted(row)}
                       onChange={(e) => {
-                        setPending((current) => ({ ...current, [t.merchantKey]: e.target.value }))
+                        setPending((current) => ({ ...current, [row.merchantKey]: e.target.value }))
                         setEdits((count) => count + 1)
                       }}
                     >
-                      {counted(t) === 'uncategorized' && (
+                      {counted(row) === 'uncategorized' && (
                         <option value="uncategorized" disabled>
-                          uncategorized
+                          {categoryName('uncategorized')}
                         </option>
                       )}
                       {totals.options.map((option) => (
                         <option key={option} value={option}>
-                          {option}
+                          {categoryName(option)}
                         </option>
                       ))}
                     </select>
                   ) : (
-                    counted(t)
+                    categoryName(counted(row))
                   )}
                 </td>
-                {chosen(t) ? (
-                <td>{t.confidence} (overruled)</td>
-              ) : (
-                <td className={`confidence-${t.confidence}`}>{t.confidence}</td>
-              )}
+                {chosen(row) ? (
+                  <td>
+                    {t('transactions.overruled', { confidence: t(`confidence.${row.confidence}`) })}
+                  </td>
+                ) : (
+                  <td className={`confidence-${row.confidence}`}>
+                    {t(`confidence.${row.confidence}`)}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -191,7 +208,11 @@ export function TransactionsSection({
           disabled={changed === 0 || applying}
           onClick={apply}
         >
-          Apply categories{changed > 0 && ` (${changed} merchant${changed === 1 ? '' : 's'})`}
+          {changed === 0
+            ? t('transactions.apply')
+            : changed === 1
+              ? t('transactions.applyOne')
+              : t('transactions.applyMany', { n: changed })}
         </button>
       )}
     </CollapsibleSection>

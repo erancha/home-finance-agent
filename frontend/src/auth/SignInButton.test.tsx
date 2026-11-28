@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { t } from 'i18next'
 import * as auth from '../api/auth.ts'
 import { SignInButton } from './SignInButton.tsx'
 
@@ -12,8 +13,8 @@ beforeEach(() => {
 
 const renderButton = () => render(<SignInButton onSignedIn={vi.fn()} />)
 
-const WHY = 'Why sign in with Google?'
-const CLOSE = 'Close the explanation'
+const WHY = t('signIn.why')
+const CLOSE = t('signIn.closeExplanation')
 
 describe('SignInButton', () => {
   it('stays closed until asked for', () => {
@@ -33,23 +34,21 @@ describe('SignInButton', () => {
     await user.click(toggle)
 
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByText('safer and easier').tagName).toBe('STRONG')
+    expect(screen.getByText('בטוחה וקלה יותר').tagName).toBe('STRONG')
     const points = screen.getAllByRole('listitem')
     expect(points).toHaveLength(4)
     expect(points[0]).toHaveTextContent(
-      'Google approves the sign-in. Google gives the app only a' +
-        ' confirmation of who you are, with no access to your data (emails, contacts and more).',
+      'Google מאשרת את הכניסה. Google מוסרת לאפליקציה רק אישור מי אתם,' +
+        ' בלי גישה לנתונים שלכם (מיילים, אנשי קשר ועוד).',
     )
     expect(points[1]).toHaveTextContent(
-      "You stay in control: you can disconnect the app at any time in your Google account's settings.",
+      'אתם בשליטה: אפשר לנתק את האפליקציה בכל רגע בהגדרות חשבון Google שלכם.',
     )
-    expect(points[2]).toHaveTextContent('the app stores no passwords at all.')
-    expect(screen.getByText('Google approves the sign-in.').tagName).toBe(
-      'STRONG',
-    )
+    expect(points[2]).toHaveTextContent('האפליקציה לא שומרת סיסמאות בכלל.')
+    expect(screen.getByText('Google מאשרת את הכניסה.').tagName).toBe('STRONG')
     // The link says it opens a new tab, so nobody takes it for the way to close the explanation.
     const link = screen.getByRole('link', {
-      name: "Google's full explanation (opens in a new tab)",
+      name: t('signIn.googleExplanationLabel'),
     })
     expect(link).toHaveAttribute('href', 'https://support.google.com/accounts/answer/12921417')
     expect(link).toHaveAttribute('target', '_blank')

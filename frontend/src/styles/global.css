@@ -11,7 +11,9 @@
    layer to the shared button and scales Google's button to fill it. The shared button shows the
    hover and the keyboard focus that Google's button receives. */
 .landing .sign-in { position: relative; }
-.landing .sign-in-google { position: absolute; overflow: hidden; opacity: 0; }
+/* The layer is laid out left to right even in a right-to-left page, because SignInButton places
+   and scales it with physical left and width. */
+.landing .sign-in-google { position: absolute; overflow: hidden; opacity: 0; direction: ltr; }
 .landing .sign-in-google > div { width: max-content; transform-origin: top left; }
 .landing .sign-in:has(.sign-in-google:hover) .sign-in-button { filter: brightness(0.93); }
 .landing .sign-in:has(.sign-in-google:focus-within) .sign-in-button {
@@ -52,7 +54,7 @@ section { margin-top: 1.5rem; }
    that opens another site as an action wears the same look. Card agents style their pages the
    same way in their own accent. */
 button, .button {
-  font: inherit; padding: 0.4rem 0.9rem; margin-right: 0.4rem; border-radius: 6px;
+  font: inherit; padding: 0.4rem 0.9rem; margin-inline-end: 0.4rem; border-radius: 6px;
   border: 1px solid var(--accent); background: var(--accent); color: white; cursor: pointer;
 }
 .button { display: inline-block; text-decoration: none; }
@@ -84,7 +86,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: start; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); }
 /* Hebrew text keeps its own direction but lines up under its column heading. */
-td[dir="auto"] { text-align: left; }
+td[dir="auto"] { text-align: match-parent; }
 .feed { padding-inline-start: 1.2rem; max-height: 12rem; overflow-y: auto; }
 .feed-time { color: var(--muted); font-size: 0.8em; }
 .feed-bare { list-style: none; }
@@ -104,7 +106,7 @@ td[dir="auto"] { text-align: left; }
 .totals-pie { flex: 1 1 16rem; min-width: 0; }
 .totals-legend { flex: 1 1 16rem; width: auto; }
 .totals-legend td, .totals-legend th { white-space: nowrap; }
-.totals-legend .num { text-align: right; font-variant-numeric: tabular-nums; }
+.totals-legend .num { text-align: end; font-variant-numeric: tabular-nums; }
 .totals-legend tr.over { color: var(--bad); font-weight: 600; }
 /* The month's total and the standing-order spend are the two numbers the review is about. */
 .summary { font-weight: 700; font-size: 1.1em; }
@@ -143,3 +145,14 @@ td[dir="auto"] { text-align: left; }
 .disclosure:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .disclosure::before { content: "▾ "; }
 .disclosure[aria-expanded="false"]::before { content: "▸ "; }
+
+/* The language switch, centered under the page as RENTracker and Summaries.AI place it: two
+   joined buttons, the current language's one filled in the accent. */
+.page-language { display: flex; justify-content: center; margin-block: 20px; }
+.language-switcher { display: inline-flex; direction: ltr; }
+.language-switcher button { margin: 0; padding: 4px 12px; background: transparent;
+  color: var(--accent); border-radius: 0; }
+.language-switcher button:first-child { border-radius: 6px 0 0 6px; }
+.language-switcher button:last-child { border-radius: 0 6px 6px 0; border-left: none; }
+.language-switcher button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.language-switcher button[aria-pressed='false']:hover { font-weight: bolder; }

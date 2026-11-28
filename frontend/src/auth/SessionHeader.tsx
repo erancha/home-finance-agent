@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { User } from '../api/types.ts'
 
 interface Props {
@@ -11,11 +12,12 @@ export function displayName(user: User): string {
 }
 
 export function SessionHeader({ user, onSignOut }: Props) {
+  const { t } = useTranslation()
   return (
     <header className="session-bar">
-      <span>Signed in as {displayName(user)}</span>
+      <span>{t('session.signedInAs', { name: displayName(user) })}</span>
       <button type="button" className="secondary" onClick={onSignOut}>
-        Sign out
+        {t('session.signOut')}
       </button>
     </header>
   )

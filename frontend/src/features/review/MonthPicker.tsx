@@ -1,21 +1,20 @@
+import { useTranslation } from 'react-i18next'
 import type { MonthView } from '../../api/types.ts'
 import { formatTimestamp } from '../../format.ts'
+import { i18n } from '../../i18n/index.ts'
 
 /** Reviews are by billing month, so the latest statement is the one charged this month. */
 export function currentMonth(today: Date): string {
   return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
 }
 
-function monthNote(view: MonthView, clearable: boolean): string {
-  if (view.review !== null) {
-    return clearable
-      ? 'This month has its review. Clear it to review the month again.'
-      : "This month's review is running; it can be cleared once it stops."
-  }
+/** None while the month's review runs: the disabled Clear button already says it must wait. */
+function monthNote(view: MonthView, clearable: boolean): string | null {
+  if (view.review !== null) return clearable ? i18n.t('month.hasReview') : null
   if (view.nextStart !== null) {
-    return `All ${view.limit} reviews of the last 24 hours are used; the next can start at ${formatTimestamp(view.nextStart)}.`
+    return i18n.t('month.limitUsed', { limit: view.limit, time: formatTimestamp(view.nextStart) })
   }
-  return `${view.startsLeft} of ${view.limit} reviews left in any 24 hours.`
+  return i18n.t('month.startsLeft', { left: view.startsLeft, limit: view.limit })
 }
 
 interface Props {
@@ -38,8 +37,9 @@ interface Props {
 export function MonthPicker({
   month, view, clearable, busy, agents, onMonth, onStart, onClear,
 }: Props) {
+  const { t } = useTranslation()
   if (agents !== null && agents.length === 0) {
-    return <p role="status" className="muted">No card agents are connected yet.</p>
+    return <p role="status" className="muted">{t('month.noAgents')}</p>
   }
   const connected = agents !== null
   return (
@@ -50,9 +50,9 @@ export function MonthPicker({
         onStart()
       }}
     >
-      {connected && <p className="muted">Registered card agents: {agents.join(', ')}</p>}
+      {connected && <p className="muted">{t('month.registeredAgents', { agents: agents.join(', ') })}</p>}
       <label>
-        Billing month
+        {t('month.billingMonth')}
         <input
           type="month"
           value={month}
@@ -63,20 +63,22 @@ export function MonthPicker({
       </label>
       {view !== null && view.review !== null ? (
         <button type="button" className="secondary" disabled={busy || !clearable} onClick={onClear}>
-          Clear review
+          {t('month.clear')}
         </button>
       ) : (
         <button
           type="submit"
           disabled={busy || view === null || view.nextStart !== null || !connected}
         >
-          Start review
+          {t('month.start')}
         </button>
       )}
       <p id="billing-month-hint" className="muted">
-        The month the card is charged: October's statement mostly holds September's purchases.
+        {t('month.hint')}
       </p>
-      {view !== null && <p className="muted">{monthNote(view, clearable)}</p>}
+      {view !== null && monthNote(view, clearable) !== null && (
+        <p className="muted">{monthNote(view, clearable)}</p>
+      )}
     </form>
   )
 }

@@ -1,23 +1,16 @@
-from collections.abc import Awaitable, Callable, Iterator
-from contextlib import ExitStack
 from datetime import UTC, datetime, timedelta
-from typing import Any
 
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
 from hfm.domain.models import Review, ReviewStatus
 from hfm.platform.api.auth import COOKIE
-from hfm.platform.app import AppDeps, create_app
-from hfm.platform.review_runner import DAILY_REVIEW_LIMIT, ReviewRunner
-from hfm.ports import CardAgentClient
+from hfm.platform.review_runner import DAILY_REVIEW_LIMIT
 from tests.builders import make_tx
+from tests.platform.conftest import NewApi
 from tests.platform.support import (
     CATEGORY_QUESTION,
     COMPLETED,
     DANA,
-    DANA_TOKEN,
     GROCERIES,
     MONTH,
     NOAM_TOKEN,
@@ -27,53 +20,10 @@ from tests.platform.support import (
     UNKNOWN_KEY,
     UNKNOWN_MERCHANT,
     UNKNOWN_MERCHANT_AND_CODE,
-    app_deps,
     batch,
     scripted,
+    start_body,
 )
-
-
-class Api:
-    """A TestClient over the app; background review runs are awaited through drain()."""
-
-    def __init__(self, client: TestClient, deps: AppDeps) -> None:
-        self.client = client
-        self.deps = deps
-
-    def call(self, fn: Callable[..., Awaitable[Any]], *args: Any) -> Any:
-        """Run a coroutine on the app's event loop, where its background runs live."""
-        assert self.client.portal is not None, "the client is entered, so its loop runs"
-        return self.client.portal.call(fn, *args)
-
-    def drain(self) -> None:
-        app = self.client.app
-        assert isinstance(app, FastAPI)
-        runner: ReviewRunner = app.state.runner
-        self.call(runner.drain)
-
-    def start(self, month: str = MONTH) -> str:
-        response = self.client.post("/api/reviews", json={"month": month})
-        assert response.status_code == 202
-        review_id: str = response.json()["id"]
-        self.drain()
-        return review_id
-
-
-NewApi = Callable[[CardAgentClient], Api]
-
-
-@pytest.fixture
-def new_api() -> Iterator[NewApi]:
-    """Entered clients keep one event loop and run the app's lifespan around the test."""
-    with ExitStack() as stack:
-
-        def build(card_client: CardAgentClient) -> Api:
-            deps = app_deps(card_client)
-            client = stack.enter_context(TestClient(create_app(deps=deps)))
-            client.cookies.set(COOKIE, DANA_TOKEN)
-            return Api(client, deps)
-
-        yield build
 
 
 def test_start_returns_202_with_the_review_id(new_api: NewApi) -> None:
@@ -92,7 +42,7 @@ def test_start_returns_202_with_the_review_id(new_api: NewApi) -> None:
 @pytest.mark.parametrize("month", ["2026-13", "2026-9", "September", ""])
 def test_start_rejects_a_malformed_month(new_api: NewApi, month: str) -> None:
     api = new_api(scripted())
-    assert api.client.post("/api/reviews", json={"month": month}).status_code == 422
+    assert api.client.post("/api/reviews", json=start_body(month)).status_code == 422
 
 
 def test_unknown_review_is_404(new_api: NewApi) -> None:
@@ -122,9 +72,10 @@ def test_partial_answers_are_422_with_what_is_wrong(new_api: NewApi) -> None:
     )
     assert response.status_code == 422
     detail = response.json()["detail"]
-    assert detail["missing"] == [REMOTE_QUESTION]
-    assert detail["unknown"] == ["extra"]
-    assert CATEGORY_QUESTION in detail["invalid"]
+    assert detail["code"] == "invalid-answers"
+    assert detail["params"]["missing"] == [REMOTE_QUESTION]
+    assert detail["params"]["unknown"] == ["extra"]
+    assert CATEGORY_QUESTION in detail["params"]["invalid"]
     assert api.client.get(f"/api/reviews/{review_id}").json()["status"] == "waiting"
 
 
@@ -173,16 +124,16 @@ def test_recategorizing_with_no_categories_or_an_unknown_merchant_is_422(new_api
     assert api.client.post(url, json={"categories": {}}).status_code == 422
     unknown = api.client.post(url, json={"categories": {"nobody": "health"}})
     assert unknown.status_code == 422
-    assert unknown.json()["detail"]["unknown"] == ["nobody"]
+    assert unknown.json()["detail"]["params"]["unknown"] == ["nobody"]
 
 
 def test_starting_a_month_that_has_a_review_is_409_naming_it(new_api: NewApi) -> None:
     api = new_api(scripted([batch(GROCERIES), COMPLETED]))
     review_id = api.start()
 
-    response = api.client.post("/api/reviews", json={"month": MONTH})
+    response = api.client.post("/api/reviews", json=start_body(MONTH))
     assert response.status_code == 409
-    assert response.json()["detail"]["reviewId"] == review_id
+    assert response.json()["detail"]["params"]["reviewId"] == review_id
     assert "clear it" in response.json()["detail"]["message"]
 
 
@@ -203,7 +154,7 @@ def test_a_start_beyond_the_daily_limit_is_429_with_retry_after(new_api: NewApi)
         review = Review(f"r-{n}", DANA.id, f"2025-0{n + 1}", ReviewStatus.FAILED, an_hour_ago)
         api.call(api.deps.reviews.add, review)
 
-    response = api.client.post("/api/reviews", json={"month": MONTH})
+    response = api.client.post("/api/reviews", json=start_body(MONTH))
     assert response.status_code == 429
     assert 0 < int(response.headers["Retry-After"]) <= 23 * 3600
 
@@ -259,3 +210,72 @@ def test_the_expected_route_is_409_for_a_review_that_is_not_completed(new_api: N
     api = new_api(scripted(UNKNOWN_MERCHANT))
     review_id = api.start()
     assert api.client.get(f"/api/reviews/{review_id}/expected").status_code == 409
+
+
+def test_start_requires_a_language(new_api: NewApi) -> None:
+    api = new_api(scripted())
+    assert api.client.post("/api/reviews", json={"month": MONTH}).status_code == 422
+    unknown = api.client.post("/api/reviews", json={"month": MONTH, "language": "fr"})
+    assert unknown.status_code == 422
+
+
+def test_the_report_route_answers_the_report_in_the_language(new_api: NewApi) -> None:
+    api = new_api(scripted([batch(GROCERIES), COMPLETED]))
+    review_id = api.start()
+
+    response = api.client.post(f"/api/reviews/{review_id}/report", json={"language": "en"})
+
+    assert response.status_code == 200
+    assert response.json() == {"text": REPORT}
+    assert api.client.post(f"/api/reviews/{review_id}/report", json={}).status_code == 422
+
+
+def test_the_report_of_a_review_not_completed_is_409(new_api: NewApi) -> None:
+    api = new_api(scripted(UNKNOWN_MERCHANT))
+    review_id = api.start()
+
+    response = api.client.post(f"/api/reviews/{review_id}/report", json={"language": "en"})
+
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "review-not-completed"
+
+
+class TranslationFails:
+    """Writes the start report and fails every later call, as an unreachable model does."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    async def write(self, prompt: str) -> str:
+        self.calls += 1
+        if self.calls > 1:
+            raise ConnectionError("api.model.test refused the key sk-secret")
+        return REPORT
+
+
+def test_a_failed_translation_is_500_with_its_code(new_api: NewApi) -> None:
+    api = new_api(scripted([batch(GROCERIES), COMPLETED]), TranslationFails())
+    review_id = api.start()
+
+    response = api.client.post(f"/api/reviews/{review_id}/report", json={"language": "en"})
+
+    assert response.status_code == 500
+    detail = response.json()["detail"]
+    assert detail["code"] == "internal-error"
+    assert "sk-secret" not in response.text
+
+
+def test_the_report_of_a_review_without_a_language_is_409_review_outdated(
+    new_api: NewApi,
+) -> None:
+    api = new_api(scripted())
+    completed = Review("r-old", DANA.id, MONTH, ReviewStatus.COMPLETED, datetime.now(UTC))
+    api.call(api.deps.reviews.add, completed)
+    checkpoint = {"month": MONTH, "user_id": DANA.id, "report": REPORT, "totals": []}
+    config = {"configurable": {"thread_id": "r-old"}}
+    api.call(api.deps.graph.aupdate_state, config, checkpoint, "report")
+
+    response = api.client.post("/api/reviews/r-old/report", json={"language": "en"})
+
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "review-outdated"

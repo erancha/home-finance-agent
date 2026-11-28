@@ -23,14 +23,14 @@ and a language model writes only the summary.
 
 - You sign in with your Google account, to this agent and to each card agent; each person sees
   only their own reviews and statements.
+- **Hebrew by default, English on a switch** under the page, remembered per browser. Errors,
+  category names and the report follow it; the report is translated once per language and kept.
 - You pick a billing month, the month the card is charged (this month by default), and press
   start. The page shows every step live as each card agent's charges stream in.
-- The review pauses on a question when it needs you: a statement that is not loaded yet, or a
-  merchant a card agent is unsure of. It waits as long as it takes, even across a restart.
-- A merchant question lists its charges, and you answer only the ones you recognize. A category
-  you choose is remembered for that merchant, so next month asks less.
-- A missing statement links to the card agent's statements page: sign in there with the same
-  Google account, load the file and press "continue", and the review goes on.
+- **The review pauses on a question** when it needs you, and waits as long as it takes, even
+  across a restart. A merchant question lists its charges; a category you choose is remembered
+  for that merchant, so next month asks less. A missing statement links to the card agent's
+  statements page: load the file there, press "continue", and the review goes on.
 - Totals per category are compared to your budget, and a language model turns the numbers into a
   few sentences; the numbers themselves never come from it.
 - On a finished review, choosing a category in the spending pie, or the standing orders, lists
@@ -127,6 +127,7 @@ such as connecting a card agent, are in [scripts/tools/](scripts/tools/README.md
 
 - [Architecture](docs/architecture.md) — the Compose services, the boundaries with the card
   agents, the subsystems, the edge on EC2, storage and the codebase
+- [Features](docs/features.md) — what the page shows, surface by surface, and the two languages
 - [API endpoints](docs/api.md) — every route of the backend, who may call it and what it answers
 - [Workers' responsibilities and flows](docs/workers.md) — the review runs and the schema
   migration

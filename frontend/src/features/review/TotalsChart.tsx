@@ -1,7 +1,8 @@
+import { useTranslation } from 'react-i18next'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import type { CategoryTotal } from '../../api/types.ts'
 import { formatShekels, formatShekelsSum } from '../../format.ts'
-import { CATEGORY_MEANINGS } from './categoryMeanings.ts'
+import { categoryDescription, categoryName } from '../../i18n/index.ts'
 
 interface Props {
   totals: CategoryTotal[]
@@ -51,7 +52,7 @@ function shareLabel(share: number): string {
 }
 
 function sliceSummary(slice: Slice): string {
-  return `${slice.total.category} ${amountLabel(slice.total)} (${shareLabel(slice.share)})`
+  return `${categoryName(slice.total.category)} ${amountLabel(slice.total)} (${shareLabel(slice.share)})`
 }
 
 function SliceTooltip({ active, payload }: { active?: boolean; payload?: { payload: Slice }[] }) {
@@ -68,6 +69,7 @@ export function TotalsChart({
   onSelect,
   onSelectStandingOrders,
 }: Props) {
+  const { t } = useTranslation()
   const slices = slicesOf(totals)
   const sliceByCategory = new Map(slices.map((slice) => [slice.total.category, slice]))
   // The legend follows the slices from largest down, then lists the categories without one.
@@ -84,32 +86,32 @@ export function TotalsChart({
           aria-pressed={selected === null}
           onClick={() => onSelect(null)}
         >
-          Totals
+          {t('totals.title')}
         </button>
       </h2>
       <p className="muted">
         {selected === null
-          ? 'Choose a category to see only its transactions.'
-          : `Showing the transactions of ${selected}; choose Totals to show all.`}
+          ? t('totals.choose')
+          : t('totals.showing', { category: categoryName(selected) })}
       </p>
       {skipped.length > 0 && (
-        <p className="notice">Skipped: {skipped.join(', ')}. Their spend is missing from the totals.</p>
+        <p className="notice">{t('totals.skipped', { agents: skipped.join(', ') })}</p>
       )}
       <div className="totals">
         {slices.length === 0 ? (
-          <p className="muted">Nothing spent.</p>
+          <p className="muted">{t('totals.nothingSpent')}</p>
         ) : (
           <div
             className="totals-pie"
             role="img"
-            aria-label={`Spending by category: ${slices.map(sliceSummary).join(', ')}`}
+            aria-label={t('totals.pie', { summary: slices.map(sliceSummary).join(', ') })}
           >
             <ResponsiveContainer width="100%" height={240}>
               <PieChart>
                 <Pie
                   data={slices}
                   dataKey="spent"
-                  nameKey={(slice: Slice) => slice.total.category}
+                  nameKey={(slice: Slice) => categoryName(slice.total.category)}
                   innerRadius={0}
                   outerRadius="90%"
                   stroke="var(--bg)"
@@ -134,9 +136,9 @@ export function TotalsChart({
         <table className="totals-legend">
           <thead>
             <tr>
-              <th>Category</th>
-              <th className="num">Spent / limit</th>
-              <th className="num">Share</th>
+              <th>{t('totals.category')}</th>
+              <th className="num">{t('totals.spentLimit')}</th>
+              <th className="num">{t('totals.share')}</th>
               <th></th>
             </tr>
           </thead>
@@ -151,17 +153,17 @@ export function TotalsChart({
                       type="button"
                       className="legend-button"
                       aria-pressed={selected === total.category}
-                      title={CATEGORY_MEANINGS[total.category]}
+                      title={categoryDescription(total.category)}
                       onClick={() => onSelect(total.category)}
                     >
-                      {total.category}
+                      {categoryName(total.category)}
                     </button>
                   </td>
                   <td className="num">{amountLabel(total)}</td>
                   <td className="num muted">{slice && shareLabel(slice.share)}</td>
                   <td>
-                    {total.over && 'over budget'}
-                    {total.limit === null && <span className="muted">no limit</span>}
+                    {total.over && t('totals.overBudget')}
+                    {total.limit === null && <span className="muted">{t('totals.noLimit')}</span>}
                   </td>
                 </tr>
               )
@@ -169,8 +171,8 @@ export function TotalsChart({
           </tbody>
           <tfoot>
             <tr className="summary">
-              <th scope="row">{withExpected ? 'Total, with expected charges' : 'Total'}</th>
-              <td className="num">{formatShekelsSum(totals.map((t) => t.spent))}</td>
+              <th scope="row">{withExpected ? t('totals.totalWithExpected') : t('totals.total')}</th>
+              <td className="num">{formatShekelsSum(totals.map((total) => total.spent))}</td>
               <td></td>
               <td></td>
             </tr>
@@ -179,10 +181,10 @@ export function TotalsChart({
       </div>
       <p>
         <button type="button" className="legend-button" onClick={onSelectStandingOrders}>
-          Standing orders
+          {t('totals.standingOrders')}
         </button>{' '}
         <strong className="summary">{formatShekels(standingOrders)}</strong>{' '}
-        <span className="muted">across categories</span>
+        <span className="muted">{t('totals.acrossCategories')}</span>
       </p>
     </section>
   )

@@ -5,5 +5,6 @@ const BACKEND = 'http://localhost:8010'
 
 export default defineConfig({
   plugins: [react()],
-  server: { proxy: { '/api': BACKEND, '/health': BACKEND } },
+  // config/categories.json at the repository root is shared with the backend.
+  server: { fs: { allow: ['..'] }, proxy: { '/api': BACKEND, '/health': BACKEND } },
 })
