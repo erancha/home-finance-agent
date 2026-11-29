@@ -224,7 +224,7 @@ describe('page text', () => {
   it('has no hard-coded English in a completed review in Hebrew', async () => {
     const user = userEvent.setup()
     render(createElement(App))
-    await screen.findByRole('heading', { level: 1 })
+    await screen.findByRole('heading', { name: he.review.title })
     await vi.waitFor(() => expect(FakeEventSource.instances).toHaveLength(1))
     emit('agent.discovered', { agent: 'amex' }, 1)
     emit('transactions.batch', { agent: 'amex', month: '2026-09', count: 1, transactions: [row] }, 2)
