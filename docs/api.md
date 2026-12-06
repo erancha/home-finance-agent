@@ -48,16 +48,21 @@ it is formatted. The page and the report prompt both show whole amounts with tho
 - `DELETE /api/reviews/{review_id}` — clears a review that is not running, freeing its month
   (204).
 - `POST /api/reviews/{review_id}/answers` — answers a waiting review's questions (204).
-- `POST /api/reviews/{review_id}/categories` — chooses categories for merchants of a completed
-  review, which reruns its totals and report (204).
-- `POST /api/reviews/{review_id}/report` — takes `language` and answers a completed review's
+- `POST /api/reviews/{review_id}/categories` — chooses categories for merchants of a finished
+  (completed or intermediate) review, which reruns its totals and report (204).
+- `POST /api/reviews/{review_id}/rescan` — fetches the skipped cards of an intermediate review
+  again, each in a new task, then reruns its totals and report (204). A card still without its
+  statement asks again as on a first fetch; the review stays intermediate while any card is
+  skipped and becomes completed when none is. It spends none of the day's starts. 409
+  `review-not-intermediate` for any other review.
+- `POST /api/reviews/{review_id}/report` — takes `language` and answers a finished review's
   report in it as `{"text"}`. In the review's start language it is the report the review wrote;
   in the other, that report translated by the model on the first request and remembered, so a
-  later switch asks no model. 409 `review-not-completed` for any other review, 409
+  later switch asks no model. 409 `review-not-completed` for an unfinished review, 409
   `review-outdated` for one whose checkpoint holds no language; 500 `internal-error` when the
   translation fails.
-- `GET /api/reviews/{review_id}/expected` — the charges a completed review's month still expects,
-  projected from an earlier month.
+- `GET /api/reviews/{review_id}/expected` — the charges a finished review's month still expects,
+  projected from the latest earlier month whose review is completed.
 
 ### Event stream
 
@@ -92,7 +97,8 @@ tests read, `frontend/src/api/errorCodes.json`, equal to the enum.
 - `review-cleared` — 404; the review was cleared.
 - `review-busy` — 409; a run of the review is in flight or still running.
 - `review-not-waiting` — 409; the request answers a review that is not waiting for answers.
-- `review-not-completed` — 409; the request needs a completed review.
+- `review-not-completed` — 409; the request needs a finished (completed or intermediate) review.
+- `review-not-intermediate` — 409; the request rescans a review that has no skipped card.
 - `month-reviewed` — 409; the month has a standing review. Params: `month`, `reviewId`.
 - `daily-limit` — 429; the day's starts are used. Params: `limit`, `nextStart` (ISO 8601, UTC).
 - `invalid-answers` — 422; the answer set is refused. Params: `missing` and `unknown` (question

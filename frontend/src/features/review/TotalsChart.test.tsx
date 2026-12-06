@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { t } from 'i18next'
@@ -21,7 +21,6 @@ function chart(overrides: Partial<ComponentProps<typeof TotalsChart>> = {}) {
       totals={totals}
       standingOrders="0.00"
       withExpected={false}
-      skipped={[]}
       selected={null}
       onSelect={vi.fn()}
       onSelectStandingOrders={vi.fn()}
@@ -39,7 +38,24 @@ describe('TotalsChart', () => {
     chart()
     const row = screen.getByRole('rowheader', { name: t('totals.total') }).closest('tr')
     expect(row).toHaveTextContent(`${t('totals.total')}${shekels('1330')}`)
-    expect(row).toHaveClass('summary')
+    expect(within(row!).getByText(shekels('1330'))).toHaveClass('summary')
+  })
+
+  it('shows housing and utilities as one line, their spend and budgets summed', () => {
+    const onSelect = vi.fn()
+    chart({
+      onSelect,
+      totals: [
+        { category: 'utilities', spent: '2805.00', limit: '4500.00', over: false },
+        { category: 'housing', spent: '2931.00', limit: '3000.00', over: false },
+      ],
+    })
+    expect(screen.queryByText(categoryName('housing'))).toBeNull()
+    expect(screen.queryByText(categoryName('utilities'))).toBeNull()
+    expect(legendRow('home')).toHaveTextContent(`${shekels('5736')}/${shekels('7500')}`)
+    expect(legendRow('home')).not.toHaveClass('over')
+    fireEvent.click(legendRow('home'))
+    expect(onSelect).toHaveBeenCalledWith('home')
   })
 
   it('names the total as including the expected charges when they are counted', () => {
@@ -76,12 +92,11 @@ describe('TotalsChart', () => {
     expect(rows.map((row) => row.querySelector('button')!.textContent))
       .toEqual(['groceries', 'dining', 'other', 'travel'].map(categoryName))
     expect(legendRow('groceries')).toHaveClass('over')
-    expect(legendRow('groceries')).toHaveTextContent(`${shekels('1200')} / ${shekels('1000')}`)
-    expect(legendRow('groceries')).toHaveTextContent(t('totals.overBudget'))
+    expect(legendRow('groceries')).toHaveTextContent(`${shekels('1200')}/${shekels('1000')}`)
+    expect(legendRow('groceries').querySelector('strong')).toHaveTextContent(shekels('1200'))
     expect(legendRow('dining')).not.toHaveClass('over')
     expect(legendRow('other')).toHaveTextContent(t('totals.noLimit'))
     expect(legendRow('travel')).not.toHaveTextContent('%')
-    expect(screen.queryByText(/דולגו/)).not.toBeInTheDocument()
   })
 
   it('shows the hovered slice with its amount and share', async () => {
@@ -94,15 +109,10 @@ describe('TotalsChart', () => {
   })
 
   it('draws no pie when nothing was spent', () => {
-    chart({ totals: [totals[3]], skipped: ['amex'] })
+    chart({ totals: [totals[3]] })
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
-    expect(screen.getByText(t('totals.nothingSpent'))).toBeInTheDocument()
-    expect(legendRow('travel')).toHaveTextContent(`${shekels('0')} / ${shekels('800')}`)
-  })
-
-  it('lists skipped agents', () => {
-    chart({ skipped: ['amex', 'isracard'] })
-    expect(screen.getByText(t('totals.skipped', { agents: 'amex, isracard' }))).toBeInTheDocument()
+    expect(legendRow('travel')).toHaveTextContent(`${shekels('0')}/${shekels('800')}`)
+    expect(legendRow('travel').querySelector('strong')).toBeNull()
   })
 
   it('selects a category from its slice or legend entry, and all from the Totals heading', async () => {
@@ -116,6 +126,16 @@ describe('TotalsChart', () => {
     await user.click(screen.getByRole('button', { name: categoryName('other') }))
     await user.click(screen.getByRole('button', { name: t('totals.title') }))
     expect(onSelect.mock.calls).toEqual([['groceries'], ['other'], [null]])
+  })
+
+  it('selects a category from anywhere on its row, once per click or key press', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    chart({ onSelect })
+    await user.click(within(legendRow('groceries')).getByText(shekels('1000')))
+    screen.getByRole('button', { name: categoryName('dining') }).focus()
+    await user.keyboard('{Enter}')
+    expect(onSelect.mock.calls).toEqual([['groceries'], ['dining']])
   })
 
   it('shows the standing-order spend and selects its transactions', async () => {

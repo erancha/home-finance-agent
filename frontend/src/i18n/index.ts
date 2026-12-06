@@ -6,7 +6,8 @@
  * - Keeps `<html lang dir>` in step with the language (Hebrew is right to left)
  * - `useLanguage` reads and changes the language; the choice is stored under `hfm.language`;
  *   `currentLanguage` reads it outside React, refusing a value that is neither language
- * - `categoryName` / `categoryDescription` read the shared `config/categories.json`
+ * - `categoryName` / `categoryDescription` read the shared `config/categories.json`, and
+ *   `lineOf` / `categoriesOf` the group of categories the totals show as one line
  */
 import i18n from 'i18next'
 import { initReactI18next, useTranslation } from 'react-i18next'
@@ -81,11 +82,29 @@ export function useLanguage(): { language: Language; setLanguage: (language: Lan
 }
 
 type CategoryTexts = { name: string; description: string }
+/** A category, or a group of them that the totals count as one line, which lists its members. */
+type CategoryEntry = Record<Language, CategoryTexts> & { members?: string[] }
+
+function categoryEntry(key: string): CategoryEntry {
+  const entry = (categories as Record<string, CategoryEntry>)[key]
+  if (entry === undefined) throw new Error(`unknown category: ${key}`)
+  return entry
+}
 
 function categoryTexts(key: string): CategoryTexts {
-  const entry = (categories as Record<string, Record<Language, CategoryTexts>>)[key]
-  if (entry === undefined) throw new Error(`unknown category: ${key}`)
-  return entry[currentLanguage()]
+  return categoryEntry(key)[currentLanguage()]
+}
+
+/** The totals line a category is shown in: its group's key, or the category itself. */
+export function lineOf(category: string): string {
+  const groups = Object.entries(categories as Record<string, CategoryEntry>)
+  const group = groups.find(([, entry]) => entry.members?.includes(category) === true)
+  return group === undefined ? category : group[0]
+}
+
+/** The categories a totals line counts: a group's members, or the category itself. */
+export function categoriesOf(line: string): string[] {
+  return categoryEntry(line).members ?? [line]
 }
 
 export function categoryName(key: string): string {

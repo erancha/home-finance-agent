@@ -7,6 +7,7 @@ import {
   getExpected,
   getMonth,
   recategorizeReview,
+  rescanReview,
   startReview,
 } from '../../api/reviews.ts'
 import type {
@@ -30,7 +31,8 @@ import { TransactionsSection } from './TransactionsSection.tsx'
 
 const MONTH_PARAM = 'month'
 
-/** Which raw transactions are listed; picks counts the choices made in the totals. */
+/** Which raw transactions are listed; picks counts the choices that unfold the list: a category
+ * or the standing orders chosen in the totals, and the expected charges ticked by hand. */
 interface Shown {
   category: string | null
   standingOrders: boolean
@@ -150,15 +152,18 @@ export function ReviewPage() {
   // review apart.
   const liveInThisPage =
     inProgress && review !== null && (review.status === 'running' || review.status === 'waiting')
-  const completed = status === 'completed'
+  // A finished review has totals and a report; an intermediate one also has skipped card agents
+  // that a rescan fetches again.
+  const finished = status === 'completed' || status === 'intermediate'
   const totalsSeq = totals?.type === 'review.totals' ? totals.seq : null
   const withExpected =
     expectedChoice ?? (totals?.type === 'review.totals' && totals.data.skipped.length > 0)
   const expected =
-    withExpected && completed && fetchedExpected !== null && fetchedExpected.totalsSeq === totalsSeq
+    withExpected && finished && fetchedExpected !== null && fetchedExpected.totalsSeq === totalsSeq
       ? fetchedExpected.data
       : null
   const actualTotals = totals?.type === 'review.totals' ? totals.data : null
+  const skipped = actualTotals === null ? [] : actualTotals.skipped
   const shownTotals =
     actualTotals !== null && expected !== null ? withExpectedRows(actualTotals, expected) : actualTotals
   // The server refuses to clear a running review; one that ended or waits for answers can go.
@@ -191,7 +196,7 @@ export function ReviewPage() {
   // Fetched on the first tick and kept while the box is toggled; new totals, as after a
   // recategorize, make the kept answer stale and the next shown state fetches again.
   const expectedStale =
-    withExpected && completed && totalsSeq !== null && fetchedExpected?.totalsSeq !== totalsSeq
+    withExpected && finished && totalsSeq !== null && fetchedExpected?.totalsSeq !== totalsSeq
   useEffect(() => {
     if (!expectedStale || reviewId === null || totalsSeq === null) return
     let current = true
@@ -238,12 +243,13 @@ export function ReviewPage() {
     }
   }
 
-  async function recategorize(categories: MerchantCategories): Promise<boolean> {
+  /** Rerun the finished review; it counts as running from the moment the server accepts. */
+  async function rerun(send: (id: string) => Promise<void>): Promise<boolean> {
     if (reviewId === null || current === null) return false
     const statusSeq = current.seq
     setError(null)
     try {
-      await recategorizeReview(reviewId, categories)
+      await send(reviewId)
       setSentAt(statusSeq)
       return true
     } catch (e) {
@@ -252,105 +258,143 @@ export function ReviewPage() {
     }
   }
 
+  function recategorize(categories: MerchantCategories): Promise<boolean> {
+    return rerun((id) => recategorizeReview(id, categories))
+  }
+
+  async function rescan() {
+    setBusy(true)
+    await rerun(rescanReview)
+    setBusy(false)
+  }
+
   return (
     <main>
-      <h2>{t('review.title')}</h2>
-      <MonthPicker
-        month={month}
-        view={view}
-        clearable={clearable}
-        busy={busy}
-        agents={agents}
-        onMonth={pick}
-        onStart={() => {
-          putMonthInUrl(month)
-          void act(async () => {
-            const { id } = await startReview(month, language)
-            setStarted({ id, language })
-          })
-        }}
-        onClear={() => {
-          if (reviewId !== null) void act(() => clearReview(reviewId))
-        }}
-      />
-      {error !== null && <p role="alert" className="error">{failureText(error)}</p>}
-      {streamError !== null && <p role="alert" className="error">{t('review.streamError', {
-            message: t(`streamErrors.${streamError.code}`, { type: streamError.type }),
-          })}</p>}
-      {failure?.type === 'review.failed' && (
-        <p role="alert" className="failure">
-          {t('review.failed', {
-            message: errorText(failure.data.code, failure.data.params),
-          })}
-        </p>
-      )}
-      {reviewId !== null && (
-        <EventFeed events={events} working={status === 'running'} inProgress={inProgress} />
-      )}
-      {pause !== null && current !== null && (
-        <QuestionCard
-          key={pause.seq}
-          questions={pause.data.questions}
-          submitting={busy}
-          onSubmit={(answers) => submit(current.seq, answers)}
+      {/* Two panels: running the review (the month, its progress, questions and skipped cards),
+          then what it found (the transactions, totals and report). */}
+      <div className="panel">
+        <h2>{t('review.title')}</h2>
+        <MonthPicker
+          month={month}
+          view={view}
+          clearable={clearable}
+          busy={busy}
+          agents={agents}
+          onMonth={pick}
+          onStart={() => {
+            putMonthInUrl(month)
+            void act(async () => {
+              const { id } = await startReview(month, language)
+              setStarted({ id, language })
+            })
+          }}
+          onClear={() => {
+            if (reviewId !== null) void act(() => clearReview(reviewId))
+          }}
         />
-      )}
-      {completed && totalsSeq !== null && (
-        <section>
-          <label>
-            <input
-              type="checkbox"
-              checked={withExpected}
-              onChange={(e) => setExpectedChoice(e.target.checked)}
-            />{' '}
-            {t('review.includeExpected')}
-          </label>{' '}
-          {expected !== null && (
-            <span className="muted">
-              {expected.basedOn === null
-                ? t('review.noExpectedBasis')
-                : t('review.expectedBasis', { month: expected.basedOn })}
-            </span>
+        {error !== null && <p role="alert" className="error">{failureText(error)}</p>}
+        {streamError !== null && <p role="alert" className="error">{t('review.streamError', {
+              message: t(`streamErrors.${streamError.code}`, { type: streamError.type }),
+            })}</p>}
+        {failure?.type === 'review.failed' && (
+          <p role="alert" className="failure">
+            {t('review.failed', {
+              message: errorText(failure.data.code, failure.data.params),
+            })}
+          </p>
+        )}
+        {reviewId !== null && (
+          <EventFeed events={events} working={status === 'running'} inProgress={inProgress} />
+        )}
+        {pause !== null && current !== null && (
+          <QuestionCard
+            key={pause.seq}
+            questions={pause.data.questions}
+            submitting={busy}
+            onSubmit={(answers) => submit(current.seq, answers)}
+          />
+        )}
+        {skipped.length > 0 && (
+          <section>
+            <p className="notice">{t('review.skipped', { agents: skipped.join(', ') })}</p>
+            {status === 'intermediate' && (
+              <>
+                <button type="button" disabled={busy} onClick={() => void rescan()}>
+                  {t('review.rescan')}
+                </button>{' '}
+                <span className="muted">{t('review.rescanHint')}</span>
+              </>
+            )}
+          </section>
+        )}
+      </div>
+      {reviewId !== null && (
+        <div className="panel">
+          {finished && totalsSeq !== null && (
+            <section>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={withExpected}
+                  onChange={(e) => {
+                    setExpectedChoice(e.target.checked)
+                    // Ticking the box is a choice that unfolds the list, as choosing a category is;
+                    // the tick a skipped card sets by itself leaves the list as the person left it.
+                    if (e.target.checked) setShown((s) => ({ ...s, picks: s.picks + 1 }))
+                  }}
+                />{' '}
+                {t('review.includeExpected')}
+              </label>{' '}
+              {expected !== null && (
+                <span className="muted">
+                  {expected.basedOn === null
+                    ? t('review.noExpectedBasis')
+                    : t('review.expectedBasis', { month: expected.basedOn })}
+                </span>
+              )}
+            </section>
           )}
-        </section>
-      )}
-      {reviewId !== null && (
-        <TransactionsSection
-          key={reviewId}
-          events={events}
-          expected={expected === null ? [] : expected.transactions}
-          totals={shownTotals}
-          onRecategorize={completed ? recategorize : null}
-          category={shown.category}
-          standingOrders={shown.standingOrders}
-          onStandingOrders={(standingOrders) => setShown((s) => ({ ...s, standingOrders }))}
-          inProgress={liveInThisPage}
-          picks={shown.picks}
-        />
-      )}
-      {shownTotals !== null && shownTotals.totals.length > 0 && (
-        <TotalsChart
-          totals={shownTotals.totals}
-          standingOrders={shownTotals.standingOrders}
-          withExpected={expected !== null}
-          skipped={shownTotals.skipped}
-          selected={shown.category}
-          onSelect={(category) =>
-            setShown(({ picks }) => ({ category, standingOrders: false, picks: picks + 1 }))
-          }
-          onSelectStandingOrders={() =>
-            setShown(({ picks }) => ({ category: null, standingOrders: true, picks: picks + 1 }))
-          }
-        />
-      )}
-      {reviewId !== null && report?.type === 'review.report' && (
-        <Report
-          reviewId={reviewId}
-          streamed={report.data.text}
-          startLanguage={started?.id === reviewId ? started.language : null}
-          completed={completed}
-          outOfSync={expected !== null}
-        />
+          {reviewId !== null && (
+            <TransactionsSection
+              key={reviewId}
+              events={events}
+              expected={expected === null ? [] : expected.transactions}
+              totals={shownTotals}
+              onRecategorize={finished ? recategorize : null}
+              category={shown.category}
+              standingOrders={shown.standingOrders}
+              onStandingOrders={(standingOrders) => setShown((s) => ({ ...s, standingOrders }))}
+              inProgress={liveInThisPage}
+              picks={shown.picks}
+            />
+          )}
+          {shownTotals !== null && shownTotals.totals.length > 0 && (
+            <TotalsChart
+              totals={shownTotals.totals}
+              standingOrders={shownTotals.standingOrders}
+              withExpected={expected !== null}
+              selected={shown.category}
+              onSelect={(category) =>
+                setShown(({ picks }) => ({ category, standingOrders: false, picks: picks + 1 }))
+              }
+              onSelectStandingOrders={() =>
+                setShown(({ picks }) => ({
+                  category: null, standingOrders: true, picks: picks + 1,
+                }))
+              }
+            />
+          )}
+          {/* A rerun's old report is stale and, on a reloaded page, of unknown language; the rerun
+              writes a new one. */}
+          {reviewId !== null && finished && report?.type === 'review.report' && (
+            <Report
+              reviewId={reviewId}
+              streamed={report.data.text}
+              startLanguage={started?.id === reviewId ? started.language : null}
+              outOfSync={expected !== null}
+            />
+          )}
+        </div>
       )}
     </main>
   )

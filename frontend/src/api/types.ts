@@ -1,4 +1,4 @@
-export type ReviewStatus = 'running' | 'waiting' | 'completed' | 'failed'
+export type ReviewStatus = 'running' | 'waiting' | 'intermediate' | 'completed' | 'failed'
 
 /** The signed-in person as their Google account describes them; id is the stable account id. */
 export interface User {

@@ -49,6 +49,20 @@
       "description": "The cost of the dwelling itself: rent or mortgage, building fees, property tax, home and appliance insurance, appliances fixed to the building such as an air conditioner or a water heater, the upkeep and repair of the home and its fixtures, garden and pool included, and services tied to the property such as cleaning or a security patrol."
     }
   },
+  "home": {
+    "members": [
+      "housing",
+      "utilities"
+    ],
+    "he": {
+      "name": "דיור וחשבונות הבית",
+      "description": "עלות הדירה וחשבונות הבית השוטפים יחד: שכר דירה או משכנתה, ועד בית, ארנונה, חשמל, מים, גז, אינטרנט וסלולר."
+    },
+    "en": {
+      "name": "Housing & bills",
+      "description": "The dwelling and the running household bills together: rent or mortgage, building fees, property tax, power, water, gas, internet and phone."
+    }
+  },
   "health": {
     "he": {
       "name": "בריאות",

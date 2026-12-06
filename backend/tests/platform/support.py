@@ -12,7 +12,7 @@ from typing import Any
 from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hfm.adapters.config_files import load_category_names
+from hfm.adapters.config_files import load_category_groups, load_category_names
 from hfm.application.event_sink import ReviewEventSink
 from hfm.application.report import Reports
 from hfm.application.review_graph import GraphDeps, build_review_graph, checkpoint_serde
@@ -63,6 +63,9 @@ LANGUAGE: Language = "he"
 CATEGORIES_FILE = Path(__file__).resolve().parents[3] / "config" / "categories.json"
 EVENT_TIME = datetime(2026, 10, 14, 9, 0, tzinfo=UTC)
 """The time the test sink stamps on every event."""
+
+
+CATEGORY_GROUPS = load_category_groups(CATEGORIES_FILE)
 
 
 @cache
@@ -180,6 +183,7 @@ def app_deps(
         InMemoryReportMemory(),
         BUDGET.currency,
         category_names(),
+        CATEGORY_GROUPS,
     )
     graph_deps = GraphDeps(client, InMemoryMerchantMemory(), BUDGET, reports, sink, {"amex": AMEX})
     graph = build_review_graph(graph_deps, InMemorySaver(serde=checkpoint_serde()))

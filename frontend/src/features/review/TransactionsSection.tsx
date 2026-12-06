@@ -8,7 +8,7 @@ import type {
   Transaction,
 } from '../../api/types.ts'
 import { formatDate, formatShekels } from '../../format.ts'
-import { categoryName } from '../../i18n/index.ts'
+import { categoriesOf, categoryName } from '../../i18n/index.ts'
 import { transactionDetails } from './transactionDetails.ts'
 
 /** A "continue" can resend rows already shown, so rows are unique by agent and id. */
@@ -33,13 +33,14 @@ function byPurchaseDate(a: Transaction, b: Transaction): number {
 
 interface Props {
   events: ReviewEvent[]
-  /** Charges the month still expects; listed first, unfolding the section, never recategorized. */
+  /** Charges the month still expects; listed first, never recategorized. */
   expected: Transaction[]
   /** The latest totals; each row shows the category they counted it under, once they exist. */
   totals: TotalsData | null
-  /** Set while the review is completed and idle; resolves to whether the server accepted. */
+  /** Set while the review is finished and idle; resolves to whether the server accepted. */
   onRecategorize: ((categories: MerchantCategories) => Promise<boolean>) | null
-  /** Only rows counted under this category are listed; null lists all. */
+  /** Only rows counted under this totals line, a category or a group, are listed; null lists
+   * all. */
   category: string | null
   /** Only standing-order rows are listed. */
   standingOrders: boolean
@@ -83,7 +84,9 @@ export function TransactionsSection({
   const counted = (row: Transaction) => totals?.categories[row.agent]?.[row.id] ?? row.category
   const chosen = (row: Transaction) => totals?.chosen[row.agent]?.includes(row.id) === true
   const transactions = rows.filter(
-    (row) => (category === null || counted(row) === category) && (!standingOrders || row.standingOrder),
+    (row) =>
+      (category === null || categoriesOf(category).includes(counted(row))) &&
+      (!standingOrders || row.standingOrder),
   )
   const filters = [
     category === null ? null : categoryName(category),
@@ -109,9 +112,9 @@ export function TransactionsSection({
 
   return (
     <CollapsibleSection
-      key={`${picks}:${unfoldedForLow}:${expected.length > 0}`}
+      key={`${picks}:${unfoldedForLow}`}
       title={title}
-      defaultCollapsed={picks === 0 && !unfoldedForLow && expected.length === 0}
+      defaultCollapsed={picks === 0 && !unfoldedForLow}
     >
       <label>
         <input
@@ -145,11 +148,10 @@ export function TransactionsSection({
                 <td>{formatDate(row.transactionDate)}</td>
                 <td>{row.agent}</td>
                 <td
-                  dir="auto"
                   className="merchant"
                   title={row.rawMerchant !== row.merchant ? row.rawMerchant : undefined}
                 >
-                  {row.merchant}
+                  <bdi>{row.merchant}</bdi>
                 </td>
                 <td>{formatShekels(row.amount)}</td>
                 <td>

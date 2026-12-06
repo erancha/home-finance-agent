@@ -51,10 +51,14 @@ when Google gives none.
 
 ## Month picker
 
-Under the top bar, the month picker heads the page. It lists the registered card agents, or says
-that none is connected, and offers a billing month, which defaults to the current one and lives in
-the URL's `month` parameter, so a reload or a shared link reopens it. A hint explains that a billing
-month is the month the card is charged.
+The review page is two panels. The first runs the review: the month picker, the progress, the
+questions and the skipped cards. The second holds what the review found: the expected charges, the
+transactions, the totals and the report.
+
+Under the top bar, the month picker heads the first panel. It lists the registered card agents, or
+says that none is connected, and offers a billing month, which defaults to the current one and
+lives in the URL's `month` parameter, so a reload or a shared link reopens it. A hint explains that
+a billing month is the month the card is charged.
 
 - "Start review" starts the review in the page's language; the report is written in it.
 - A month holds one review until it is cleared: "Clear review" takes the place of "Start
@@ -85,11 +89,21 @@ month is the month the card is charged.
 - **Expected charges.** The "Include expected charges" box adds the standing orders and
   installments that the latest earlier completed review says are still to come, and names the month
   they are projected from. It is ticked at first when the review skipped a card agent, whose
-  recurring charges would otherwise be missing. Expected rows are marked and are never
-  recategorized, and while they are counted the report is dimmed, since it narrates the totals
-  without them.
-- **Totals** are a pie of spending by category beside a table of spent against the limit, the
-  share, an "over budget" mark and the total. A card agent skipped in the review is named under it.
+  recurring charges would otherwise be missing. Ticking it unfolds the transactions; the tick it
+  starts with leaves them folded. Expected rows are marked and are never recategorized, and while
+  they are counted the report is dimmed, since it narrates the totals without them.
+- **Rescanning skipped cards.** A review that skipped a card agent stays open: a notice under the
+  progress names the skipped agents, and below it the page offers "Rescan skipped cards", which
+  fetches only those agents again once their statements are loaded. A card that now has its
+  statement adds its charges in place of its expected ones, and the totals and the report are
+  redone; a card still without it asks again. The report shows only while the review is finished,
+  so a rescan hides the old one until it writes the new one. The notice and the button are gone
+  once no card is skipped.
+- **Totals** are a pie of spending by category beside a table of spent against the budget, the
+  share and the total. Housing and utilities share one line, "Housing & bills", against their
+  two budgets summed; the transactions keep each row's own category. Spent and budget sit on
+  either side of an aligned slash, a non-zero spend is bold, and a line over its budget shows in
+  red. A click anywhere on a line's row lists its transactions.
 - **Transactions** are one table of every charge by purchase date, with its agent, merchant,
   amount, details (installment, abroad, standing order), category and the card agent's confidence.
   Choosing a category in the pie or the table, or the standing orders, lists only those rows
@@ -98,7 +112,7 @@ month is the month the card is charged.
   remembered for later reviews. "Apply categories" sends the choices; the totals and the report
   are redone.
 - **The report** is a few sentences on the totals against the budget. It is shown as the model
-  wrote it while the page is in the review's start language. In the other language, a completed
+  wrote it while the page is in the review's start language. In the other language, a finished
   review's report is requested from the server, which translates it once and remembers it
   ([API endpoints](api.md#reviews)), and the page shows "Translating the report…" meanwhile. A
   switch back asks nothing, the answer being kept. A page reloaded does not know the start

@@ -9,6 +9,7 @@ import structlog.testing
 from hfm.domain.error_codes import ErrorCode
 from hfm.domain.errors import InvalidAnswersError
 from hfm.domain.events import REVIEW_FAILED, REVIEW_QUESTION, REVIEW_REPORT, REVIEW_STATUS
+from hfm.domain.merchants import merchant_key
 from hfm.domain.models import Review, ReviewStatus
 from hfm.platform.app import AppDeps
 from hfm.platform.review_runner import (
@@ -32,6 +33,7 @@ from tests.platform.support import (
     GROCERIES,
     LANGUAGE,
     MONTH,
+    NEEDS_CODE,
     NOAM,
     NOAM_TOKEN,
     OTHER_MONTH,
@@ -151,7 +153,7 @@ async def test_a_missing_remote_answer_is_rejected_and_the_graph_stays_resumable
     )
     await run.runner.drain()
     view = await run.runner.status(DANA, review_id)
-    assert view.status == ReviewStatus.COMPLETED
+    assert view.status == ReviewStatus.INTERMEDIATE
     assert view.skipped == ["amex"]
 
 
@@ -387,12 +389,12 @@ async def test_recategorizing_a_completed_review_reruns_it_to_a_new_report(
     assert (await run.event_types(review_id)).count(REVIEW_REPORT) == 2
 
 
-async def test_recategorizing_a_review_that_is_not_completed_is_refused(new_run: NewRun) -> None:
+async def test_recategorizing_a_review_that_is_not_finished_is_refused(new_run: NewRun) -> None:
     run = new_run(scripted(UNKNOWN_MERCHANT))
     review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
-    with pytest.raises(ReviewConflictError, match="not completed"):
+    with pytest.raises(ReviewConflictError, match="not finished"):
         await run.runner.recategorize(DANA, review_id, {UNKNOWN_KEY: "health"})
 
 
@@ -584,12 +586,106 @@ async def test_expected_charges_without_an_earlier_review_are_the_actual_totals(
     assert view.standing_orders == Decimal(0)
 
 
-async def test_expected_charges_of_a_review_that_is_not_completed_are_refused(
+async def test_expected_charges_of_a_review_that_is_not_finished_are_refused(
     new_run: NewRun,
 ) -> None:
     run = new_run(scripted(UNKNOWN_MERCHANT))
     review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
     await run.runner.drain()
 
-    with pytest.raises(ReviewConflictError, match="not completed"):
+    with pytest.raises(ReviewConflictError, match="not finished"):
         await run.runner.expected(DANA, review_id)
+
+
+GYM = make_tx(id="9", raw_merchant="וים קלאבס", category="health", standing_order=True)
+SKIPPED = [batch(GROCERIES), NEEDS_CODE]
+"""A fetch that leaves amex waiting for input, which the tests answer with skip."""
+
+
+async def skipped_review(run: Run) -> str:
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
+    await run.runner.drain()
+    await run.runner.answer(DANA, review_id, {REMOTE_QUESTION: "skip"}, DANA_TOKEN)
+    await run.runner.drain()
+    return review_id
+
+
+async def test_a_review_whose_every_card_was_skipped_is_intermediate_with_expected_charges(
+    new_run: NewRun,
+) -> None:
+    run = new_run(scripted([batch(GROCERIES, GYM), COMPLETED], [NEEDS_CODE]))
+    await run.runner.start(DANA, OTHER_MONTH, LANGUAGE, DANA_TOKEN)
+    await run.runner.drain()
+
+    review_id = await skipped_review(run)
+
+    view = await run.runner.status(DANA, review_id)
+    assert view.status == ReviewStatus.INTERMEDIATE
+    assert view.report == REPORT
+    expected = await run.runner.expected(DANA, review_id)
+    assert expected.based_on == OTHER_MONTH
+    assert [t.id for t in expected.transactions] == ["expected-9"]
+
+
+async def test_a_rescan_with_the_statement_still_missing_stays_intermediate(
+    new_run: NewRun,
+) -> None:
+    client = scripted(SKIPPED, [NEEDS_CODE])
+    run = new_run(client)
+    review_id = await skipped_review(run)
+
+    await run.runner.rescan(DANA, review_id, "tok-fresh")
+    assert (await run.runner.status(DANA, review_id)).status == ReviewStatus.RUNNING
+    await run.runner.drain()
+    assert (await run.runner.status(DANA, review_id)).status == ReviewStatus.WAITING
+    await run.runner.answer(DANA, review_id, {REMOTE_QUESTION: "skip"}, "tok-fresh")
+    await run.runner.drain()
+
+    view = await run.runner.status(DANA, review_id)
+    assert view.status == ReviewStatus.INTERMEDIATE
+    assert view.skipped == ["amex"]
+    assert client.calls[-1] == ("amex", MONTH, None)
+    assert client.tokens[-1] == "tok-fresh"
+
+
+async def test_a_rescan_that_loads_the_last_skipped_card_completes_the_review(
+    new_run: NewRun,
+) -> None:
+    run = new_run(scripted(SKIPPED, [batch(GROCERIES, GYM), COMPLETED]))
+    review_id = await skipped_review(run)
+
+    await run.runner.rescan(DANA, review_id, DANA_TOKEN)
+    await run.runner.drain()
+
+    view = await run.runner.status(DANA, review_id)
+    assert view.status == ReviewStatus.COMPLETED
+    assert view.skipped == []
+    assert {t.category: t.spent for t in view.totals}["health"] == GYM.amount
+    assert (await run.event_types(review_id))[-2:] == [REVIEW_REPORT, REVIEW_STATUS]
+    with pytest.raises(ReviewConflictError, match="no skipped card"):
+        await run.runner.rescan(DANA, review_id, DANA_TOKEN)
+
+
+async def test_recategorizing_an_intermediate_review_keeps_it_intermediate(
+    new_run: NewRun,
+) -> None:
+    run = new_run(scripted(SKIPPED))
+    review_id = await skipped_review(run)
+
+    await run.runner.recategorize(
+        DANA, review_id, {merchant_key(GROCERIES.raw_merchant): "dining"}
+    )
+    await run.runner.drain()
+
+    view = await run.runner.status(DANA, review_id)
+    assert view.status == ReviewStatus.INTERMEDIATE
+    assert {t.category for t in view.totals if t.spent} == {"dining"}
+
+
+async def test_rescanning_a_waiting_review_is_refused(new_run: NewRun) -> None:
+    run = new_run(scripted(SKIPPED))
+    review_id = await run.runner.start(DANA, MONTH, LANGUAGE, DANA_TOKEN)
+    await run.runner.drain()
+
+    with pytest.raises(ReviewConflictError, match="no skipped card"):
+        await run.runner.rescan(DANA, review_id, DANA_TOKEN)

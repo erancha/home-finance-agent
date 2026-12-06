@@ -236,6 +236,30 @@ describe('TransactionsSection', () => {
     expect(screen.getByText('Gett')).toBeInTheDocument()
   })
 
+  it('lists the rows of every category a chosen group counts, each with its own category', () => {
+    const water: Transaction = { ...row, id: 't3', merchantKey: 'mei', merchant: 'מי אביבים' }
+    const counted: TotalsData = {
+      ...totals, categories: { amex: { t1: 'housing', t2: 'dining', t3: 'utilities' } },
+    }
+    render(
+      <TransactionsSection
+        events={[batch(row, sameMerchant, water)]}
+        expected={[]}
+        totals={counted}
+        onRecategorize={null}
+        category="home"
+        standingOrders={false}
+        onStandingOrders={vi.fn()}
+        inProgress
+        picks={1}
+      />,
+    )
+    const table = screen.getByRole('table')
+    expect(within(table).getAllByRole('row')).toHaveLength(3)
+    expect(within(table).getByText(categoryName('housing'))).toBeInTheDocument()
+    expect(within(table).getByText(categoryName('utilities'))).toBeInTheDocument()
+  })
+
   it('lists only the standing orders when asked, and reports the box being toggled', () => {
     const gym: Transaction = { ...row, id: 't3', merchant: 'וים קלאבס', standingOrder: true }
     const onStandingOrders = vi.fn()
@@ -324,7 +348,7 @@ describe('TransactionsSection', () => {
     expect(cell).not.toHaveClass('confidence-low')
   })
 
-  it('lists the expected rows of a review whose only card agent was skipped', () => {
+  it('lists the expected rows of a review whose only card agent was skipped, folded', () => {
     const gym: Transaction = { ...row, id: 'expected-g1', merchant: 'וים קלאבס', standingOrder: true }
     render(
       <TransactionsSection
@@ -339,8 +363,9 @@ describe('TransactionsSection', () => {
         picks={0}
       />,
     )
-    expect(screen.getByRole('button', { name: t('transactions.title', { total: 1 }) }))
-      .toHaveAttribute('aria-expanded', 'true')
+    const toggle = screen.getByRole('button', { name: t('transactions.title', { total: 1 }) })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(toggle)
     expect(screen.getByText('וים קלאבס').closest('tr')).toHaveClass('expected')
   })
 

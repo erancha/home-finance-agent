@@ -16,7 +16,7 @@ erDiagram
     text id PK "the graph's thread id"
     text user_id "the person: Google account id"
     text month "YYYY-MM"
-    text status "running, waiting, completed, failed"
+    text status "running, waiting, intermediate, completed, failed"
     timestamptz created_at
     timestamptz cleared_at "null while standing; unique (user_id, month) among those"
   }
@@ -45,10 +45,11 @@ erDiagram
   reviews ||--o{ review_events : "logs"
 ```
 
-The migrations create these tables and move remembered categories onto the current category
-list. A review's events are keyed by the review and a per-review sequence number. The two memories
-belong to a person, not to a review, so they outlive the review that wrote them. A unique index
-keeps one standing review per person and month.
+The migrations create these tables, move remembered categories onto the current category list,
+and mark `intermediate` every completed review whose latest totals skip a card agent. A review's
+events are keyed by the review and a per-review sequence number. The two memories belong to a
+person, not to a review, so they outlive the review that wrote them. A unique index keeps one
+standing review per person and month.
 
 ## LangGraph's checkpoints
 

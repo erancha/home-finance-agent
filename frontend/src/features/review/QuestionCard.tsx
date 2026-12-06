@@ -72,7 +72,7 @@ function MerchantRows({
           <tr key={`${t.agent}/${t.id}`}>
             <td>{formatDate(t.transactionDate)}</td>
             <td>{t.agent}</td>
-            <td dir="auto">{t.rawMerchant}</td>
+            <td><bdi>{t.rawMerchant}</bdi></td>
             <td>{formatShekels(t.amount)}</td>
             <td>{transactionDetails(t)}</td>
           </tr>
@@ -136,8 +136,8 @@ function AgentQuestion({
       </p>
       <p>{reasonText(question)}</p>
       {question.reason === SIGN_IN_REQUIRED && <SignInAgain />}
-      {question.link !== null && (
-        <p>
+      <div className="question-actions">
+        {question.link !== null && (
           <a
             className="button prerequisite"
             href={question.link}
@@ -146,21 +146,21 @@ function AgentQuestion({
           >
             {t('question.openStatements', { agent: question.agent })}
           </a>
-        </p>
-      )}
-      {question.actions
-        .filter((action) => action !== CONTINUE)
-        .map((action) => (
-          <button
-            key={action}
-            type="button"
-            className="secondary"
-            disabled={submitting}
-            onClick={() => onAction(action)}
-          >
-            {actionLabel(action, question.agent)}
-          </button>
-        ))}
+        )}
+        {question.actions
+          .filter((action) => action !== CONTINUE)
+          .map((action) => (
+            <button
+              key={action}
+              type="button"
+              className="secondary"
+              disabled={submitting}
+              onClick={() => onAction(action)}
+            >
+              {actionLabel(action, question.agent)}
+            </button>
+          ))}
+      </div>
     </div>
   )
 }

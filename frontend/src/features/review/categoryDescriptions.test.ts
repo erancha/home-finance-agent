@@ -10,11 +10,14 @@ function contractMeanings(): Record<string, string> {
 }
 
 describe('category descriptions', () => {
+  // A group is this agent's own way of counting categories, so the contract has no row for it.
   it('the English ones are the taxonomy table of the A2A contract, word for word', () => {
     const meanings = contractMeanings()
     expect(Object.keys(meanings)).toHaveLength(14)
     const english = Object.fromEntries(
-      Object.entries(categories).map(([key, texts]) => [key, texts.en.description]),
+      Object.entries(categories)
+        .filter(([, entry]) => !('members' in entry))
+        .map(([key, texts]) => [key, texts.en.description]),
     )
     expect(english).toEqual(meanings)
   })

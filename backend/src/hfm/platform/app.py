@@ -39,7 +39,12 @@ from pydantic import SecretStr
 from sqlalchemy import text
 
 from hfm.adapters.a2a_client import A2ACardAgentClient
-from hfm.adapters.config_files import load_budget, load_card_agents, load_category_names
+from hfm.adapters.config_files import (
+    load_budget,
+    load_card_agents,
+    load_category_groups,
+    load_category_names,
+)
 from hfm.adapters.google_tokens import GoogleTokenVerifier, JwksKeys, StaticKey
 from hfm.adapters.memory_bus import InMemoryEventBus
 from hfm.adapters.postgres.locks import PostgresLocks
@@ -122,6 +127,7 @@ async def production_deps(settings: Settings) -> AsyncIterator[AppDeps]:
             ),
             budget.currency,
             category_names,
+            load_category_groups(settings.categories_config),
         )
         graph_deps = GraphDeps(
             card_client, PostgresMerchantMemory(sessions), budget, reports, sink, card_agents

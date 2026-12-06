@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { t } from 'i18next'
 import { EventFeed } from './EventFeed.tsx'
 
@@ -59,5 +59,21 @@ describe('EventFeed', () => {
     fireEvent.click(toggle)
 
     expect(screen.getByRole('listitem')).toHaveTextContent(t('feed.reportReady'))
+  })
+
+  it('keeps the latest line in view as lines are added', () => {
+    // jsdom has no layout: the list reports a fixed content height and records where it scrolls.
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(500)
+    const scrolled = vi.spyOn(Element.prototype, 'scrollTop', 'set')
+    const at = new Date(2026, 9, 14, 9, 5, 7).toISOString()
+    const line = { type: 'review.writing' as const, data: { at } }
+    const { rerender } = render(<EventFeed events={[line]} working={false} inProgress />)
+    scrolled.mockClear()
+
+    rerender(<EventFeed events={[line, line]} working={false} inProgress />)
+
+    expect(scrolled).toHaveBeenCalledWith(500)
+    expect(scrolled.mock.contexts).toContain(screen.getByRole('list'))
+    vi.restoreAllMocks()
   })
 })

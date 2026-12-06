@@ -22,7 +22,7 @@ time it was logged, so a replayed event shows when it happened.
 | `review.totals` | Spend and limit per category, standing-order spend, skipped agents, and each row's counted category. |
 | `review.writing` | The model is writing the summary, which can take a while. |
 | `review.report` | The summary. |
-| `review.status` | The review's new status: `running`, `waiting` or `completed`. |
+| `review.status` | The review's new status: `running`, `waiting`, `intermediate` or `completed`. |
 | `review.failed` | The failure's [error code](../api.md#error-codes), params and message; the review is now `failed`. |
 
 ## The stream
@@ -49,12 +49,14 @@ Around that, the page lets the person work with a finished review:
 
 - **Raw transactions** are folded above the totals and unfold when a doubtful row arrives. Each row
   shows the card agent's confidence, marked "overruled" once the person chose the category.
-- **Recategorizing** a merchant on a completed review applies to every row of that merchant and
+- **Recategorizing** a merchant on a finished review applies to every row of that merchant and
   reruns the totals and the report.
 - **Choosing a slice** of the pie, or the standing-order spend, lists just those rows.
 - **"Include expected charges"** adds the standing orders and installments an earlier month says
   are still to come, marked as expected, and dims the report, which narrates charged rows only. It
   starts ticked on a review that skipped a card agent, whose recurring charges would otherwise be
   missing.
+- **"Rescan skipped cards"** shows on an intermediate review and fetches its skipped card agents
+  again; it is gone once the review is completed.
 
 The page shows whole amounts; the server keeps them exact.

@@ -19,6 +19,7 @@ class ErrorCode(StrEnum):
     REVIEW_BUSY = "review-busy"
     REVIEW_NOT_WAITING = "review-not-waiting"
     REVIEW_NOT_COMPLETED = "review-not-completed"
+    REVIEW_NOT_INTERMEDIATE = "review-not-intermediate"
     REVIEW_INTERRUPTED = "review-interrupted"
     REVIEW_OUTDATED = "review-outdated"
     MONTH_REVIEWED = "month-reviewed"

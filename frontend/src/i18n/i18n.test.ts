@@ -221,6 +221,8 @@ describe('page text', () => {
     vi.resetAllMocks()
   })
 
+  // It renders the whole app and clicks through a review; on a loaded machine that passes the 5 s
+  // default, so it gets three times that.
   it('has no hard-coded English in a completed review in Hebrew', async () => {
     const user = userEvent.setup()
     render(createElement(App))
@@ -244,16 +246,11 @@ describe('page text', () => {
     emit('review.status', { status: 'waiting' }, 8)
     emit('review.status', { status: 'running' }, 9)
     emit('review.status', { status: 'completed' }, 10)
-    // The skipped agent makes the page include expected charges, which unfolds the table; the
-    // feed folds once the review completed.
+    // The feed folds once the review completed, and the transactions start folded; both are
+    // unfolded so their text is checked too.
     const feed = await screen.findByRole('button', { name: i18n.t('feed.title') })
     if (feed.getAttribute('aria-expanded') === 'false') await user.click(feed)
-    await vi.waitFor(() =>
-      expect(screen.getByRole('button', { name: /^עסקאות גולמיות/ })).toHaveAttribute(
-        'aria-expanded',
-        'true',
-      ),
-    )
+    await user.click(await screen.findByRole('button', { name: /^עסקאות גולמיות/ }))
     expect(screen.getByRole('table', { name: i18n.t('transactions.table') })).toBeInTheDocument()
     // A reloaded review's report is read again in the page's language.
     expect(await screen.findByText('דוח', { selector: 'pre' })).toBeInTheDocument()
@@ -263,7 +260,7 @@ describe('page text', () => {
     )
 
     expect(englishWords(document.body)).toEqual([])
-  })
+  }, 15_000)
 
   it('has no hard-coded English in a paused review with a card agent question in Hebrew', async () => {
     vi.mocked(reviewsApi.getMonth).mockImplementation((month) =>

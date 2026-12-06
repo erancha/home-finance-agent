@@ -7,6 +7,7 @@
   "review-busy",
   "review-not-waiting",
   "review-not-completed",
+  "review-not-intermediate",
   "review-interrupted",
   "review-outdated",
   "month-reviewed",

@@ -1,8 +1,8 @@
 """REST routes that start reviews, report their state, accept answers to their questions,
-recategorize the merchants of a completed review, project the charges a completed review still
-expects, give a completed review's report in a language, clear a review to free its month, and say
-whether a month has a review and whether one may start; every one of them for the signed-in
-person."""
+recategorize the merchants of a finished review, rescan the skipped cards of an intermediate one,
+project the charges a finished review still expects, give a finished review's report in a
+language, clear a review to free its month, and say whether a month has a review and whether one
+may start; every one of them for the signed-in person."""
 from __future__ import annotations
 
 import math
@@ -66,6 +66,12 @@ async def recategorize_review(
     review_id: str, body: CategoriesRequest, runner: Runner, session: CurrentSession
 ) -> Response:
     await runner.recategorize(session.user, review_id, body.categories)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/{review_id}/rescan", status_code=status.HTTP_204_NO_CONTENT)
+async def rescan_review(review_id: str, runner: Runner, session: CurrentSession) -> Response:
+    await runner.rescan(session.user, review_id, session.token)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

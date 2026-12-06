@@ -138,7 +138,7 @@ describe('ReviewPage', () => {
     expect(screen.queryByRole('table', { name: t('transactions.table') })).toBeNull()
     await user.click(screen.getByRole('button', { name: t('transactions.title', { total: 1 }) }))
     const raw = screen.getByRole('table', { name: t('transactions.table') })
-    expect(within(raw).getByText('שופרסל')).toHaveAttribute('dir', 'auto')
+    expect(within(raw).getByText('שופרסל').tagName).toBe('BDI')
 
     await user.selectOptions(screen.getByRole('combobox', { name: t('question.categoryFor', { merchant: 'שופרסל' }) }), 'dining')
     await user.click(screen.getByRole('button', { name: t('question.continue') }))
@@ -150,10 +150,11 @@ describe('ReviewPage', () => {
     emit('review.status', { status: 'running' }, 4)
     emit('review.totals', totals, 5)
     emit('review.report', { text: 'Budget review for 2026-09' }, 6)
-    expect(screen.getByText(`${shekels('120.5')} / ${shekels('100')}`)).toBeInTheDocument()
-    expect(screen.getByText('Budget review for 2026-09')).toBeInTheDocument()
+    expect(screen.getByText(shekels('120.5'), { selector: 'strong' })).toBeInTheDocument()
+    expect(screen.queryByText('Budget review for 2026-09')).toBeNull()
     expect(progress()).toHaveAttribute('aria-expanded', 'true')
     emit('review.status', { status: 'completed' }, 7)
+    expect(screen.getByText('Budget review for 2026-09')).toBeInTheDocument()
     expect(progress()).toHaveAttribute('aria-expanded', 'false')
   }, 15_000)
 
@@ -174,6 +175,21 @@ describe('ReviewPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(t('errors.review-outdated'))
     expect(screen.queryByText('Budget review for 2026-09')).toBeNull()
+  })
+
+  it('hides the old report while a reloaded rescan waits, instead of awaiting its translation', async () => {
+    standing = { id: 'r1', status: 'waiting' }
+    vi.mocked(api.getExpected).mockResolvedValue(expected)
+    render(<ReviewPage />)
+    await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1))
+    emit('review.totals', { ...totals, skipped: ['amex'] }, 1)
+    emit('review.report', { text: 'Budget review for 2026-09' }, 2)
+    emit('review.status', { status: 'intermediate' }, 3)
+    emit('review.status', { status: 'running' }, 4)
+    emit('review.status', { status: 'waiting' }, 5)
+
+    expect(screen.queryByRole('heading', { name: t('report.title') })).toBeNull()
+    expect(screen.queryByText(t('report.translating'))).toBeNull()
   })
 
   it('keeps the raw transactions folded when a reload replays a review that already completed', async () => {
@@ -437,23 +453,54 @@ describe('ReviewPage', () => {
       .toBeInTheDocument()
   })
 
-  it('shows the expected charges once a review that skipped a card agent completed', async () => {
+  it('shows the expected charges once a review that skipped a card agent finished', async () => {
     vi.mocked(api.getExpected).mockResolvedValue(expected)
     const user = await startReview()
     emit('transactions.batch', { agent: 'amex', month: '2026-09', count: 1, transactions: [row] }, 1)
     emit('review.totals', { ...totals, skipped: ['visa'] }, 2)
     emit('review.report', { text: 'Budget review for 2026-09' }, 3)
-    // The server refuses the expected charges until the review's status is completed.
+    // The server refuses the expected charges until the review has finished.
     expect(api.getExpected).not.toHaveBeenCalled()
-    emit('review.status', { status: 'completed' }, 4)
+    emit('review.status', { status: 'intermediate' }, 4)
 
     const box = screen.getByRole('checkbox', { name: t('review.includeExpected') })
     expect(box).toBeChecked()
     expect(await screen.findByRole('button', { name: t('transactions.title', { total: 2 }) }))
-      .toHaveAttribute('aria-expanded', 'true')
+      .toHaveAttribute('aria-expanded', 'false')
 
     await user.click(box)
     expect(box).not.toBeChecked()
     expect(screen.getByRole('button', { name: t('transactions.title', { total: 1 }) })).toBeInTheDocument()
+  })
+
+  it('rescans an intermediate review and hides the rescan once it completed', async () => {
+    vi.mocked(api.getExpected).mockResolvedValue(expected)
+    vi.mocked(api.rescanReview).mockResolvedValue(undefined)
+    const user = await startReview()
+    emit('review.totals', { ...totals, skipped: ['amex'] }, 1)
+    emit('review.report', { text: 'Budget review for 2026-09' }, 2)
+    expect(screen.queryByRole('button', { name: t('review.rescan') })).not.toBeInTheDocument()
+    emit('review.status', { status: 'intermediate' }, 3)
+    const notice = screen.getByText(t('review.skipped', { agents: 'amex' }))
+    const rescanButton = screen.getByRole('button', { name: t('review.rescan') })
+    // The notice explains the button below it.
+    expect(notice.compareDocumentPosition(rescanButton) & Node.DOCUMENT_POSITION_FOLLOWING)
+      .toBeTruthy()
+
+    await user.click(rescanButton)
+    expect(api.rescanReview).toHaveBeenCalledWith('r1')
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: t('review.rescan') })).not.toBeInTheDocument(),
+    )
+
+    emit('review.status', { status: 'running' }, 4)
+    expect(screen.queryByText('Budget review for 2026-09')).toBeNull()
+    emit('review.totals', totals, 5)
+    emit('review.report', { text: 'Budget review for 2026-09, every card' }, 6)
+    emit('review.status', { status: 'completed' }, 7)
+    expect(screen.getByText('Budget review for 2026-09, every card')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: t('review.rescan') })).not.toBeInTheDocument()
+    expect(screen.queryByText(t('review.skipped', { agents: 'amex' }))).toBeNull()
+    expect(screen.getByRole('checkbox', { name: t('review.includeExpected') })).not.toBeChecked()
   })
 })

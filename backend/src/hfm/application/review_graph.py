@@ -4,12 +4,13 @@ Core building blocks:
 - ReviewState: the checkpointed state, with reducers that merge results of parallel fetches;
   it names agents and never holds their configs, and the person's ID token reaches the fetch
   through user_token, so no secret of either kind reaches a checkpoint
-- Nodes: discover, fetch_agent (one per agent), reconcile, pose, ask, recategorize, report;
-  the report is written in the review's language, by the model only for a prompt the person's
-  report memory holds no text of in that language
+- Nodes: discover, fetch_agent (one per agent), reconcile, pose, ask, recategorize, rescan,
+  report; the report is written in the review's language, by the model only for a prompt the
+  person's report memory holds no text of in that language
 - Routing: an initial fan-out to every agent, and after answers a fan-out only to agents told to
-  continue, each resuming its own task; a completed review run again with categories goes
-  straight to recategorize and report
+  continue, each resuming its own task; a finished review run again with categories goes
+  straight to recategorize and report, and one run again with rescan fans out to its skipped
+  agents only, each in a new task
 - checkpoint_serde: the checkpoint serializer that allows exactly the state's value types
 
 The review id is the checkpoint thread id; every node emits its events under it. The state names
@@ -111,6 +112,8 @@ class ReviewState(TypedDict, total=False):
     transactions: Annotated[list[Transaction], merge_transactions]
     pending_remote: Annotated[dict[str, InputRequired], merge_dict]
     skipped: Annotated[dict[str, bool], merge_dict]
+    """Agents the person chose to leave out, whose spend the totals lack; an agent leaves the set
+    when a later fetch of it completes."""
     left_unanswered: Annotated[dict[str, bool], merge_dict]
     """Merchant keys the person left unanswered; their rows keep the card agent's category, and
     the review does not ask about them again."""
@@ -121,8 +124,10 @@ class ReviewState(TypedDict, total=False):
     totals: list[CategoryTotal]
     report: str | None
     recategorize: dict[str, str]
-    """Merchant key to category chosen after the review completed; set as the input of a run that
+    """Merchant key to category chosen after the review finished; set as the input of a run that
     reapplies them and reports again, and cleared by it."""
+    rescan: bool
+    """Set as the input of a run that fetches the skipped agents again, and cleared by it."""
 
 
 class FetchRequest(TypedDict):
@@ -164,8 +169,17 @@ def fan_out(state: ReviewState) -> list[Send]:
 
 
 def route_start(state: ReviewState) -> str:
-    """A completed review invoked again with categories recategorizes instead of refetching."""
-    return "recategorize" if state.get("recategorize") else "discover"
+    """A finished review invoked again with categories recategorizes, and one invoked with rescan
+    fetches its skipped agents, instead of fetching every agent."""
+    if state.get("recategorize"):
+        return "recategorize"
+    return "rescan" if state.get("rescan") else "discover"
+
+
+def fan_out_skipped(state: ReviewState) -> list[Send]:
+    """A new task per skipped agent: the task a skip left waiting may have expired on the agent
+    side by the time the statement is loaded."""
+    return [_fetch(agent, state["month"], None) for agent in state["skipped"]]
 
 
 def route_after_ask(state: ReviewState) -> list[Send] | str:
@@ -258,7 +272,12 @@ def build_review_graph(
                 f"{name}: stream ended without completing or asking for input",
                 agent=name,
             )
-        return {"transactions": fetched, "tasks": {name: task}, "pending_remote": {name: pending}}
+        return {
+            "transactions": fetched,
+            "tasks": {name: task},
+            "pending_remote": {name: pending},
+            "skipped": {} if pending is not None else {name: None},
+        }
 
     async def reconcile(state: ReviewState) -> dict[str, Any]:
         merchants = {merchant_key(t.raw_merchant) for t in state["transactions"]}
@@ -294,10 +313,10 @@ def build_review_graph(
         answers = validate_answers(questions, raw["answers"])
         for key, category in answers.categories.items():
             await deps.memory.remember(state["user_id"], key, category)
-        newly_skipped = [a for a, action in answers.remote.items() if action == SKIP]
+        newly_skipped = {a: True for a, action in answers.remote.items() if action == SKIP}
         update: dict[str, Any] = {
             "resume_agents": [a for a, action in answers.remote.items() if action == CONTINUE],
-            "skipped": {a: True for a in newly_skipped},
+            "skipped": newly_skipped,
             "pending_remote": {a: None for a in answers.remote},
             "left_unanswered": {
                 q.merchant_key: True
@@ -309,8 +328,9 @@ def build_review_graph(
         if answers.categories or newly_skipped:
             transactions = apply_memory(state["transactions"], answers.categories)
             update["transactions"] = transactions
+            # A rescanned agent skipped again is in both sets; the merge counts it once.
             update["totals"] = await publish_totals(
-                transactions, [*state["skipped"], *newly_skipped]
+                transactions, list(merge_dict(state["skipped"], newly_skipped))
             )
         return update
 
@@ -321,6 +341,9 @@ def build_review_graph(
         transactions = apply_memory(state["transactions"], chosen)
         current = await publish_totals(transactions, list(state["skipped"]))
         return {"transactions": transactions, "totals": current, "recategorize": {}}
+
+    async def rescan(state: ReviewState) -> dict[str, Any]:
+        return {"rescan": False}
 
     async def report(state: ReviewState) -> dict[str, Any]:
         language = review_language(state)
@@ -342,9 +365,11 @@ def build_review_graph(
     builder.add_node("pose", pose)
     builder.add_node("ask", ask)
     builder.add_node("recategorize", recategorize)
+    builder.add_node("rescan", rescan)
     builder.add_node("report", report)
-    builder.add_conditional_edges(START, route_start, ["discover", "recategorize"])
+    builder.add_conditional_edges(START, route_start, ["discover", "recategorize", "rescan"])
     builder.add_conditional_edges("discover", fan_out, ["fetch_agent"])
+    builder.add_conditional_edges("rescan", fan_out_skipped, ["fetch_agent"])
     builder.add_edge("fetch_agent", "reconcile")
     builder.add_edge("reconcile", "pose")
     builder.add_edge("pose", "ask")

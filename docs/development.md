@@ -72,6 +72,13 @@ the person's own and stays out of the repository; `init-env.sh` starts it from
 a `deploy.sh` run. Every category must come from the shared category list the card agents
 categorize against; an unknown one stops startup instead of quietly totalling to zero.
 
+**Category groups** are the entries of `config/categories.json` that list `members`: the page's
+totals and the report show a group's categories as one line, limited by their limits summed.
+A review keeps every category apart, so a group reaches every review as soon as it is deployed,
+and every row keeps its own category. Housing and utilities form the `home` group. A member
+outside the category list, or a category in two groups, stops startup. A change takes a
+`deploy.sh` run.
+
 A script that loads a settings file first stops if git would track it, or a tracked file holds
 one of its secrets or email addresses, the license contact of `params.sh` excepted. It also
 sets `core.hooksPath` to `.githooks`, whose `pre-commit` hook makes the same check on every

@@ -13,6 +13,7 @@ from tests.platform.support import (
     DANA,
     GROCERIES,
     MONTH,
+    NEEDS_CODE,
     NOAM_TOKEN,
     OTHER_MONTH,
     REMOTE_QUESTION,
@@ -112,6 +113,24 @@ def test_recategorizing_is_204_for_a_completed_review_and_409_otherwise(new_api:
     api.drain()
     totals = api.client.get(f"/api/reviews/{review_id}").json()["totals"]
     assert {t["category"] for t in totals if t["spent"] != "0.00"} == {"groceries", "health"}
+
+
+def test_rescanning_is_204_for_an_intermediate_review_and_409_otherwise(new_api: NewApi) -> None:
+    api = new_api(scripted([batch(GROCERIES), NEEDS_CODE], [batch(GROCERIES), COMPLETED]))
+    review_id = api.start()
+    url = f"/api/reviews/{review_id}/rescan"
+
+    refused = api.client.post(url)
+    assert refused.status_code == 409
+    assert refused.json()["detail"]["code"] == "review-not-intermediate"
+    api.client.post(f"/api/reviews/{review_id}/answers", json={"answers": {"remote:amex": "skip"}})
+    api.drain()
+    assert api.client.get(f"/api/reviews/{review_id}").json()["status"] == "intermediate"
+
+    assert api.client.post(url).status_code == 204
+    api.drain()
+    assert api.client.get(f"/api/reviews/{review_id}").json()["status"] == "completed"
+    assert api.client.post(url).status_code == 409
 
 
 def test_recategorizing_with_no_categories_or_an_unknown_merchant_is_422(new_api: NewApi) -> None:

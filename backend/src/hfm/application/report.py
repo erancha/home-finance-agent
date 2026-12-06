@@ -17,7 +17,9 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
+from hfm.application.reconcile import grouped_totals
 from hfm.domain.models import CategoryTotal, Language
+from hfm.domain.taxonomy import CategoryGroups
 from hfm.ports import ReportMemory, ReportWriter
 
 INSTRUCTION = (
@@ -97,7 +99,9 @@ class Reports:
     memory: ReportMemory
     currency: str
     names: Mapping[Language, Mapping[str, str]]
-    """Language to category key to the name a person reads the category by."""
+    """Language to category or group key to the name a person reads it by."""
+    groups: CategoryGroups
+    """The report reads the totals as the page shows them, a group's categories as one line."""
 
     def prompt(self, review: Mapping[str, Any]) -> str:
         """The report prompt of a review's state, the one key its texts are remembered under in
@@ -105,7 +109,7 @@ class Reports:
         return report_prompt(
             review["month"],
             self.currency,
-            review["totals"],
+            grouped_totals(review["totals"], self.groups),
             len(review["transactions"]),
             list(review["skipped"]),
         )

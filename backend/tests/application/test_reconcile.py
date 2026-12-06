@@ -6,6 +6,7 @@ import pytest
 
 from hfm.application.reconcile import (
     apply_memory,
+    grouped_totals,
     merge_dict,
     merge_transactions,
     standing_orders,
@@ -96,3 +97,31 @@ def test_standing_orders_sum_only_the_standing_order_rows() -> None:
     ]
     assert standing_orders(rows) == Decimal("357.90")
     assert standing_orders([]) == Decimal(0)
+
+
+def test_grouped_totals_count_a_group_as_one_line_in_its_first_categorys_place() -> None:
+    lines = [
+        CategoryTotal("utilities", Decimal("2805.00"), Decimal(4500)),
+        CategoryTotal("housing", Decimal("2931.00"), Decimal(3000)),
+        CategoryTotal("health", Decimal("2146.00"), Decimal(1200)),
+    ]
+    grouped = grouped_totals(lines, {"home": ("housing", "utilities")})
+    assert grouped == [
+        CategoryTotal("home", Decimal("5736.00"), Decimal(7500)),
+        CategoryTotal("health", Decimal("2146.00"), Decimal(1200)),
+    ]
+    assert not grouped[0].over
+
+
+def test_a_group_has_no_limit_only_when_none_of_its_categories_has_one() -> None:
+    groups = {"home": ("housing", "utilities")}
+    one = [
+        CategoryTotal("housing", Decimal(10), None),
+        CategoryTotal("utilities", Decimal(5), Decimal(4)),
+    ]
+    none = [
+        CategoryTotal("housing", Decimal(10), None),
+        CategoryTotal("utilities", Decimal(5), None),
+    ]
+    assert grouped_totals(one, groups) == [CategoryTotal("home", Decimal(15), Decimal(4))]
+    assert grouped_totals(none, groups) == [CategoryTotal("home", Decimal(15), None)]

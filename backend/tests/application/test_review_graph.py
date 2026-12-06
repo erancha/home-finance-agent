@@ -55,7 +55,7 @@ from tests.fakes import (
     InMemoryReviewRepository,
     ScriptedCardAgentClient,
 )
-from tests.platform.support import LANGUAGE, category_names
+from tests.platform.support import CATEGORY_GROUPS, LANGUAGE, category_names
 
 MONTH = "2026-09"
 AMEX = AgentConfig("amex", "http://amex.test", "token", "http://localhost:8020")
@@ -113,7 +113,9 @@ def deps(
     memory, store = InMemoryMerchantMemory(), InMemoryReviewEventStore(InMemoryReviewRepository())
     writer = FakeReportWriter()
     sink = ReviewEventSink(store, InMemoryEventBus())
-    reports = Reports(writer, InMemoryReportMemory(), BUDGET.currency, category_names())
+    reports = Reports(
+        writer, InMemoryReportMemory(), BUDGET.currency, category_names(), CATEGORY_GROUPS
+    )
     graph_deps = GraphDeps(client, memory, BUDGET, reports, sink, {a.name: a for a in agents})
     saver = saver or InMemorySaver(serde=checkpoint_serde())
     return Harness(build_review_graph(graph_deps, saver), saver, client, memory, store, writer)
@@ -497,3 +499,72 @@ async def test_a_completed_review_recategorizes_a_merchant_and_rewrites_the_repo
     assert await h.memory.lookup(USER, [dining_key]) == {dining_key: "groceries"}
     assert len(h.client.calls) == 1
     assert (await h.event_types())[-3:] == [REVIEW_TOTALS, REVIEW_WRITING, REVIEW_REPORT]
+
+
+VISA_COMPLETED = TaskCompleted("visa", VISA_TASK)
+VISA_STATEMENT_MISSING = InputRequired(
+    "visa", VISA_TASK, "No statement covers 2026-09", "statement-missing", MONTH, None
+)
+VISA_GROCERIES = make_tx(id="v1", agent="visa", category="groceries")
+
+
+def two_agents(amex: list[list[AgentEvent]], visa: list[list[AgentEvent]]) -> Harness:
+    client = ScriptedCardAgentClient(
+        {"amex": AMEX_INFO, "visa": VISA_INFO}, {"amex": amex, "visa": visa}
+    )
+    return deps(client=client, agents=(AMEX, VISA))
+
+
+async def skip_both(h: Harness) -> None:
+    await run(h)
+    await run(h, answer({"remote:amex": "skip", "remote:visa": "skip"}))
+
+
+async def test_a_rescan_adds_a_loaded_card_and_keeps_the_other_skipped() -> None:
+    h = two_agents(
+        [[STATEMENT_MISSING], [batch(GROCERIES), COMPLETED]],
+        [[VISA_STATEMENT_MISSING], [VISA_STATEMENT_MISSING]],
+    )
+    await skip_both(h)
+    first_fetches = len(h.client.calls)
+
+    await run(h, {"rescan": True})
+    result = await run(h, answer({"remote:visa": "skip"}))
+
+    assert set(h.client.calls[first_fetches:]) == {("amex", MONTH, None), ("visa", MONTH, None)}
+    assert result["skipped"] == {"visa": True}
+    assert result["transactions"] == [GROCERIES]
+    assert result["rescan"] is False
+    assert (await h.event_data(REVIEW_TOTALS))[-1]["skipped"] == ["visa"]
+    assert "skipped and their spend is missing: visa;" in h.writer.prompts[-1]
+
+
+async def test_a_rescan_once_every_card_is_loaded_leaves_none_skipped() -> None:
+    h = two_agents(
+        [[STATEMENT_MISSING], [batch(GROCERIES), COMPLETED]],
+        [[VISA_STATEMENT_MISSING], [batch(VISA_GROCERIES), VISA_COMPLETED]],
+    )
+    await skip_both(h)
+
+    result = await run(h, {"rescan": True})
+
+    assert result["skipped"] == {}
+    assert set(result["transactions"]) == {GROCERIES, VISA_GROCERIES}
+    assert spent(result)["groceries"] == GROCERIES.amount + VISA_GROCERIES.amount
+    assert (await h.event_types())[-1] == REVIEW_REPORT
+
+
+async def test_a_rescan_reaches_only_the_skipped_cards() -> None:
+    h = two_agents(
+        [[STATEMENT_MISSING], [batch(GROCERIES), COMPLETED]],
+        [[batch(VISA_GROCERIES), VISA_COMPLETED]],
+    )
+    await run(h)
+    await run(h, answer({"remote:amex": "skip"}))
+    first_fetches = len(h.client.calls)
+
+    result = await run(h, {"rescan": True})
+
+    assert h.client.calls[first_fetches:] == [("amex", MONTH, None)]
+    assert result["skipped"] == {}
+    assert set(result["transactions"]) == {GROCERIES, VISA_GROCERIES}

@@ -109,8 +109,9 @@ follow: **scaling safety**, that it is safe to run more than one replica without
 
 Three settings files under `scripts/lib/` carry this agent's own settings; the card agents live
 in a registry per target, the budget in `config/budget.yaml`, and the categories' names and
-descriptions in both languages in `config/categories.json`, which the backend and the page both
-read ([Features](features.md)). A missing or malformed required setting stops startup
+descriptions in both languages in `config/categories.json`, with the groups of categories the
+summaries show as one line; the backend and the page both read it ([Features](features.md)). A
+missing or malformed required setting stops startup
 ([Development & deployment](development.md#configuration)).
 
 ## The edge

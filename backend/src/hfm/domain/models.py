@@ -93,6 +93,7 @@ class Budget:
 @dataclass(frozen=True)
 class CategoryTotal:
     category: str
+    """A category, or a group's key in a report's totals, which count a group as one line."""
     spent: Decimal
     limit: Decimal | None
 
@@ -121,8 +122,14 @@ class VerifiedToken:
 class ReviewStatus(StrEnum):
     RUNNING = "running"
     WAITING = "waiting"
+    INTERMEDIATE = "intermediate"
+    """Finished with at least one card skipped; a rescan fetches the skipped cards again."""
     COMPLETED = "completed"
     FAILED = "failed"
+
+
+FINISHED_STATUSES = frozenset({ReviewStatus.INTERMEDIATE, ReviewStatus.COMPLETED})
+"""The statuses of a review whose graph reached its end: it has totals and a report."""
 
 
 @dataclass(frozen=True)

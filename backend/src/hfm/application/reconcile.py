@@ -5,6 +5,7 @@ Core building blocks:
 - apply_memory / unsure_merchants: merchant-level categorisation
 - totals: per-category spend against the budget
 - standing_orders: the spend charged by standing order, whatever its category
+- grouped_totals: the totals with each group of categories counted as one line
 """
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ from typing import Any
 
 from hfm.domain.merchants import merchant_key
 from hfm.domain.models import Budget, CategoryTotal, Transaction
-from hfm.domain.taxonomy import TAXONOMY, require_category
+from hfm.domain.taxonomy import TAXONOMY, CategoryGroups, line_of, require_category
 
 
 def merge_transactions(existing: list[Transaction], new: list[Transaction]) -> list[Transaction]:
@@ -67,3 +68,22 @@ def totals(transactions: Iterable[Transaction], budget: Budget) -> list[Category
 
 def standing_orders(transactions: Iterable[Transaction]) -> Decimal:
     return sum((t.amount for t in transactions if t.standing_order), Decimal(0))
+
+
+def grouped_totals(
+    lines: Iterable[CategoryTotal], groups: CategoryGroups
+) -> list[CategoryTotal]:
+    """A group's line sums its categories' spend and limits, in its first category's place; it
+    has no limit only when none of them has one."""
+    merged: dict[str, CategoryTotal] = {}
+    for t in lines:
+        line = line_of(t.category, groups)
+        if line not in merged:
+            merged[line] = CategoryTotal(line, t.spent, t.limit)
+            continue
+        earlier = merged[line]
+        limits = [limit for limit in (earlier.limit, t.limit) if limit is not None]
+        merged[line] = CategoryTotal(
+            line, earlier.spent + t.spent, sum(limits, Decimal(0)) if limits else None
+        )
+    return list(merged.values())

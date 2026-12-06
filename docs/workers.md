@@ -17,12 +17,14 @@ belongs to someone else answers exactly like one that does not exist.
 |---|---|
 | `running` | An invocation is in flight. |
 | `waiting` | The graph paused for answers. |
-| `completed` | The graph reached its end; choosing new categories runs it again. |
+| `intermediate` | The graph reached its end with a card agent skipped; a rescan fetches the skipped agents again, and choosing new categories runs it again. |
+| `completed` | The graph reached its end with no card agent skipped; choosing new categories runs it again. |
 | `failed` | The invocation raised, and the message is shown to the person. |
 
-**Every status change is also an event,** written in the same transaction, and `waiting` and
-`completed` only after the last checkpoint. The page takes the status from these events, so by the
-time it shows a question, every replica already sees the review as waiting.
+**Every status change is also an event,** written in the same transaction, and `waiting`,
+`intermediate` and `completed` only after the last checkpoint. The page takes the status from
+these events, so by the time it shows a question, every replica already sees the review as
+waiting.
 
 **A restart keeps waiting reviews and fails the running ones it stopped.** A waiting review is
 only saved state. A running review is held by a lock in Postgres that every replica sees, taken

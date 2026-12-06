@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ReviewEvent } from '../../api/types.ts'
 import { CollapsibleSection } from '../../components/CollapsibleSection.tsx'
@@ -48,7 +49,7 @@ export function EventFeed({ events, working, inProgress }: Props) {
   const spinner = <span className="spinner" role="status" aria-label={t('feed.working')} />
   return (
     <CollapsibleSection key={String(inProgress)} title={t('feed.title')} defaultCollapsed={!inProgress}>
-      <ul className="feed">
+      <FeedList length={events.length}>
         {events.map((event, index) => (
           <li key={index}>
             <time className="feed-time" dateTime={event.data.at}>
@@ -59,7 +60,21 @@ export function EventFeed({ events, working, inProgress }: Props) {
           </li>
         ))}
         {working && events.length === 0 && <li className="feed-bare">{spinner}</li>}
-      </ul>
+      </FeedList>
     </CollapsibleSection>
+  )
+}
+
+/** The feed scrolls within its own height, so it keeps its latest line in view: when it unfolds
+ * and whenever a line is added. Only the list scrolls, never the page around it. */
+function FeedList({ length, children }: { length: number; children: ReactNode }) {
+  const list = useRef<HTMLUListElement>(null)
+  useLayoutEffect(() => {
+    list.current!.scrollTop = list.current!.scrollHeight
+  }, [length])
+  return (
+    <ul ref={list} className="feed">
+      {children}
+    </ul>
   )
 }

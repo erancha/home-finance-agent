@@ -73,7 +73,10 @@
     "failed": "Review failed: {{message}}",
     "includeExpected": "Include expected charges",
     "noExpectedBasis": "No earlier month has a completed review to project from.",
-    "expectedBasis": "Expected charges are projected from {{month}}."
+    "expectedBasis": "Expected charges are projected from {{month}}.",
+    "rescan": "Rescan skipped cards",
+    "rescanHint": "Load the skipped cards' statements, then rescan.",
+    "skipped": "Skipped: {{agents}}. Their spend is missing from the totals."
   },
   "month": {
     "noAgents": "No card agents are connected yet.",
@@ -81,7 +84,7 @@
     "billingMonth": "Billing month",
     "clear": "Clear review",
     "start": "Start review",
-    "hint": "The month the card is charged: October's statement mostly holds September's purchases.",
+    "hint": "The month the card is charged (its statement mostly holds the previous month's charges)",
     "hasReview": "This month has its review. Clear it to review the month again.",
     "limitUsed": "All {{limit}} reviews of the last 24 hours are used; the next can start at {{time}}.",
     "startsLeft": "{{left}} of {{limit}} reviews left in any 24 hours."
@@ -99,6 +102,7 @@
     "status": {
       "running": "Resumed",
       "waiting": "Waiting for answers",
+      "intermediate": "Review finished with skipped cards",
       "completed": "Review completed"
     }
   },
@@ -169,14 +173,12 @@
     "title": "Totals",
     "choose": "Choose a category to see only its transactions.",
     "showing": "Showing the transactions of {{category}}; choose Totals to show all.",
-    "skipped": "Skipped: {{agents}}. Their spend is missing from the totals.",
-    "nothingSpent": "Nothing spent.",
     "pie": "Spending by category: {{summary}}",
     "category": "Category",
-    "spentLimit": "Spent / limit",
+    "spent": "Spent",
+    "budget": "Budget",
     "share": "Share",
-    "overBudget": "over budget",
-    "noLimit": "no limit",
+    "noLimit": "no budget",
     "total": "Total",
     "totalWithExpected": "Total, with expected charges",
     "standingOrders": "Standing orders",
@@ -190,7 +192,8 @@
     "review-cleared": "This review was cleared.",
     "review-busy": "The review is still running; try again when it stops.",
     "review-not-waiting": "The review is not waiting for answers.",
-    "review-not-completed": "The review has not completed yet.",
+    "review-not-completed": "The review has not finished yet.",
+    "review-not-intermediate": "The review has no skipped card to rescan.",
     "review-interrupted": "The review was interrupted by a server restart; clear it and start again.",
     "review-outdated": "This review predates the language switch; clear it and start it again.",
     "month-reviewed": "{{month}} already has a review. Clear it to review the month again.",

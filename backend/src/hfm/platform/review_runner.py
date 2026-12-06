@@ -1,11 +1,11 @@
 """Starts review graphs, resumes them with validated answers and reports their state.
 
 Core building blocks:
-- ReviewRunner: start, answer, recategorize, clear, status, expected, report and month for the
-  API, each on behalf of the signed-in person; every graph invocation runs as a background task
-  so a request returns as soon as the review is recorded
+- ReviewRunner: start, answer, recategorize, rescan, clear, status, expected, report and month
+  for the API, each on behalf of the signed-in person; every graph invocation runs as a
+  background task so a request returns as soon as the review is recorded
 - ReviewView: a review's record joined with what its checkpoint knows (questions, totals, report)
-- ExpectedView: a completed review's totals with the charges it still expects added
+- ExpectedView: a finished review's totals with the charges it still expects added
 - MonthView: whether a month has a standing review and whether a review may start now
 - ReviewNotFoundError, ReviewConflictError, MonthReviewedError, DailyLimitError: the refusals the
   API maps to 404, 409, 409 and 429; a conflict is a review whose status does not allow the request
@@ -20,12 +20,15 @@ A run that reaches a card agent carries the person's ID token in a run-scoped co
 set around the invocation and never written anywhere.
 
 A review's status follows its latest invocation: RUNNING while one is in flight, WAITING when it
-stopped at the question interrupt, COMPLETED when the graph reached its end, FAILED when it
-raised. Every status change after the start is written in the same transaction as an event:
-review.failed for FAILED, review.status for the others. WAITING and COMPLETED are written only
-after the invocation's last checkpoint, so when the page acts on such an event, every replica's
-API already reports the same status. Recategorizing a COMPLETED review runs it again, back to
-COMPLETED. The review id is the checkpoint thread id. A RUNNING review cannot be cleared.
+stopped at the question interrupt, INTERMEDIATE when the graph reached its end with an agent
+skipped, COMPLETED when it reached its end with none, FAILED when it raised. Every status change
+after the start is written in the same transaction as an event: review.failed for FAILED,
+review.status for the others. WAITING, INTERMEDIATE and COMPLETED are written only after the
+invocation's last checkpoint, so when the page acts on such an event, every replica's API already
+reports the same status. Recategorizing a finished review runs it again, back to the same
+status. Rescanning an INTERMEDIATE review fetches only its skipped agents again, and it ends
+COMPLETED once none is left skipped. Neither counts as a start. The review id is the checkpoint
+thread id. A RUNNING review cannot be cleared.
 
 Every replica runs reviews, so the rules that keep a review consistent live in the database
 rather than in one process:
@@ -44,6 +47,7 @@ from __future__ import annotations
 import asyncio
 import uuid
 from collections.abc import AsyncIterator, Mapping
+from collections.abc import Set as AbstractSet
 from contextlib import AsyncExitStack, asynccontextmanager, nullcontext
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -53,7 +57,7 @@ from typing import Any
 import structlog
 from langchain_core.runnables import RunnableConfig
 from langgraph.graph.state import CompiledStateGraph
-from langgraph.types import Command
+from langgraph.types import Command, GraphOutput
 
 from hfm.application.event_sink import ReviewEventSink
 from hfm.application.expected import expected_charges, with_expected
@@ -66,6 +70,7 @@ from hfm.domain.error_codes import ErrorCode, error_payload
 from hfm.domain.errors import ReviewError, StaleStatusError
 from hfm.domain.events import REVIEW_FAILED, ReviewEvent
 from hfm.domain.models import (
+    FINISHED_STATUSES,
     CategoryTotal,
     Language,
     Review,
@@ -249,7 +254,7 @@ class ReviewRunner:
             await self._expect(
                 user,
                 review_id,
-                ReviewStatus.WAITING,
+                {ReviewStatus.WAITING},
                 ErrorCode.REVIEW_NOT_WAITING,
                 "not waiting for answers",
             )
@@ -261,24 +266,34 @@ class ReviewRunner:
     async def recategorize(
         self, user: User, review_id: str, categories: Mapping[str, Any]
     ) -> None:
-        """Rerun a completed review with categories chosen for its merchants: they are remembered,
+        """Rerun a finished review with categories chosen for its merchants: they are remembered,
         the totals recomputed and the report redone, from the report memory when the totals are
-        unchanged. Raises InvalidAnswersError, leaving the review completed, for a merchant not in
+        unchanged. Raises InvalidAnswersError, leaving the review as it was, for a merchant not in
         the review or an illegal category.
         """
+        async with self._owning(review_id) as owner:
+            review = await self._expect_finished(user, review_id)
+            snapshot = await self._graph.aget_state(_config(review_id))
+            chosen = validate_categories(snapshot.values["transactions"], categories)
+            await self._set_running(review_id, review.status)
+        # Recategorizing reaches no card agent, so the run needs no token.
+        self._schedule(review_id, {"recategorize": chosen}, None, owner)
+
+    async def rescan(self, user: User, review_id: str, token: str) -> None:
+        """Rerun an INTERMEDIATE review against its skipped agents only, each in a new task: an
+        agent that now has the statement adds its rows and leaves the skipped set, one that still
+        lacks it asks again as on a first fetch, and the totals and the report are redone. The
+        token is the one the fetches forward."""
         async with self._owning(review_id) as owner:
             await self._expect(
                 user,
                 review_id,
-                ReviewStatus.COMPLETED,
-                ErrorCode.REVIEW_NOT_COMPLETED,
-                "not completed",
+                {ReviewStatus.INTERMEDIATE},
+                ErrorCode.REVIEW_NOT_INTERMEDIATE,
+                "has no skipped card to rescan",
             )
-            snapshot = await self._graph.aget_state(_config(review_id))
-            chosen = validate_categories(snapshot.values["transactions"], categories)
-            await self._set_running(review_id, ReviewStatus.COMPLETED)
-        # Recategorizing reaches no card agent, so the run needs no token.
-        self._schedule(review_id, {"recategorize": chosen}, None, owner)
+            await self._set_running(review_id, ReviewStatus.INTERMEDIATE)
+        self._schedule(review_id, {"rescan": True}, token, owner)
 
     async def clear(self, user: User, review_id: str) -> None:
         """Free the review's month for a new review; the review is gone to the API afterwards.
@@ -313,13 +328,10 @@ class ReviewRunner:
         )
 
     async def expected(self, user: User, review_id: str) -> ExpectedView:
-        """The completed review's charges still expected from the person's latest completed review
-        of an earlier month; reads only saved reviews and reaches no card agent."""
-        review = await self.review(user, review_id)
-        if review.status != ReviewStatus.COMPLETED:
-            raise ReviewConflictError(
-                ErrorCode.REVIEW_NOT_COMPLETED, review_id, review.status, "not completed"
-            )
+        """The finished review's charges still expected from the person's latest completed review
+        of an earlier month; reads only saved reviews and reaches no card agent. An intermediate
+        review is no base, since it lacks its skipped agents' charges."""
+        review = await self._expect_finished(user, review_id)
         values = (await self._graph.aget_state(_config(review_id))).values
         actual: list[Transaction] = values["transactions"]
         base = await self._reviews.latest_completed_before(user.id, review.month)
@@ -337,18 +349,12 @@ class ReviewRunner:
         )
 
     async def report(self, user: User, review_id: str, language: Language) -> str:
-        """The completed review's report in the language. In its start language it is the text
+        """The finished review's report in the language. In its start language it is the text
         the review wrote; in the other, that text translated once and read from the person's
         report memory afterwards, so both say the same thing. Raises ReviewOutdatedError when the
         review has no language, and ReviewError when the translation fails, whose detail stays
         in the log."""
-        await self._expect(
-            user,
-            review_id,
-            ReviewStatus.COMPLETED,
-            ErrorCode.REVIEW_NOT_COMPLETED,
-            "not completed",
-        )
+        await self._expect_finished(user, review_id)
         values = (await self._graph.aget_state(_config(review_id))).values
         report: str = values["report"]
         if language == review_language(values):
@@ -433,11 +439,22 @@ class ReviewRunner:
             raise
 
     async def _expect(
-        self, user: User, review_id: str, status: ReviewStatus, code: ErrorCode, reason: str
-    ) -> None:
+        self,
+        user: User,
+        review_id: str,
+        statuses: AbstractSet[ReviewStatus],
+        code: ErrorCode,
+        reason: str,
+    ) -> Review:
         review = await self.review(user, review_id)
-        if review.status != status:
+        if review.status not in statuses:
             raise ReviewConflictError(code, review_id, review.status, reason)
+        return review
+
+    async def _expect_finished(self, user: User, review_id: str) -> Review:
+        return await self._expect(
+            user, review_id, FINISHED_STATUSES, ErrorCode.REVIEW_NOT_COMPLETED, "not finished"
+        )
 
     async def _set_running(self, review_id: str, before: ReviewStatus) -> None:
         try:
@@ -477,8 +494,9 @@ class ReviewRunner:
                 log.error("review failed", review_id=review_id, exc_info=error)
                 await self._fail(review_id, failure_payload(error))
                 return
-            outcome = ReviewStatus.WAITING if result.interrupts else ReviewStatus.COMPLETED
-            await self._sink.set_status(review_id, StatusChange(ReviewStatus.RUNNING, outcome))
+            await self._sink.set_status(
+                review_id, StatusChange(ReviewStatus.RUNNING, outcome_status(result))
+            )
 
     async def _fail(self, review_id: str, payload: dict[str, Any]) -> None:
         await self._sink.emit(
@@ -493,6 +511,13 @@ class ReviewRunner:
         del self._runs[review_id]
         if not task.cancelled() and task.exception() is not None:
             log.error("review run crashed", exc_info=task.exception())
+
+
+def outcome_status(result: GraphOutput[ReviewState]) -> ReviewStatus:
+    """The status an invocation that did not raise leaves the review in."""
+    if result.interrupts:
+        return ReviewStatus.WAITING
+    return ReviewStatus.INTERMEDIATE if result.value["skipped"] else ReviewStatus.COMPLETED
 
 
 def failure_payload(error: Exception) -> dict[str, Any]:

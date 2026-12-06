@@ -2,14 +2,14 @@ import { useTranslation } from 'react-i18next'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import type { CategoryTotal } from '../../api/types.ts'
 import { formatShekels, formatShekelsSum } from '../../format.ts'
-import { categoryDescription, categoryName } from '../../i18n/index.ts'
+import { categoryDescription, categoryName, lineOf } from '../../i18n/index.ts'
 
 interface Props {
+  /** One per category; a group of categories in `config/categories.json` is shown as one line. */
   totals: CategoryTotal[]
   standingOrders: string
   /** The totals count the charges a mid-month review still expects. */
   withExpected: boolean
-  skipped: string[]
   /** The category whose transactions are shown; null shows all. */
   selected: string | null
   onSelect: (category: string | null) => void
@@ -25,6 +25,28 @@ interface Slice {
   spent: number
   share: number
   color: string
+}
+
+// A group's line sums its categories' spend and limits, in its first category's place; it has no
+// limit only when none of them has one. The review keeps every category apart, so grouping is the
+// page's own and reaches every review, however old.
+function linesOf(totals: CategoryTotal[]): CategoryTotal[] {
+  const lines = new Map<string, { spent: number; limit: number | null }>()
+  for (const total of totals) {
+    const line = lineOf(total.category)
+    const earlier = lines.get(line) ?? { spent: 0, limit: null }
+    const limit = total.limit === null ? null : Number(total.limit)
+    lines.set(line, {
+      spent: earlier.spent + Number(total.spent),
+      limit: limit === null ? earlier.limit : (earlier.limit ?? 0) + limit,
+    })
+  }
+  return [...lines].map(([category, { spent, limit }]) => ({
+    category,
+    spent: spent.toFixed(2),
+    limit: limit === null ? null : limit.toFixed(2),
+    over: limit !== null && spent > limit,
+  }))
 }
 
 // A pie can only show positive spend: a category with nothing spent, or with refunds outweighing
@@ -64,18 +86,18 @@ export function TotalsChart({
   totals,
   standingOrders,
   withExpected,
-  skipped,
   selected,
   onSelect,
   onSelectStandingOrders,
 }: Props) {
   const { t } = useTranslation()
-  const slices = slicesOf(totals)
+  const lines = linesOf(totals)
+  const slices = slicesOf(lines)
   const sliceByCategory = new Map(slices.map((slice) => [slice.total.category, slice]))
   // The legend follows the slices from largest down, then lists the categories without one.
   const legend = [
     ...slices.map((slice) => slice.total),
-    ...totals.filter((total) => !sliceByCategory.has(total.category)),
+    ...lines.filter((total) => !sliceByCategory.has(total.category)),
   ]
   return (
     <section>
@@ -94,13 +116,8 @@ export function TotalsChart({
           ? t('totals.choose')
           : t('totals.showing', { category: categoryName(selected) })}
       </p>
-      {skipped.length > 0 && (
-        <p className="notice">{t('totals.skipped', { agents: skipped.join(', ') })}</p>
-      )}
       <div className="totals">
-        {slices.length === 0 ? (
-          <p className="muted">{t('totals.nothingSpent')}</p>
-        ) : (
+        {slices.length > 0 && (
           <div
             className="totals-pie"
             role="img"
@@ -133,51 +150,74 @@ export function TotalsChart({
             </ResponsiveContainer>
           </div>
         )}
-        <table className="totals-legend">
-          <thead>
-            <tr>
-              <th>{t('totals.category')}</th>
-              <th className="num">{t('totals.spentLimit')}</th>
-              <th className="num">{t('totals.share')}</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {legend.map((total) => {
-              const slice = sliceByCategory.get(total.category)
-              return (
-                <tr key={total.category} className={total.over ? 'over' : undefined}>
-                  <td>
-                    <span className="chip" style={slice && { background: slice.color }} />{' '}
-                    <button
-                      type="button"
-                      className="legend-button"
-                      aria-pressed={selected === total.category}
-                      title={categoryDescription(total.category)}
-                      onClick={() => onSelect(total.category)}
-                    >
-                      {categoryName(total.category)}
-                    </button>
-                  </td>
-                  <td className="num">{amountLabel(total)}</td>
-                  <td className="num muted">{slice && shareLabel(slice.share)}</td>
-                  <td>
-                    {total.over && t('totals.overBudget')}
-                    {total.limit === null && <span className="muted">{t('totals.noLimit')}</span>}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-          <tfoot>
-            <tr className="summary">
-              <th scope="row">{withExpected ? t('totals.totalWithExpected') : t('totals.total')}</th>
-              <td className="num">{formatShekelsSum(totals.map((total) => total.spent))}</td>
-              <td></td>
-              <td></td>
-            </tr>
-          </tfoot>
-        </table>
+        {/* The legend scrolls on its own when it is wider than the screen, never the page. */}
+        <div className="legend-scroll">
+          <table className="totals-legend">
+            <thead>
+              <tr>
+                <th>{t('totals.category')}</th>
+                <th className="num">{t('totals.spent')}</th>
+                <th className="slash">/</th>
+                <th className="budget">{t('totals.budget')}</th>
+                <th className="num">{t('totals.share')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {legend.map((total) => {
+                const slice = sliceByCategory.get(total.category)
+                const spent = formatShekels(total.spent)
+                return (
+                  // A click anywhere on the row filters by its category; the button inside keeps
+                  // the filter reachable by keyboard, its click reaching the row.
+                  <tr
+                    key={total.category}
+                    className={total.over ? 'legend-row over' : 'legend-row'}
+                    onClick={() => onSelect(total.category)}
+                  >
+                    <td>
+                      <span className="chip" style={slice && { background: slice.color }} />{' '}
+                      <button
+                        type="button"
+                        className="legend-button"
+                        aria-pressed={selected === total.category}
+                        title={categoryDescription(total.category)}
+                      >
+                        {categoryName(total.category)}
+                      </button>
+                    </td>
+                    {/* Spent and budget sit in cells of their own, each aligned toward the slash
+                        between them, so the slashes of every row line up. */}
+                    <td className="num">
+                      {Number(total.spent) === 0 ? spent : <strong>{spent}</strong>}
+                    </td>
+                    <td className="slash">{total.limit !== null && '/'}</td>
+                    <td className="num budget">
+                      {total.limit === null ? (
+                        <span className="muted">{t('totals.noLimit')}</span>
+                      ) : (
+                        formatShekels(total.limit)
+                      )}
+                    </td>
+                    <td className="num muted">{slice && shareLabel(slice.share)}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">
+                  {withExpected ? t('totals.totalWithExpected') : t('totals.total')}
+                </th>
+                <td className="num summary">
+                  {formatShekelsSum(totals.map((total) => total.spent))}
+                </td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
       </div>
       <p>
         <button type="button" className="legend-button" onClick={onSelectStandingOrders}>

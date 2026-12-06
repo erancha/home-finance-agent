@@ -116,8 +116,6 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .month-picker label { display: grid; gap: 0.2rem; }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: start; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); }
-/* Hebrew text keeps its own direction but lines up under its column heading. */
-td[dir="auto"] { text-align: match-parent; }
 .feed { padding-inline-start: 1.2rem; max-height: 12rem; overflow-y: auto; }
 .feed-time { color: var(--muted); font-size: 0.8em; }
 .feed-bare { list-style: none; }
@@ -131,14 +129,36 @@ td[dir="auto"] { text-align: match-parent; }
 .question { margin: 0.75rem 0 2rem; }
 .question p { margin: 0.3rem 0; }
 .question .question-name { margin-bottom: 0.5em; }
+.question-actions {
+  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.3rem;
+}
 .question-card > button { margin-bottom: 1rem; }
 .question-rows { margin-bottom: 0.5rem; font-size: 0.9em; overflow-x: auto; }
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 0.25rem 1rem 1rem; margin-block: 1rem;
+}
+@media (max-width: 600px) { .panel { padding-inline: 0.75rem; } }
 .totals { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
 .totals-pie { flex: 1 1 16rem; min-width: 0; }
-.totals-legend { flex: 1 1 16rem; width: auto; }
+.legend-scroll { flex: 1 1 16rem; min-width: 0; overflow-x: auto; }
+.totals-legend { width: 100%; }
 .totals-legend td, .totals-legend th { white-space: nowrap; }
+/* The column headings read a size above the rows. */
+.totals-legend thead th { font-size: calc(1em + 2px); }
+/* Category names wrap, so on a phone the table fits the screen. */
+.totals-legend :is(td, th):first-child { white-space: normal; }
+/* The total's label stays on one line, small enough to fit the width of the category names. */
+.totals-legend tfoot th:first-child { white-space: nowrap; font-size: 0.8em; }
+@media (max-width: 600px) {
+  .totals-legend td, .totals-legend th { padding-inline: 0.3rem; }
+}
 .totals-legend .num { text-align: end; font-variant-numeric: tabular-nums; }
 .totals-legend tr.over { color: var(--bad); font-weight: 600; }
+.totals-legend .legend-row { cursor: pointer; }
+.totals-legend .legend-row:hover { background: var(--line); }
+.totals-legend .slash { padding-inline: 0; text-align: center; }
+.totals-legend .budget { text-align: start; }
 /* The month's total and the standing-order spend are the two numbers the review is about. */
 .summary { font-weight: 700; font-size: 1.1em; }
 .totals-legend tfoot th, .totals-legend tfoot td {

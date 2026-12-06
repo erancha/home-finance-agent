@@ -29,6 +29,11 @@ export function answerReview(id: string, answers: Answers): Promise<void> {
   return apiPost(`/api/reviews/${id}/answers`, { answers })
 }
 
+/** Fetches an intermediate review's skipped cards again; the server answers before the run. */
+export function rescanReview(id: string): Promise<void> {
+  return apiPost(`/api/reviews/${id}/rescan`, {})
+}
+
 export function recategorizeReview(id: string, categories: MerchantCategories): Promise<void> {
   return apiPost(`/api/reviews/${id}/categories`, { categories })
 }
