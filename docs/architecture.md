@@ -125,7 +125,7 @@ same Compose stack on the instance ([The EC2 stack](development.md#the-ec2-stack
 
 The instance serves the other Docker Compose repos too: one stack is its host, with the instance
 its own, and the others join it as guests, each with its own port and CloudFront distribution
-([ADR 0007](adr/0007-guest-on-the-loan-simulator-instance.md),
+([ADR 0007](adr/0007-guest-on-the-loan-analyzer-instance.md),
 [ADR 0008](adr/0008-any-docker-repo-can-host-the-instance.md)); `EC2_HOST_STACK` chooses which
 this stack is ([The EC2 stack](development.md#the-ec2-stack)).
 

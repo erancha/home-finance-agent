@@ -20,7 +20,7 @@ interface Step {
  * The signed-out page: one card in the middle of the page, under the tab's icon, the product name
  * and the tagline, that pitches the agent over the sign-in button, with a toggle that adds the
  * details. Links under the card invite a friend or open the source; the language switch sits
- * under them. Its markup is loan-simulator's, which the shared landing.css styles.
+ * under them. Its markup is loan-analyzer's, which the shared landing.css styles.
  */
 export function Landing({ onSignedIn }: { onSignedIn: (user: User) => void }) {
   const { t } = useTranslation()

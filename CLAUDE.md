@@ -3,7 +3,7 @@
 The home finance agent half of a two-repo A2A demo: a Python LangGraph review (FastAPI, Postgres,
 React page) that is the A2A client of card agents such as amex-agent, deployed separately from
 their own repos. Layout, layers and parts: docs/architecture.md; the contract every card agent
-offers: docs/a2a-contract.md. It is a Docker Compose repo, aligned with loan-simulator, the
+offers: docs/a2a-contract.md. It is a Docker Compose repo, aligned with loan-analyzer, the
 reference repo of the Docker Compose repos. The checkout belongs on the WSL ext4 filesystem, not
 under `/mnt/c`; docs/development.md explains the cost.
 

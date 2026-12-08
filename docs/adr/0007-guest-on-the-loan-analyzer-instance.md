@@ -1,4 +1,4 @@
-# 0007. A guest on the loan-simulator EC2 instance, behind its own CloudFront
+# 0007. A guest on the loan-analyzer EC2 instance, behind its own CloudFront
 
 - Status: Accepted
 - Date: 2026-11-16
@@ -7,14 +7,14 @@
 
 The stack ran only on a workstation ([ADR 0005](0005-docker-compose-stack.md)), and Google
 sign-in accepts only `localhost` or a public hostname, so nobody else could reach it. The
-loan-simulator repo already runs an ARM instance (t4g.small) behind CloudFront, built so other
+loan-analyzer repo already runs an ARM instance (t4g.small) behind CloudFront, built so other
 Docker Compose repos can deploy onto it as guests, and the card agents amex-agent and cal-agent
 deploy there too. The heavy work is the model's API call; the agent and its database are small,
 and there are no real users yet.
 
 ## Decision
 
-`deploy.sh --ec2` runs the same Compose stack on that instance as a guest of the loan-simulator
+`deploy.sh --ec2` runs the same Compose stack on that instance as a guest of the loan-analyzer
 stack, with a CloudFront distribution of its own in front as the only way in.
 
 - This repo's CloudFormation stack, from the same template every Docker Compose repo shares,
@@ -29,7 +29,7 @@ stack, with a CloudFront distribution of its own in front as the only way in.
 
 ## Consequences
 
-- No instance, address or disk of its own to pay for or operate; the loan-simulator stack must
+- No instance, address or disk of its own to pay for or operate; the loan-analyzer stack must
   be deployed first, and it cannot be deleted while this stack runs on its instance.
 - Four stacks share 2 GB of memory; this one's limits alone add up to about 1.4 GB.
 - The instance is a single point of failure, and its disk has no snapshots; the data moves with
