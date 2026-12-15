@@ -101,7 +101,8 @@ a billing month is the month the card is charged.
   once no card is skipped.
 - **Totals** are a pie of spending by category beside a table of spent against the budget, the
   share and the total. Housing and utilities share one line, "Housing & bills", against their
-  two budgets summed; the transactions keep each row's own category. Spent and budget sit on
+  two budgets summed, and so do dining and entertainment, as "Leisure & dining"; the transactions
+  keep each row's own category. Spent and budget sit on
   either side of an aligned slash, a non-zero spend is bold, and a line over its budget shows in
   red. A click anywhere on a line's row lists its transactions.
 - **Transactions** are one table of every charge by purchase date, with its agent, merchant,

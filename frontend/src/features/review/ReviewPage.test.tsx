@@ -2,7 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { t } from 'i18next'
 import { shekels } from '../../test/shekels.ts'
-import { categoryName } from '../../i18n/index.ts'
+import { categoryName, lineOf } from '../../i18n/index.ts'
 import { formatDate } from '../../format.ts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as agentsApi from '../../api/agents.ts'
@@ -215,10 +215,10 @@ describe('ReviewPage', () => {
     emit('transactions.batch', { agent: 'amex', month: '2026-09', count: 1, transactions: [row] }, 1)
     emit('review.totals', totals, 2)
 
-    await user.click(screen.getByRole('button', { name: categoryName('dining') }))
+    await user.click(screen.getByRole('button', { name: categoryName(lineOf('dining')) }))
     const filtered = screen.getByRole('button', {
       name: t('transactions.titleFiltered', {
-        filters: categoryName('dining'), shown: 1, total: 1,
+        filters: categoryName(lineOf('dining')), shown: 1, total: 1,
       }),
     })
     expect(filtered).toHaveAttribute('aria-expanded', 'true')

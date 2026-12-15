@@ -9,7 +9,7 @@ import { categoryDescription, categoryName } from '../../i18n/index.ts'
 import { TotalsChart } from './TotalsChart.tsx'
 
 const totals = [
-  { category: 'dining', spent: '100.00', limit: '500.00', over: false },
+  { category: 'transport', spent: '100.00', limit: '500.00', over: false },
   { category: 'groceries', spent: '1200.00', limit: '1000.00', over: true },
   { category: 'other', spent: '30.00', limit: null, over: false },
   { category: 'travel', spent: '0.00', limit: '800.00', over: false },
@@ -79,7 +79,7 @@ describe('TotalsChart', () => {
       t('totals.pie', {
         summary: [
           `${categoryName('groceries')} ${formatShekels('1200')} / ${formatShekels('1000')} (90.2%)`,
-          `${categoryName('dining')} ${formatShekels('100')} / ${formatShekels('500')} (7.5%)`,
+          `${categoryName('transport')} ${formatShekels('100')} / ${formatShekels('500')} (7.5%)`,
           `${categoryName('other')} ${formatShekels('30')} (2.3%)`,
         ].join(', '),
       }),
@@ -90,11 +90,11 @@ describe('TotalsChart', () => {
     const { container } = chart()
     const rows = [...container.querySelectorAll('.totals-legend tbody tr')]
     expect(rows.map((row) => row.querySelector('button')!.textContent))
-      .toEqual(['groceries', 'dining', 'other', 'travel'].map(categoryName))
+      .toEqual(['groceries', 'transport', 'other', 'travel'].map(categoryName))
     expect(legendRow('groceries')).toHaveClass('over')
     expect(legendRow('groceries')).toHaveTextContent(`${shekels('1200')}/${shekels('1000')}`)
     expect(legendRow('groceries').querySelector('strong')).toHaveTextContent(shekels('1200'))
-    expect(legendRow('dining')).not.toHaveClass('over')
+    expect(legendRow('transport')).not.toHaveClass('over')
     expect(legendRow('other')).toHaveTextContent(t('totals.noLimit'))
     expect(legendRow('travel')).not.toHaveTextContent('%')
   })
@@ -118,9 +118,9 @@ describe('TotalsChart', () => {
   it('selects a category from its slice or legend entry, and all from the Totals heading', async () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
-    const { container } = chart({ selected: 'dining', onSelect })
-    expect(screen.getByRole('button', { name: categoryName('dining') })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText(t('totals.showing', { category: categoryName('dining') }))).toBeInTheDocument()
+    const { container } = chart({ selected: 'transport', onSelect })
+    expect(screen.getByRole('button', { name: categoryName('transport') })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText(t('totals.showing', { category: categoryName('transport') }))).toBeInTheDocument()
 
     await user.click(container.querySelector('.recharts-pie-sector path')!)
     await user.click(screen.getByRole('button', { name: categoryName('other') }))
@@ -133,9 +133,9 @@ describe('TotalsChart', () => {
     const onSelect = vi.fn()
     chart({ onSelect })
     await user.click(within(legendRow('groceries')).getByText(shekels('1000')))
-    screen.getByRole('button', { name: categoryName('dining') }).focus()
+    screen.getByRole('button', { name: categoryName('transport') }).focus()
     await user.keyboard('{Enter}')
-    expect(onSelect.mock.calls).toEqual([['groceries'], ['dining']])
+    expect(onSelect.mock.calls).toEqual([['groceries'], ['transport']])
   })
 
   it('shows the standing-order spend and selects its transactions', async () => {

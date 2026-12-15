@@ -18,8 +18,11 @@ def test_file_covers_the_taxonomy_and_its_groups_exactly() -> None:
     assert keys == set(TAXONOMY) | set(load_category_groups(CATEGORIES_FILE))
 
 
-def test_housing_and_utilities_are_one_group() -> None:
-    assert load_category_groups(CATEGORIES_FILE) == {"home": ("housing", "utilities")}
+def test_the_file_groups_the_home_and_the_leisure_categories() -> None:
+    assert load_category_groups(CATEGORIES_FILE) == {
+        "home": ("housing", "utilities"),
+        "leisure": ("dining", "entertainment"),
+    }
 
 
 def test_loader_refuses_a_category_in_two_groups(tmp_path: Path) -> None:
@@ -51,7 +54,7 @@ def test_loader_returns_names_by_language() -> None:
     names = load_category_names(CATEGORIES_FILE)
     assert set(names) == {"he", "en"}
     assert names["en"]["groceries"] == "Groceries"
-    assert set(names["he"]) == {*TAXONOMY, "home"}
+    assert set(names["he"]) == {*TAXONOMY, "home", "leisure"}
     assert names["he"]["home"] == "דיור וחשבונות הבית"
 
 

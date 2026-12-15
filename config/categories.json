@@ -11,7 +11,7 @@
   },
   "dining": {
     "he": {
-      "name": "מסעדות ובתי קפה",
+      "name": "מסעדות/בתי קפה ומשלוחים",
       "description": "אוכל ושתייה מוכנים: מסעדות, בתי קפה, טייק אוויי ומשלוחים."
     },
     "en": {
@@ -111,6 +111,20 @@
     "en": {
       "name": "Entertainment",
       "description": "Leisure: cinema, streaming, concerts, hobbies, games, sports events."
+    }
+  },
+  "leisure": {
+    "members": [
+      "dining",
+      "entertainment"
+    ],
+    "he": {
+      "name": "פנאי ובילויים",
+      "description": "אוכל בחוץ, משלוחים ובילויים יחד: מסעדות, בתי קפה, משלוחים, קולנוע, הופעות ותחביבים."
+    },
+    "en": {
+      "name": "Leisure & dining",
+      "description": "Eating out, deliveries and leisure together: restaurants, cafés, deliveries, cinema, concerts and hobbies."
     }
   },
   "travel": {
