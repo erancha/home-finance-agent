@@ -28,6 +28,7 @@
   --panel: #fff;
   --accent: #2563eb;
   --bad: #c62828;
+  --done: #1b5e20;
   --unsure-bg: #fff176;
   /* Categorical palette for the spending pie, in slot order; slices past the last slot share
      --series-rest. */
@@ -180,6 +181,10 @@ th, td { text-align: start; padding: 0.35rem 0.5rem; border-bottom: 1px solid va
 /* A card agent's confidence below high is flagged; low is also highlighted. */
 .confidence-medium, .confidence-low { color: var(--bad); }
 .confidence-low { background: var(--unsure-bg); }
+/* An installment plan's last payment does not come back next month; the one before it comes
+   back once more. */
+.transactions td.last-installment, .transactions td.next-to-last-installment { color: var(--done); }
+.transactions td.last-installment { font-weight: 700; }
 .failure { background: var(--bad); color: white; padding: 0.75rem 1rem; font-weight: 600; }
 .report { white-space: pre-wrap; font-family: inherit; }
 /* The report narrates the charged rows only, so it fades while expected ones are shown. */

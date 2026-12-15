@@ -9,7 +9,7 @@ import type {
 } from '../../api/types.ts'
 import { formatDate, formatShekels } from '../../format.ts'
 import { categoriesOf, categoryName } from '../../i18n/index.ts'
-import { transactionDetails } from './transactionDetails.ts'
+import { installmentEndClass, transactionDetails } from './transactionDetails.ts'
 
 /** A "continue" can resend rows already shown, so rows are unique by agent and id. */
 export function uniqueTransactions(events: ReviewEvent[]): Transaction[] {
@@ -154,7 +154,7 @@ export function TransactionsSection({
                   <bdi>{row.merchant}</bdi>
                 </td>
                 <td>{formatShekels(row.amount)}</td>
-                <td>
+                <td className={installmentEndClass(row)}>
                   {[isExpected.has(row) ? t('transactions.expected') : '', transactionDetails(row)]
                     .filter((part) => part !== '')
                     .join(', ')}

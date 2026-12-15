@@ -106,7 +106,31 @@ describe('TransactionsSection', () => {
       t('confidence.low'),
     ])
     expect(cells[2]).toHaveAttribute('title', 'SHUFERSAL 12')
+    expect(cells[4]).not.toHaveClass('last-installment')
     expect(cells[6]).toHaveClass('confidence-low')
+  })
+
+  it.each([
+    [6, 'last-installment'],
+    [5, 'next-to-last-installment'],
+  ])("marks the details of payment %i of an installment plan of 6", (number, style) => {
+    const ending: Transaction = { ...row, installment: { number, total: 6 }, confidence: 'low' }
+    render(
+      <TransactionsSection
+        events={[batch(ending)]}
+        expected={[]}
+        totals={null}
+        onRecategorize={null}
+        category={null}
+        standingOrders={false}
+        onStandingOrders={vi.fn()}
+        inProgress
+        picks={0}
+      />,
+    )
+    const cells = within(screen.getAllByRole('row')[1]).getAllByRole('cell')
+    expect(cells[4]).toHaveTextContent(t('details.installment', { number, total: 6 }))
+    expect(cells[4]).toHaveClass(style)
   })
 
   it('shows the category the totals counted, read-only while the review is not completed', () => {
