@@ -30,6 +30,8 @@
   --bad: #c62828;
   --done: #1b5e20;
   --unsure-bg: #fff176;
+  --same-merchant-bg: #fff9c4;
+  --page-width: 62rem;
   /* Categorical palette for the spending pie, in slot order; slices past the last slot share
      --series-rest. */
   --series-1: #2a78d6;
@@ -44,12 +46,12 @@
 }
 
 body { margin: 0; background: var(--bg); color: var(--fg); }
-main { max-width: 56rem; margin: 0 auto; padding: 1rem; }
+main { max-width: var(--page-width); margin: 0 auto; padding: 1rem; }
 /* The signed-in page's top bar, as RENTracker and Summaries.AI draw it: the icon and the app's
    name at one end, the menu button at the other. */
 .app-header { position: sticky; top: 0; z-index: 10; background: var(--panel);
   border-bottom: 1px solid var(--line); }
-.app-header-inner { max-width: 56rem; margin: 0 auto; padding: 0 16px; min-height: 64px;
+.app-header-inner { max-width: var(--page-width); margin: 0 auto; padding: 0 16px; min-height: 64px;
   display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .app-brand { display: flex; align-items: center; gap: 10px; }
 .app-name { color: var(--accent); font-size: 22px; font-weight: 700; }
@@ -190,6 +192,9 @@ th, td { text-align: start; padding: 0.35rem 0.5rem; border-bottom: 1px solid va
 /* The report narrates the charged rows only, so it fades while expected ones are shown. */
 .out-of-sync { opacity: 0.45; }
 .transactions tr.expected { font-style: italic; color: var(--muted); }
+/* The merchant under the pointer, in each of its rows when it has several, so its charges of
+   the month read together. */
+.transactions td.same-merchant { background: var(--same-merchant-bg); }
 /* A section heading that folds its body; the button keeps the heading's look. */
 .disclosure { all: unset; cursor: pointer; }
 /* Headings and legend entries that pick what the raw transactions show keep their text look. */
@@ -198,6 +203,9 @@ th, td { text-align: start; padding: 0.35rem 0.5rem; border-bottom: 1px solid va
   outline: 2px solid var(--accent); outline-offset: 2px;
 }
 .legend-button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }
+/* While a totals line is chosen, the heading is the way back to every row, so it reads as a
+   link. */
+.heading-button[aria-pressed="false"] { text-decoration: underline; }
 .disclosure:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .disclosure::before { content: "▾ "; }
 .disclosure[aria-expanded="false"]::before { content: "▸ "; }

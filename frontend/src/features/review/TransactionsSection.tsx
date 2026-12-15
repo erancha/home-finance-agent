@@ -73,6 +73,9 @@ export function TransactionsSection({
   // Latched: the first low-confidence row seen while the review is in progress unfolds the
   // section once; folding it afterwards, or the review ending, does not reopen or close it.
   const [unfoldedForLow, setUnfoldedForLow] = useState(false)
+  // The merchant key under the pointer; the merchant is highlighted in each of its listed rows,
+  // when there are several.
+  const [hoveredMerchant, setHoveredMerchant] = useState<string | null>(null)
   const all = uniqueTransactions(events)
   if (!unfoldedForLow && inProgress && all.some((row) => row.confidence === 'low')) {
     setUnfoldedForLow(true)
@@ -100,6 +103,8 @@ export function TransactionsSection({
           shown: transactions.length,
           total: rows.length,
         })
+  const hoveredRepeats =
+    transactions.filter((row) => row.merchantKey === hoveredMerchant).length > 1
   const editable = onRecategorize !== null && totals !== null && !applying
   const changed = Object.keys(pending).length
 
@@ -144,11 +149,20 @@ export function TransactionsSection({
           </thead>
           <tbody>
             {transactions.map((row) => (
-              <tr key={`${row.agent}/${row.id}`} className={isExpected.has(row) ? 'expected' : undefined}>
+              <tr
+                key={`${row.agent}/${row.id}`}
+                className={isExpected.has(row) ? 'expected' : undefined}
+              >
                 <td>{formatDate(row.transactionDate)}</td>
                 <td>{row.agent}</td>
                 <td
-                  className="merchant"
+                  className={
+                    hoveredRepeats && row.merchantKey === hoveredMerchant
+                      ? 'merchant same-merchant'
+                      : 'merchant'
+                  }
+                  onMouseEnter={() => setHoveredMerchant(row.merchantKey)}
+                  onMouseLeave={() => setHoveredMerchant(null)}
                   title={row.rawMerchant !== row.merchant ? row.rawMerchant : undefined}
                 >
                   <bdi>{row.merchant}</bdi>

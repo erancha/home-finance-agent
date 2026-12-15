@@ -104,11 +104,13 @@ a billing month is the month the card is charged.
   two budgets summed, and so do dining and entertainment, as "Leisure & dining"; the transactions
   keep each row's own category. Spent and budget sit on
   either side of an aligned slash, a non-zero spend is bold, and a line over its budget shows in
-  red. A click anywhere on a line's row lists its transactions.
+  red. A click anywhere on a line's row lists its transactions; the "Totals" heading, underlined
+  meanwhile, lists them all again.
 - **Transactions** are one table of every charge by purchase date, with its agent, merchant,
   amount, details (installment, abroad, standing order), category and the card agent's confidence.
   The details of an installment plan's last payment show in bold dark green, since that charge
   does not come back next month, and those of the payment before it in dark green.
+  Pointing at a merchant listed in several rows highlights it in yellow in each of them.
   Choosing a category in the pie or the table, or the standing orders, lists only those rows
   and unfolds the list. "Standing orders only" filters likewise.
 - **Recategorizing.** A category chosen in a row applies to every charge of that merchant and is

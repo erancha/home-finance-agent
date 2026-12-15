@@ -393,6 +393,37 @@ describe('TransactionsSection', () => {
     expect(screen.getByText('וים קלאבס').closest('tr')).toHaveClass('expected')
   })
 
+  it('highlights a merchant under the pointer in each of its rows, when it has several', () => {
+    const other: Transaction = { ...row, id: 't3', merchantKey: 'gett', merchant: 'Gett' }
+    render(
+      <TransactionsSection
+        events={[batch(row, sameMerchant, other)]}
+        expected={[]}
+        totals={null}
+        onRecategorize={null}
+        category={null}
+        standingOrders={false}
+        onStandingOrders={vi.fn()}
+        inProgress={false}
+        picks={1}
+      />,
+    )
+    const [first, second] = screen.getAllByText('שופרסל').map((cell) => cell.closest('td')!)
+    const gett = screen.getByText('Gett').closest('td')!
+
+    fireEvent.mouseEnter(first)
+    expect(first).toHaveClass('same-merchant')
+    expect(second).toHaveClass('same-merchant')
+    expect(gett).not.toHaveClass('same-merchant')
+    expect(first.closest('tr')).not.toHaveClass('same-merchant')
+
+    fireEvent.mouseLeave(first)
+    expect(first).not.toHaveClass('same-merchant')
+
+    fireEvent.mouseEnter(gett)
+    expect(gett).not.toHaveClass('same-merchant')
+  })
+
   it('renders nothing before any row arrives', () => {
     const { container } = render(
       <TransactionsSection
