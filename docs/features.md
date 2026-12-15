@@ -100,7 +100,8 @@ a billing month is the month the card is charged.
   so a rescan hides the old one until it writes the new one. The notice and the button are gone
   once no card is skipped.
 - **Totals** are a pie of spending by category beside a table of spent against the budget, the
-  share and the total. Housing and utilities share one line, "Housing & bills", against their
+  share and the total. A slice of a tenth of the spend or more carries its percentage. Housing
+  and utilities share one line, "Housing & bills", against their
   two budgets summed, and so do dining and entertainment, as "Leisure & dining"; the transactions
   keep each row's own category. Spent and budget sit on
   either side of an aligned slash, a non-zero spend is bold, and a line over its budget shows in

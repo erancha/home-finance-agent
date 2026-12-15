@@ -86,6 +86,18 @@ describe('TotalsChart', () => {
     )
   })
 
+  it('writes the share on each slice of a tenth of the spend or more', () => {
+    const { container } = chart({
+      totals: [
+        { category: 'groceries', spent: '890.00', limit: null, over: false },
+        { category: 'transport', spent: '100.00', limit: null, over: false },
+        { category: 'other', spent: '10.00', limit: null, over: false },
+      ],
+    })
+    const labels = [...container.querySelectorAll('.totals-pie .slice-share')]
+    expect(labels.map((label) => label.textContent)).toEqual(['89.0%', '10.0%'])
+  })
+
   it('lists every category largest first, marking overruns, missing limits and slice-less rows', () => {
     const { container } = chart()
     const rows = [...container.querySelectorAll('.totals-legend tbody tr')]

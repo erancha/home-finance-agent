@@ -144,6 +144,10 @@ th, td { text-align: start; padding: 0.35rem 0.5rem; border-bottom: 1px solid va
 @media (max-width: 600px) { .panel { padding-inline: 0.75rem; } }
 .totals { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
 .totals-pie { flex: 1 1 16rem; min-width: 0; }
+/* A slice's percentage: white with a dark outline, so it reads on every palette color and on a
+   faded slice; it takes no pointer events, so a hover or click reaches the slice under it. */
+.slice-share { fill: #fff; stroke: var(--fg); stroke-width: 2.5px; paint-order: stroke;
+  font-size: 0.8rem; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
 .legend-scroll { flex: 1 1 16rem; min-width: 0; overflow-x: auto; }
 .totals-legend { width: 100%; }
 .totals-legend td, .totals-legend th { white-space: nowrap; }

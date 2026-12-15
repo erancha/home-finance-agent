@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
+import type { PieLabelRenderProps } from 'recharts'
 import type { CategoryTotal } from '../../api/types.ts'
 import { formatShekels, formatShekelsSum } from '../../format.ts'
 import { categoryDescription, categoryName, lineOf } from '../../i18n/index.ts'
@@ -19,6 +20,11 @@ interface Props {
 // Slots of the categorical palette in global.css (--series-1 ...). Slices past the last slot share
 // the --series-rest gray rather than reusing a hue, so no two colored slices look alike.
 const PALETTE_SLOTS = 7
+
+// A slice narrower than this share of the pie has no room for its percentage.
+const MIN_LABELED_SHARE = 0.1
+// Where a slice's percentage sits between the pie's center (0) and its edge (1).
+const SHARE_LABEL_RADIUS = 0.65
 
 interface Slice {
   total: CategoryTotal
@@ -75,6 +81,26 @@ function shareLabel(share: number): string {
 
 function sliceSummary(slice: Slice): string {
   return `${categoryName(slice.total.category)} ${amountLabel(slice.total)} (${shareLabel(slice.share)})`
+}
+
+// Recharts measures angles in degrees, counterclockwise from three o'clock, on a y axis that grows
+// downward.
+function ShareOnSlice({ cx, cy, startAngle, endAngle, outerRadius, payload }: PieLabelRenderProps) {
+  const slice: Slice = payload
+  if (slice.share < MIN_LABELED_SHARE) return null
+  const angle = (-(startAngle + endAngle) / 2) * (Math.PI / 180)
+  const radius = outerRadius * SHARE_LABEL_RADIUS
+  return (
+    <text
+      className="slice-share"
+      x={cx + radius * Math.cos(angle)}
+      y={cy + radius * Math.sin(angle)}
+      textAnchor="middle"
+      dominantBaseline="central"
+    >
+      {shareLabel(slice.share)}
+    </text>
+  )
 }
 
 function SliceTooltip({ active, payload }: { active?: boolean; payload?: { payload: Slice }[] }) {
@@ -134,6 +160,8 @@ export function TotalsChart({
                   stroke="var(--bg)"
                   strokeWidth={2}
                   isAnimationActive={false}
+                  label={ShareOnSlice}
+                  labelLine={false}
                   cursor="pointer"
                   onClick={(_, index) => onSelect(slices[index].total.category)}
                 >
