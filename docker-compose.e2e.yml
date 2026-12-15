@@ -17,6 +17,7 @@ services:
     deploy: { replicas: 1 }
     environment:
       HFM_E2E: "true"
+      WRITE_REPORT: "true"
       GOOGLE_CLIENT_ID: hfm-e2e-client
       AUTH_ISSUER: hfm-e2e
       AUTH_PUBLIC_KEY_FILE: /e2e/auth-public.pem

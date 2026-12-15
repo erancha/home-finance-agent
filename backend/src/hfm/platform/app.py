@@ -130,7 +130,12 @@ async def production_deps(settings: Settings) -> AsyncIterator[AppDeps]:
             load_category_groups(settings.categories_config),
         )
         graph_deps = GraphDeps(
-            card_client, PostgresMerchantMemory(sessions), budget, reports, sink, card_agents
+            card_client,
+            PostgresMerchantMemory(sessions),
+            budget,
+            reports if settings.write_report else None,
+            sink,
+            card_agents,
         )
         yield AppDeps(
             reviews=PostgresReviewRepository(sessions),

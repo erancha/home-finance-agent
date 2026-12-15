@@ -111,10 +111,11 @@ a billing month is the month the card is charged.
 - **Recategorizing.** A category chosen in a row applies to every charge of that merchant and is
   remembered for later reviews. "Apply categories" sends the choices; the totals and the report
   are redone.
-- **The report** is a few sentences on the totals against the budget. It is shown as the model
-  wrote it while the page is in the review's start language. In the other language, a finished
-  review's report is requested from the server, which translates it once and remembers it
-  ([API endpoints](api.md#reviews)), and the page shows "Translating the report…" meanwhile. A
-  switch back asks nothing, the answer being kept. A page reloaded does not know the start
-  language, so it asks for the current one. A failed translation shows its error in place of the
-  report.
+- **The report** is a few sentences on the totals against the budget. It is off: a review ends
+  at its totals and the page shows no report, unless `WRITE_REPORT` of `stack-params.sh` is true.
+  It is shown as the model wrote it while the page is in the review's start language. In the
+  other language, a finished review's report is requested from the server, which translates it
+  once and remembers it ([API endpoints](api.md#reviews)), and the page shows "Translating the
+  report…" meanwhile. A switch back asks nothing, the answer being kept. A page reloaded does not
+  know the start language, so it asks for the current one. A failed translation shows its error
+  in place of the report.

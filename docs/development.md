@@ -47,10 +47,11 @@ every run, and stops with a list of every setting it needs that is still blank.
   deploys to; a machine that deploys only locally leaves it unfilled.
 
 Every other setting is committed in [stack-params.sh](../scripts/lib/stack-params.sh): the
-ports, the database name, the EC2 stack's names and the optional keys at their defaults. The
-manager refuses to start while `LLM_MODEL`, `GOOGLE_CLIENT_ID` or `LLM_API_KEY` is blank. An edit
-to any of the three files takes a `deploy.sh` run. A missing or malformed required value stops
-startup with its name, rather than letting the agent run on a default nobody chose.
+ports, the database name, the EC2 stack's names, `WRITE_REPORT` (whether a review ends with a
+model-written report) and the optional keys at their defaults. The manager refuses to start
+while `LLM_MODEL`, `GOOGLE_CLIENT_ID` or `LLM_API_KEY` is blank. An edit to any of the three files
+takes a `deploy.sh` run. A missing or malformed required value stops startup with its name, rather
+than letting the agent run on a default nobody chose.
 
 Beside the settings files, two gitignored files belong to the person running the stack.
 

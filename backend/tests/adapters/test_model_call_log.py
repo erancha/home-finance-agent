@@ -74,7 +74,7 @@ def test_an_openai_call_bills_its_cached_prefix_at_the_cached_price(
         total_tokens=1050,
         input_token_details={"cache_read": 800},
     )
-    answering("openai:gpt-5-mini", "retry turn", usage).invoke("שלום")
+    answering("openai:gpt-5.4-mini", "retry turn", usage).invoke("שלום")
 
     [line] = logged_lines(caplog)
     assert (line["kind"], line["input_tokens"], line["cache_read_tokens"]) == (
@@ -83,7 +83,7 @@ def test_an_openai_call_bills_its_cached_prefix_at_the_cached_price(
         800,
     )
     assert line["cache_write_tokens"] == 0
-    assert line["cost"] == pytest.approx((200 * 0.25 + 50 * 2.00 + 800 * 0.025) / 1e6)
+    assert line["cost"] == pytest.approx((200 * 0.75 + 50 * 4.50 + 800 * 0.075) / 1e6)
 
 
 def test_a_model_without_a_listed_price_is_refused() -> None:

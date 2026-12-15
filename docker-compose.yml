@@ -38,6 +38,7 @@ x-manager-env: &manager-env
   HFM_E2E:
   HFM_HTTPS_ONLY:
   REPORT_MEMORY_RETENTION_DAYS:
+  WRITE_REPORT:
   HFM_LOG_LEVEL:
   HFM_LOG_LEVELS:
   # Where the card-agents secret below is placed.

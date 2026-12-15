@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     hfm_e2e: bool = False
     """Set by docker-compose.e2e.yml alone: the report is a canned text, and no model or API key is
     read, so the end-to-end test is deterministic and free."""
+    write_report: bool = True
+    """False ends every review at its totals: no model writes a report."""
     llm_api_key: SecretStr | None = None
     """The key of the provider llm_model names; required with it."""
     google_client_id: str

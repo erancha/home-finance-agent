@@ -108,6 +108,7 @@ def deps(
     client: ScriptedCardAgentClient | None = None,
     agents: tuple[AgentConfig, ...] = (AMEX,),
     saver: InMemorySaver | None = None,
+    write_report: bool = True,
 ) -> Harness:
     client = client or ScriptedCardAgentClient({"amex": AMEX_INFO}, {"amex": list(scripts)})
     memory, store = InMemoryMerchantMemory(), InMemoryReviewEventStore(InMemoryReviewRepository())
@@ -116,7 +117,14 @@ def deps(
     reports = Reports(
         writer, InMemoryReportMemory(), BUDGET.currency, category_names(), CATEGORY_GROUPS
     )
-    graph_deps = GraphDeps(client, memory, BUDGET, reports, sink, {a.name: a for a in agents})
+    graph_deps = GraphDeps(
+        client,
+        memory,
+        BUDGET,
+        reports if write_report else None,
+        sink,
+        {a.name: a for a in agents},
+    )
     saver = saver or InMemorySaver(serde=checkpoint_serde())
     return Harness(build_review_graph(graph_deps, saver), saver, client, memory, store, writer)
 
@@ -162,6 +170,17 @@ async def test_happy_path_streams_totals_and_report() -> None:
         AGENT_DISCOVERED, AGENT_STATUS, TRANSACTIONS_BATCH, REVIEW_TOTALS, REVIEW_WRITING,
         REVIEW_REPORT,
     ]
+
+
+async def test_a_review_without_reports_ends_at_its_totals() -> None:
+    h = deps([WORKING, batch(GROCERIES, DINING), COMPLETED], write_report=False)
+
+    result = await run(h)
+
+    assert "__interrupt__" not in result
+    assert spent(result) == {"groceries": GROCERIES.amount, "dining": DINING.amount}
+    assert result.get("report") is None
+    assert (await h.event_types())[-1] == REVIEW_TOTALS
 
 
 async def test_a_review_with_the_same_totals_reuses_the_report_without_asking_the_model() -> None:

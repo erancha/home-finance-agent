@@ -6,7 +6,8 @@ Core building blocks:
   through user_token, so no secret of either kind reaches a checkpoint
 - Nodes: discover, fetch_agent (one per agent), reconcile, pose, ask, recategorize, rescan,
   report; the report is written in the review's language, by the model only for a prompt the
-  person's report memory holds no text of in that language
+  person's report memory holds no text of in that language, and a graph built without reports
+  has no report node, so its reviews end at their totals
 - Routing: an initial fan-out to every agent, and after answers a fan-out only to agents told to
   continue, each resuming its own task; a finished review run again with categories goes
   straight to recategorize and report, and one run again with rescan fans out to its skipped
@@ -141,7 +142,8 @@ class GraphDeps:
     card_client: CardAgentClient
     memory: MerchantMemory
     budget: Budget
-    reports: Reports
+    reports: Reports | None
+    """None where the deployment writes no report: a review then ends at its totals."""
     sink: ReviewEventSink
     agents: Mapping[str, AgentConfig]
     """Agent name to its config; a review's agent names resolve here, never in state."""
@@ -182,9 +184,7 @@ def fan_out_skipped(state: ReviewState) -> list[Send]:
     return [_fetch(agent, state["month"], None) for agent in state["skipped"]]
 
 
-def route_after_ask(state: ReviewState) -> list[Send] | str:
-    if not state["resume_agents"]:
-        return "report"
+def _resume_fetches(state: ReviewState) -> list[Send]:
     return [
         _fetch(name, state["month"], state["tasks"][name]) for name in state["resume_agents"]
     ]
@@ -345,18 +345,12 @@ def build_review_graph(
     async def rescan(state: ReviewState) -> dict[str, Any]:
         return {"rescan": False}
 
-    async def report(state: ReviewState) -> dict[str, Any]:
-        language = review_language(state)
-        prompt = deps.reports.prompt(state)
+    reports = deps.reports
+    # Where a review goes once every agent has answered and the totals are published.
+    closing = END if reports is None else "report"
 
-        async def writing() -> None:
-            await emit(REVIEW_WRITING, {})
-
-        text = await deps.reports.written(
-            state["user_id"], state["month"], prompt, language, writing
-        )
-        await emit(REVIEW_REPORT, {"text": text})
-        return {"report": text}
+    def route_after_ask(state: ReviewState) -> list[Send] | str:
+        return _resume_fetches(state) if state["resume_agents"] else closing
 
     builder = StateGraph(ReviewState)
     builder.add_node("discover", discover)
@@ -366,14 +360,29 @@ def build_review_graph(
     builder.add_node("ask", ask)
     builder.add_node("recategorize", recategorize)
     builder.add_node("rescan", rescan)
-    builder.add_node("report", report)
+    if reports is not None:
+
+        async def report(state: ReviewState) -> dict[str, Any]:
+            language = review_language(state)
+            prompt = reports.prompt(state)
+
+            async def writing() -> None:
+                await emit(REVIEW_WRITING, {})
+
+            text = await reports.written(
+                state["user_id"], state["month"], prompt, language, writing
+            )
+            await emit(REVIEW_REPORT, {"text": text})
+            return {"report": text}
+
+        builder.add_node("report", report)
+        builder.add_edge("report", END)
     builder.add_conditional_edges(START, route_start, ["discover", "recategorize", "rescan"])
     builder.add_conditional_edges("discover", fan_out, ["fetch_agent"])
     builder.add_conditional_edges("rescan", fan_out_skipped, ["fetch_agent"])
     builder.add_edge("fetch_agent", "reconcile")
     builder.add_edge("reconcile", "pose")
     builder.add_edge("pose", "ask")
-    builder.add_conditional_edges("ask", route_after_ask, ["fetch_agent", "report"])
-    builder.add_edge("recategorize", "report")
-    builder.add_edge("report", END)
+    builder.add_conditional_edges("ask", route_after_ask, ["fetch_agent", closing])
+    builder.add_edge("recategorize", closing)
     return builder.compile(checkpointer=checkpointer)

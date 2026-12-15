@@ -269,6 +269,17 @@ describe('ReviewPage', () => {
     expect(screen.getByText('Rewritten')).toBeInTheDocument()
   })
 
+  it('hides a report older than the totals, as after a rerun that wrote none', async () => {
+    await completedReview()
+    expect(screen.getByText('Budget review for 2026-09')).toBeInTheDocument()
+
+    emit('review.status', { status: 'running' }, 5)
+    emit('review.totals', { ...totals, categories: { amex: { t1: 'groceries' } } }, 6)
+    emit('review.status', { status: 'completed' }, 7)
+
+    expect(screen.queryByText('Budget review for 2026-09')).not.toBeInTheDocument()
+  })
+
   it('puts the month of the started review in the URL', async () => {
     await startReview()
     expect(new URLSearchParams(window.location.search).get('month')).toBe(

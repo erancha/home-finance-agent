@@ -39,12 +39,12 @@ def test_the_api_key_reaches_the_provider_client(monkeypatch: pytest.MonkeyPatch
     assert model.anthropic_api_key.get_secret_value() == "explicit-key"
 
 
-def test_gpt5_models_are_asked_for_minimal_reasoning() -> None:
-    writer = build_report_writer("openai:gpt-5-nano", api_key="k")
+def test_gpt5_models_are_asked_not_to_reason() -> None:
+    writer = build_report_writer("openai:gpt-5.4-nano", api_key="k")
     assert isinstance(writer, LangChainReportWriter)
     model = writer._model
     assert isinstance(model, ChatOpenAI)
-    assert model.reasoning_effort == "minimal"
+    assert model.reasoning_effort == "none"
 
 
 def test_other_openai_models_get_no_reasoning_option() -> None:
@@ -56,8 +56,8 @@ def test_other_openai_models_get_no_reasoning_option() -> None:
 
 
 def test_every_call_is_logged_as_a_report() -> None:
-    writer = build_report_writer("openai:gpt-5-nano", api_key="k")
+    writer = build_report_writer("openai:gpt-5.4-nano", api_key="k")
     assert isinstance(writer, LangChainReportWriter)
     [log] = writer._model.callbacks
     assert isinstance(log, ModelCallLog)
-    assert (log.spec, log.kind) == ("openai:gpt-5-nano", "report")
+    assert (log.spec, log.kind) == ("openai:gpt-5.4-nano", "report")

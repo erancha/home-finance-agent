@@ -41,6 +41,9 @@ export POSTGRES_DB="hfm"
 # How many days a written report keeps answering for the same totals instead of the model; a
 # person's older reports are forgotten when their next one is written.
 # export REPORT_MEMORY_RETENTION_DAYS="90"
+# Whether a review ends with a report the model writes on its totals; "false" ends it at the
+# totals. The agent still reads LLM_MODEL and LLM_API_KEY at startup.
+export WRITE_REPORT="false"
 
 # ── Sign-in ──────────────────────────────────────────────────────────────────────
 # The issuer every ID token must name; docker-compose.e2e.yml points it at a test issuer.

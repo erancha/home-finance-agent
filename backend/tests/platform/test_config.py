@@ -61,7 +61,7 @@ def test_model_without_key_fails_naming_the_variable(env: pytest.MonkeyPatch) ->
 
 
 def test_blank_key_counts_as_missing(env: pytest.MonkeyPatch) -> None:
-    env.setenv("LLM_MODEL", "openai:gpt-5-mini")
+    env.setenv("LLM_MODEL", "openai:gpt-5.4-mini")
     env.setenv("LLM_API_KEY", "")
     with pytest.raises(ValidationError, match="LLM_API_KEY"):
         Settings()
@@ -106,7 +106,7 @@ def test_token_verification_defaults_to_google(env: pytest.MonkeyPatch) -> None:
 
 
 def test_redis_url_is_optional_and_kept_secret(env: pytest.MonkeyPatch) -> None:
-    env.setenv("LLM_MODEL", "openai:gpt-5-nano")
+    env.setenv("LLM_MODEL", "openai:gpt-5.4-nano")
     env.setenv("LLM_API_KEY", "k")
     env.setenv("REDIS_URL", "")
     assert Settings().redis_url is None
@@ -115,3 +115,10 @@ def test_redis_url_is_optional_and_kept_secret(env: pytest.MonkeyPatch) -> None:
     assert url is not None
     assert url.get_secret_value() == "redis://:hunter2@redis:6379/0"
     assert "hunter2" not in repr(url)
+
+
+def test_write_report_is_read_from_its_setting(env: pytest.MonkeyPatch) -> None:
+    env.setenv("LLM_MODEL", "openai:gpt-5.4-nano")
+    env.setenv("LLM_API_KEY", "k")
+    env.setenv("WRITE_REPORT", "false")
+    assert Settings().write_report is False

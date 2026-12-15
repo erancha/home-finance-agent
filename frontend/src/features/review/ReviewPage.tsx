@@ -152,10 +152,16 @@ export function ReviewPage() {
   // review apart.
   const liveInThisPage =
     inProgress && review !== null && (review.status === 'running' || review.status === 'waiting')
-  // A finished review has totals and a report; an intermediate one also has skipped card agents
-  // that a rescan fetches again.
+  // A finished review has totals, and a report where the deployment writes one; an intermediate
+  // one also has skipped card agents that a rescan fetches again.
   const finished = status === 'completed' || status === 'intermediate'
   const totalsSeq = totals?.type === 'review.totals' ? totals.seq : null
+  // A report narrates the totals published before it, so one older than the latest totals
+  // describes totals the page no longer shows.
+  const currentReport =
+    report?.type === 'review.report' && totalsSeq !== null && report.seq > totalsSeq
+      ? report
+      : null
   const withExpected =
     expectedChoice ?? (totals?.type === 'review.totals' && totals.data.skipped.length > 0)
   const expected =
@@ -384,12 +390,11 @@ export function ReviewPage() {
               }
             />
           )}
-          {/* A rerun's old report is stale and, on a reloaded page, of unknown language; the rerun
-              writes a new one. */}
-          {reviewId !== null && finished && report?.type === 'review.report' && (
+          {/* A rerun's old report is stale and, on a reloaded page, of unknown language. */}
+          {reviewId !== null && finished && currentReport !== null && (
             <Report
               reviewId={reviewId}
-              streamed={report.data.text}
+              streamed={currentReport.data.text}
               startLanguage={started?.id === reviewId ? started.language : null}
               outOfSync={expected !== null}
             />

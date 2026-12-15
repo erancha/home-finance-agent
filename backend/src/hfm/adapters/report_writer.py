@@ -33,13 +33,13 @@ def build_report_writer(spec: str, api_key: str) -> ReportWriter:
     """Build the writer for "<provider>:<model>" with an anthropic or openai provider and a model
     whose prices model_costs.py lists; each call is logged as a "report".
 
-    The report only phrases totals computed in code, so a model that reasons before answering is
-    asked for its least effort: OpenAI's GPT-5 family takes well over a minute on the default.
+    The report only phrases totals computed in code, so a GPT-5 model is asked not to reason
+    before answering, with the effort value gpt-5.1 and later accept.
     """
     provider, _, model = spec.partition(":")
     if provider not in SUPPORTED_PROVIDERS:
         raise ValueError(f"unsupported report model provider {provider!r} in {spec!r}")
     options: dict[str, Any] = {"api_key": api_key, "callbacks": [ModelCallLog(spec, "report")]}
     if provider == "openai" and model.startswith("gpt-5"):
-        options["reasoning_effort"] = "minimal"
+        options["reasoning_effort"] = "none"
     return LangChainReportWriter(init_chat_model(spec, **options))

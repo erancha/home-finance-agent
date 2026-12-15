@@ -5,8 +5,8 @@
 
 # Required: provider:model of the model that writes the report, for the provider anthropic or
 # openai. The model only phrases totals computed in code, so the cheapest tier does, e.g.
-# openai:gpt-5-nano or anthropic:claude-haiku-5-5. A GPT-5 model is asked for minimal reasoning
-# effort, since on its default a few sentences can take over a minute. Fill in by hand.
+# openai:gpt-5.4-nano or anthropic:claude-haiku-5-5. A GPT-5 model is asked not to reason before
+# it answers. Fill in by hand.
 export LLM_MODEL=""
 
 # Required: the OAuth client ID of the page's Sign in with Google button, which every ID token
