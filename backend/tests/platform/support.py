@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import AsyncIterator, Callable, Mapping
 from datetime import UTC, datetime
 from decimal import Decimal
 from functools import cache
@@ -170,22 +170,35 @@ def app_deps(
     card_agents: tuple[str, ...] = ("amex",),
     reviews: InMemoryReviewRepository | None = None,
     writer: ReportWriter | None = None,
+    agents: Mapping[str, AgentConfig] | None = None,
+    budget: Budget = BUDGET,
+    clock: Callable[[], datetime] = lambda: EVENT_TIME,
+    memory: InMemoryMerchantMemory | None = None,
+    write_report: bool = True,
 ) -> AppDeps:
     """App wiring over the given card client, in-memory fakes for the other ports and a review
     graph on an in-memory checkpointer; sessions default to an unreachable database, reviews to
-    a fresh repository, the writer to one answering REPORT."""
+    a fresh repository, the writer to one answering REPORT, the registry to amex alone, and the
+    events' clock to EVENT_TIME; without write_report a review ends at its totals."""
     reviews = InMemoryReviewRepository() if reviews is None else reviews
     store = InMemoryReviewEventStore(reviews)
     bus = InMemoryEventBus()
-    sink = ReviewEventSink(store, bus, lambda: EVENT_TIME)
+    sink = ReviewEventSink(store, bus, clock)
     reports = Reports(
         FakeReportWriter(REPORT) if writer is None else writer,
         InMemoryReportMemory(),
-        BUDGET.currency,
+        budget.currency,
         category_names(),
         CATEGORY_GROUPS,
     )
-    graph_deps = GraphDeps(client, InMemoryMerchantMemory(), BUDGET, reports, sink, {"amex": AMEX})
+    graph_deps = GraphDeps(
+        client,
+        InMemoryMerchantMemory() if memory is None else memory,
+        budget,
+        reports if write_report else None,
+        sink,
+        {"amex": AMEX} if agents is None else dict(agents),
+    )
     graph = build_review_graph(graph_deps, InMemorySaver(serde=checkpoint_serde()))
     return AppDeps(
         reviews=reviews,

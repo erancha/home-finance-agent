@@ -55,7 +55,7 @@ export function AppHeader({ appName, person, onSignOut }: Props) {
     <header className="app-header">
       <div className="app-header-inner">
         <div className="app-brand">
-          <img src="/favicon.svg" alt="" width="28" height="28" />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="28" height="28" />
           <span className="app-name">{appName}</span>
         </div>
         <div className="menu-trigger" ref={trigger}>

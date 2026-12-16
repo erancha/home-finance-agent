@@ -76,8 +76,7 @@ the card agents are separate A2A services is [ADR 0001](adr/0001-a2a-client-of-c
 
 People sign in with their Google account; there is no other way in. The token is forwarded to each
 card agent, which verifies it again, so every agent knows whose data it serves
-([ADR 0004](adr/0004-google-sign-in-forwarded-to-card-agents.md)). How it works and how to set up
-the Google side are in [Sign-in](sign-in.md).
+([ADR 0004](adr/0004-google-sign-in-forwarded-to-card-agents.md)); [Sign-in](sign-in.md) has more.
 
 ## Reviews
 
@@ -143,7 +142,7 @@ The backend package is in layers whose imports point inwards
 
 - `backend/` — the Python service: the package `hfm` under `src/`, the Alembic migrations under
   `alembic/`, the tests under `tests/` and the Dockerfile that also builds the page.
-- `frontend/` — the React page in TypeScript, built with Vite, its Vitest tests beside the code.
+- `frontend/` — the React page in TypeScript, built with Vite, its tests and the [demo](demo.md).
 - `nginx/` — the edge's configuration, which Compose bakes into the edge's image.
 - `config/` — the categories, the budget example and the gitignored `budget.yaml`.
 - `scripts/` — the entry points, `common.sh`, `lib/`, the EC2 template, `tools/` and `tests/`.

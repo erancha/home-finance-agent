@@ -28,6 +28,10 @@ reload at http://localhost:5173 and proxies `/api` and `/health` to http://local
 stack must be up. Signing in there needs `http://localhost:5173` as a further authorized
 JavaScript origin of the Google client ([Sign-in](sign-in.md#setting-up-google)).
 
+The [playable demo](demo.md) is the build's second page, at http://localhost:8010/demo.html, or
+http://localhost:5173/demo.html under `npm run dev`; it needs no stack, since its server runs in
+the page. `scripts/tools/demo-fixture.sh` records its run again from the local stack's database.
+
 ## Configuration
 
 `./scripts/init-env.sh` creates the gitignored `secrets.sh`, `params.sh` and `aws-config.sh`
@@ -139,8 +143,10 @@ Docker runs the stack; `deploy.sh` and `docker-helper.sh` stop when it is not re
   `--ec2` first, of the instance), [`sql-helper.sh`](../scripts/tools/sql-helper.sh) (psql on
   the stack's database: a shell, `-c`, a SQL file, row counts and rows of every table, and
   `--backup <file>` and `--restore <file>` of the whole database; `--ec2` first acts on the
-  instance) and [`lock.sh`](../scripts/tools/lock.sh) (recompiles `backend/requirements.txt`
-  inside the Dockerfile's Python image; run it after editing the dependency list).
+  instance), [`lock.sh`](../scripts/tools/lock.sh) (recompiles `backend/requirements.txt`
+  inside the Dockerfile's Python image; run it after editing the dependency list) and
+  [`demo-fixture.sh`](../scripts/tools/demo-fixture.sh) (records the playable demo's run from the
+  local stack, anonymized).
   [`tools/README.md`](../scripts/tools/README.md) lists them.
 
 `scripts/common.sh` holds what the scripts share: the repo paths, the help printer, the loader

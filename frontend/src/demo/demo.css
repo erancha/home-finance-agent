@@ -1,0 +1,90 @@
+/* The demo page: its chrome (playback bar, notices) stays at the top of the window; the
+   stage below holds the app, and beside it a card agent's page while one is open. The chrome
+   lies above the cards' layer, so the bar stays in reach while a card dims the stage. */
+.demo-page { min-height: 100vh; }
+.demo-chrome { position: sticky; top: 0; z-index: 45; background: var(--panel);
+  border-bottom: 1px solid var(--line); box-shadow: 0 1px 4px rgb(0 0 0 / 6%); }
+.demo-notice { margin: 0; padding: 6px 16px; font-size: 0.9rem; background: #fff7e0; }
+
+.demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 16px; }
+.demo-bar button { margin: 0; }
+.demo-bar-speed { display: inline-flex; }
+.demo-bar-speed button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.demo-bar-step { min-width: 2.2rem; font-size: 1.1rem; line-height: 1; }
+.demo-bar-act { font-weight: 600; }
+.demo-bar-time { margin-inline-start: auto; font-variant-numeric: tabular-nums;
+  color: var(--muted); }
+.demo-progress { block-size: 3px; background: var(--line); }
+.demo-progress > div { block-size: 100%; background: var(--accent); transition: inline-size 0.25s; }
+
+/* The app keeps its own header sticky inside the stage, under the demo's chrome. */
+.demo-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr);
+  align-items: start; }
+.demo-stage-split { grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr); }
+.demo-app .app-header { position: static; }
+.demo-held .demo-app, .demo-held .demo-agent { pointer-events: none; }
+.demo-agent { position: sticky; top: 6rem; margin: 1rem; padding: 1rem 1.25rem;
+  background: var(--panel); border: 2px solid #1baf7a; border-radius: 12px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 10%); animation: demo-slide-in 0.35s ease-out; }
+@keyframes demo-slide-in { from { opacity: 0; transform: translateX(-24px); } }
+@media (max-width: 52rem) {
+  .demo-stage-split { grid-template-columns: minmax(0, 1fr); }
+  .demo-agent { position: static; order: -1; }
+}
+
+/* A card agent's page: the agent's only screen. Green marks it apart from the home finance
+   agent's blue, as the diagrams do. */
+.agent-page h2 { margin-top: 0; color: #13795b; }
+.agent-page h3 { margin-block: 1.25rem 0.5rem; font-size: 1rem; }
+.agent-page-file { display: grid; gap: 0.3rem; margin-block: 0.75rem; }
+.agent-page-list { margin: 0; padding-inline-start: 1.2rem; }
+
+/* The pause or play sign a click on the stage shows for a moment. */
+.demo-tap-sign { position: fixed; top: 50%; left: 50%; z-index: 50; display: grid;
+  place-items: center; inline-size: 4rem; block-size: 4rem; transform: translate(-50%, -50%);
+  border-radius: 50%; background: var(--fg); color: var(--panel);
+  font-size: 1.6rem; opacity: 0.8; pointer-events: none; }
+
+/* The sign of a tap the player is about to make: a yellow disc that closes in on the control and
+   fades as the tap lands, over the time dom.ts sets; above the agent's page, under the cards. */
+.demo-tap { position: fixed; z-index: 35; inline-size: 44px; block-size: 44px;
+  border: 2px solid #f5b301; border-radius: 50%; background: rgb(245 179 1 / 45%);
+  pointer-events: none; translate: -50% -50%; animation: demo-tap ease-out forwards; }
+@keyframes demo-tap {
+  from { scale: 1.4; opacity: 0; }
+  20%, 80% { scale: 1; opacity: 1; }
+  to { scale: 0.6; opacity: 0; }
+}
+
+/* The plain cards over the stage: Google's chooser, where a statement comes from, the days that
+   pass. */
+.demo-card-layer { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center;
+  padding: 1rem; background: rgb(15 23 42 / 35%); }
+.demo-card { max-inline-size: 26rem; padding: 1.25rem 1.5rem; background: var(--panel);
+  border-radius: 14px; box-shadow: 0 10px 40px rgb(0 0 0 / 25%); }
+.demo-card-wide { max-inline-size: 40rem; }
+.demo-card h2 { margin-top: 0; }
+.demo-card-caption { margin: 0 0 0.5rem; font-size: 0.8rem; color: var(--muted); }
+/* A row of Google's account chooser: the avatar's initial, the name, the address under it. */
+.demo-account { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line); border-radius: 10px; }
+.demo-account-avatar { display: grid; place-items: center; inline-size: 2.25rem;
+  block-size: 2.25rem; border-radius: 50%; background: var(--accent); color: var(--panel);
+  font-weight: 600; }
+.demo-account-email { display: block; color: var(--muted); font-size: 0.85rem; direction: ltr;
+  text-align: end; }
+.demo-card-path { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; padding: 0;
+  list-style: none; }
+.demo-card-path li:not(:last-child)::after { content: " ←"; color: var(--muted); }
+
+/* A generic statement page, drawn as paper: no card provider's design. */
+.statement-preview { margin: 1rem 0; }
+.statement-page { padding: 1rem; background: #fff; border: 1px solid var(--line);
+  box-shadow: 2px 3px 0 var(--line); font-size: 0.8rem; }
+.statement-page header { display: flex; justify-content: space-between; gap: 1rem;
+  margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--fg); }
+.statement-page table { inline-size: 100%; border-collapse: collapse; }
+.statement-page th, .statement-page td { padding: 2px 4px; text-align: start;
+  border-bottom: 1px solid #eee; }
+.statement-preview figcaption { margin-top: 0.3rem; font-size: 0.8rem; color: var(--muted);
+  text-align: center; }

@@ -6,6 +6,7 @@ import * as auth from './api/auth.ts'
 import { ApiException, NetworkError, SIGNED_OUT_EVENT } from './api/client.ts'
 import type { User } from './api/types.ts'
 import { App } from './App.tsx'
+import { DEMO_LENGTH_MARK, DEMO_SECONDS } from './features/landing/Landing.tsx'
 import { FakeGoogleIdentity } from './test/fakeGoogle.ts'
 
 vi.mock('./api/auth.ts')
@@ -143,8 +144,17 @@ describe('App', () => {
     await screen.findByRole('heading', { level: 1 })
 
     const footer = container.querySelector('main.landing > footer.landing-links') as HTMLElement
-    const [invite, source, ...rest] = within(footer).getAllByRole('link')
+    const [demo, invite, source, ...rest] = within(footer).getAllByRole('link')
     expect(rest).toHaveLength(0)
+    const length = t('landing.demoLink', { seconds: DEMO_SECONDS })
+    expect(demo).toHaveAccessibleName(
+      `${length}${DEMO_LENGTH_MARK}${t('landing.demoLinkAfter')}`,
+    )
+    expect(demo).toHaveAttribute('title', expect.stringContaining(`\n${DEMO_LENGTH_MARK} `))
+    expect(demo.querySelector('.link-mark')).toHaveTextContent('▶️')
+    expect(demo).toHaveAttribute('href', 'https://erancha.github.io/home-finance-agent/demo.html')
+    expect(demo).toHaveAttribute('target', '_blank')
+    expect(demo).toHaveAttribute('rel', 'noreferrer')
     expect(invite).toHaveAccessibleName(t('landing.inviteLink'))
     expect(invite.querySelector('.link-mark')).toHaveTextContent('💬')
     expect(invite).toHaveAttribute('target', '_blank')

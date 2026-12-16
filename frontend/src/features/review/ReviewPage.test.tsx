@@ -63,12 +63,13 @@ const expected: ExpectedData = {
 }
 
 /** Runs a review to completion, with one raw row counted under dining. */
-async function completedReview() {
+/** A finished review: completed, or intermediate when it skipped card agents. */
+async function completedReview(skipped: string[] = []) {
   const user = await startReview()
   emit('transactions.batch', { agent: 'amex', month: '2026-09', count: 1, transactions: [row] }, 1)
-  emit('review.totals', totals, 2)
+  emit('review.totals', { ...totals, skipped }, 2)
   emit('review.report', { text: 'Budget review for 2026-09' }, 3)
-  emit('review.status', { status: 'completed' }, 4)
+  emit('review.status', { status: skipped.length > 0 ? 'intermediate' : 'completed' }, 4)
   return user
 }
 
@@ -405,10 +406,12 @@ describe('ReviewPage', () => {
 
   it('adds the charges still expected to the rows and totals, and dims the report', async () => {
     vi.mocked(api.getExpected).mockResolvedValue(expected)
-    const user = await completedReview()
+    const user = await completedReview(['visa'])
     const box = screen.getByRole('checkbox', { name: t('review.includeExpected') })
     const report = () => screen.getByText('Budget review for 2026-09').closest('section')
 
+    // Ticked at first; the person's own tick is the one that unfolds the list.
+    await user.click(box)
     await user.click(box)
 
     expect(api.getExpected).toHaveBeenCalledExactlyOnceWith('r1')
@@ -426,7 +429,7 @@ describe('ReviewPage', () => {
     expect(screen.getByRole('button', { name: categoryName('health') })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: t('totals.standingOrders') }).closest('p'))
       .toHaveTextContent(
-        `${t('totals.standingOrders')} ${shekels('250')} ${t('totals.acrossCategories')}`,
+        `${t('totals.standingOrders')}: ${shekels('250')} ${t('totals.acrossCategories')}`,
       )
     expect(report()).toHaveClass('out-of-sync')
 
@@ -442,13 +445,16 @@ describe('ReviewPage', () => {
 
   it('asks again for the expected charges once the totals changed', async () => {
     vi.mocked(api.getExpected).mockResolvedValue(expected)
-    const user = await completedReview()
-    await user.click(screen.getByRole('checkbox', { name: t('review.includeExpected') }))
+    await completedReview(['visa'])
     await waitFor(() => expect(api.getExpected).toHaveBeenCalledOnce())
 
     emit('review.status', { status: 'running' }, 5)
-    emit('review.totals', { ...totals, categories: { amex: { t1: 'groceries' } } }, 6)
-    emit('review.status', { status: 'completed' }, 7)
+    emit(
+      'review.totals',
+      { ...totals, skipped: ['visa'], categories: { amex: { t1: 'groceries' } } },
+      6,
+    )
+    emit('review.status', { status: 'intermediate' }, 7)
 
     await waitFor(() => expect(api.getExpected).toHaveBeenCalledTimes(2))
   })
@@ -458,8 +464,7 @@ describe('ReviewPage', () => {
       basedOn: null, transactions: [], categories: {}, chosen: {}, totals: totals.totals,
       standingOrders: '0.00',
     })
-    const user = await completedReview()
-    await user.click(screen.getByRole('checkbox', { name: t('review.includeExpected') }))
+    await completedReview(['visa'])
     expect(await screen.findByText(t('review.noExpectedBasis')))
       .toBeInTheDocument()
   })
@@ -512,6 +517,7 @@ describe('ReviewPage', () => {
     expect(screen.getByText('Budget review for 2026-09, every card')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: t('review.rescan') })).not.toBeInTheDocument()
     expect(screen.queryByText(t('review.skipped', { agents: 'amex' }))).toBeNull()
-    expect(screen.getByRole('checkbox', { name: t('review.includeExpected') })).not.toBeChecked()
+    // Every card agent's statement is in, so no expected charge stands in for one.
+    expect(screen.queryByRole('checkbox', { name: t('review.includeExpected') })).toBeNull()
   })
 })

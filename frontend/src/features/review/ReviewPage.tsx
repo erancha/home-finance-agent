@@ -162,14 +162,15 @@ export function ReviewPage() {
     report?.type === 'review.report' && totalsSeq !== null && report.seq > totalsSeq
       ? report
       : null
-  const withExpected =
-    expectedChoice ?? (totals?.type === 'review.totals' && totals.data.skipped.length > 0)
+  const actualTotals = totals?.type === 'review.totals' ? totals.data : null
+  const skipped = actualTotals === null ? [] : actualTotals.skipped
+  // Expected charges stand in for the recurring charges of a skipped card agent; once every card
+  // agent's statement is in, there is nothing for them to stand in for.
+  const withExpected = skipped.length > 0 && (expectedChoice ?? true)
   const expected =
     withExpected && finished && fetchedExpected !== null && fetchedExpected.totalsSeq === totalsSeq
       ? fetchedExpected.data
       : null
-  const actualTotals = totals?.type === 'review.totals' ? totals.data : null
-  const skipped = actualTotals === null ? [] : actualTotals.skipped
   const shownTotals =
     actualTotals !== null && expected !== null ? withExpectedRows(actualTotals, expected) : actualTotals
   // The server refuses to clear a running review; one that ended or waits for answers can go.
@@ -336,7 +337,7 @@ export function ReviewPage() {
       </div>
       {reviewId !== null && (
         <div className="panel">
-          {finished && totalsSeq !== null && (
+          {finished && totalsSeq !== null && skipped.length > 0 && (
             <section>
               <label>
                 <input

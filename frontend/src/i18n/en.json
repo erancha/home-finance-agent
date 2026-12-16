@@ -44,6 +44,9 @@
     ],
     "more": "More",
     "less": "Less",
+    "demoLink": "Playable demo ({{seconds}} seconds",
+    "demoLinkAfter": ")",
+    "demoHint": "A self-playing walk through one month's review; pause, skip or change the speed\n{{mark}} The demo starts at double speed; its clock counts at normal speed.",
     "inviteLink": "Invite friends on WhatsApp",
     "inviteMessage": [
       "Hi! 👋 I got a recommendation for Home Finance Agent, an AI agent that reviews your monthly card spending.",

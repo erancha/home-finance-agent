@@ -6,7 +6,8 @@ summarizes, surface by surface. How the page is built is in
 
 **Contents:** [Languages](#languages) · [Sign-in landing](#sign-in-landing) ·
 [Top bar and menu](#top-bar-and-menu) · [Month picker](#month-picker) ·
-[A review running](#a-review-running) · [A finished review](#a-finished-review)
+[A review running](#a-review-running) · [A finished review](#a-finished-review) ·
+[The playable demo](#the-playable-demo)
 
 ## Languages
 
@@ -37,9 +38,11 @@ another, and the [A2A contract](a2a-contract.md) is English only.
 A signed-out visitor sees one card: the product name, a tagline, a two-line pitch, three steps
 (load your statements, pick a month and start, read the summary) and the "Sign in with Google"
 button. A "More" toggle unfolds further details, and a "Why sign in with Google?" link explains
-what the sign-in gives the app; opening it folds the details back. Under the card, a link opens
-a WhatsApp message inviting a friend, in the page's language, and another opens the source; the
-language switch sits under them. How the sign-in works is in [Sign-in](sign-in.md).
+what the sign-in gives the app; opening it folds the details back. Under the card, links open
+the [playable demo](demo.md) in a new tab, naming its length at the double speed it starts at
+(a mark after the length points to the link's hint, which says so) and flashing on a browser's
+first two visits, a WhatsApp message inviting a friend, in the page's language, and the source;
+the language switch sits under them. How the sign-in works is in [Sign-in](sign-in.md).
 
 ## Top bar and menu
 
@@ -86,10 +89,11 @@ a billing month is the month the card is charged.
 
 ## A finished review
 
-- **Expected charges.** The "Include expected charges" box adds the standing orders and
-  installments that the latest earlier completed review says are still to come, and names the month
-  they are projected from. It is ticked at first when the review skipped a card agent, whose
-  recurring charges would otherwise be missing. Ticking it unfolds the transactions; the tick it
+- **Expected charges.** While the review has skipped a card agent, an "Include expected charges"
+  box adds the standing orders and installments that the latest earlier completed review says are
+  still to come, and names the month they are projected from. It is ticked at first, since the
+  skipped card's recurring charges would otherwise be missing, and it goes once a rescan brings
+  every card agent's statement in. Ticking it unfolds the transactions; the tick it
   starts with leaves them folded. Expected rows are marked and are never recategorized, and while
   they are counted the report is dimmed, since it narrates the totals without them.
 - **Rescanning skipped cards.** A review that skipped a card agent stays open: a notice under the
@@ -126,3 +130,19 @@ a billing month is the month the card is charged.
   report…" meanwhile. A switch back asks nothing, the answer being kept. A page reloaded does not
   know the start language, so it asks for the current one. A failed translation shows its error
   in place of the report.
+
+## The playable demo
+
+The demo page plays one December review on these screens with no backend, in Hebrew, and is
+reached from the README and the landing page ([The playable demo](demo.md) has how it is built).
+A playback bar holds play and pause, the speed (2× at first, or 1×), arrows to the previous and
+the next act, the act playing and the time played. While it plays, the app takes no clicks or
+keys of its own: a click on the page or the space bar pauses and resumes the run. Once it ends,
+anything only a server could do says "not available in the demo".
+
+- **The card agents' pages** open beside the review, one at a time: a plain page per card agent
+  with a file picker, an upload button and the statements it holds.
+- **Where a statement comes from** is a card before each upload: the steps on the card's own
+  website, beside a sample statement page built from the agent's charges.
+- **The days between statements** are a card, "three days later", before the second agent's
+  statement arrives; the progress lines that follow carry that day's times.

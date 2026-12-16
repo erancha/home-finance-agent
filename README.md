@@ -15,6 +15,12 @@ offering the same contract connects the same way. A2A calls every party in the c
 agent, and these docs follow its naming; the review itself follows a fixed plan written in code,
 and a language model writes only the summary.
 
+A [**playable demo**](https://erancha.github.io/home-finance-agent/demo.html) shows a December
+review run without deploying anything: one recorded run of four acts on the app's own screens, in
+Hebrew. amex's statement is loaded on its card agent's page beside the review, the review works
+with amex's charges while cal is skipped, and three days later cal's statement arrives and a
+rescan completes the month; the bar has pause, speed and a skip to the previous or next act.
+
 **Contents:** [Overview](#overview) · [Tech stack](#tech-stack) · [Architecture](#architecture) ·
 [Getting started](#getting-started) · [Scripts](#scripts) · [Details](#details) ·
 [License](#license)
@@ -144,6 +150,8 @@ such as connecting a card agent, are in [scripts/tools/](scripts/tools/README.md
 - [Development & deployment](docs/development.md) — the settings, the tests, the scripts, the
   EC2 stack and the addresses
 - [Testing](docs/testing.md) — what each test layer proves
+- [The playable demo](docs/demo.md) — how the demo page replays a recorded review with no
+  backend, and how its run is recorded and anonymized
 - [ADRs](docs/adr/) — the founding decisions, one record each, with their reasons
 
 ## License

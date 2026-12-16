@@ -78,7 +78,9 @@ Google's sign-in script. They prove the React page renders a review from its eve
 only once the review is waiting, totals and the pie from the latest totals event, the report,
 failures and malformed frames shown. They also cover sign-in and sign-out, the month picker's
 rationing, the question card's answers, recategorizing from the raw transactions, and the
-expected-charges toggle. `scripts/test.sh frontend` runs them with the linter, the type check and
+expected-charges toggle. The demo's replay test plays its whole recorded run on the real page
+and fails on a renamed control or an unanswered route ([The playable demo](demo.md)).
+`scripts/test.sh frontend` runs them with the linter, the type check and
 the production build.
 
 ## End to end

@@ -1,0 +1,3507 @@
+{
+ "recordedAt": "2026-12-15T13:26:00+00:00",
+ "laterAt": "2026-12-18T09:10:00+00:00",
+ "user": {
+  "id": "demo-household",
+  "email": "israel.israeli@example.com",
+  "name": "ישראל ישראלי"
+ },
+ "authConfig": {
+  "clientId": "demo-client"
+ },
+ "agents": [
+  "amex",
+  "cal"
+ ],
+ "month": "2026-12",
+ "reviewId": "eeab7c15-70f5-48b0-9f62-85e7a3366c73",
+ "links": {
+  "amex": "https://amex-agent.example/statements.html",
+  "cal": "https://cal-agent.example/statements.html"
+ },
+ "statements": {
+  "amex": {
+   "fileName": "amex-statement-2026-12.pdf",
+   "rows": [
+    {
+     "id": "20261202-01",
+     "agent": "amex",
+     "abroad": true,
+     "amount": "46.00",
+     "category": "entertainment",
+     "merchant": "שירות בידור א",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "שירות בידור א",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-10-09",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-02",
+     "agent": "amex",
+     "abroad": true,
+     "amount": "21.00",
+     "category": "entertainment",
+     "merchant": "שירות בידור ב",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "שירות בידור ב",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-10-23",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-03",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "982.00",
+     "category": "health",
+     "merchant": "מרפאה א",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": {
+      "total": 12,
+      "number": 11
+     },
+     "rawMerchant": "מרפאה א",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-01-12",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-04",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "103.00",
+     "category": "transport",
+     "merchant": "חברת תחבורה א",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": {
+      "total": 12,
+      "number": 9
+     },
+     "rawMerchant": "חברת תחבורה א",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-03-15",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-05",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "32.00",
+     "category": "shopping",
+     "merchant": "חנות ב",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": {
+      "total": 12,
+      "number": 6
+     },
+     "rawMerchant": "חנות ב",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-06-04",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-06",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "103.00",
+     "category": "housing",
+     "merchant": "שירותי דיור א",
+     "chargeDate": "2026-12-02",
+     "confidence": "low",
+     "installment": {
+      "total": 6,
+      "number": 6
+     },
+     "rawMerchant": "שירותי דיור א",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-06-05",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-07",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "138.00",
+     "category": "shopping",
+     "merchant": "חנות ג",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": {
+      "total": 10,
+      "number": 5
+     },
+     "rawMerchant": "חנות ג",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-07-16",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-08",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "33.00",
+     "category": "utilities",
+     "merchant": "ספק שירות א",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "ספק שירות א",
+     "standingOrder": true,
+     "originalAmount": null,
+     "transactionDate": "2026-11-04",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-09",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "1903.00",
+     "category": "housing",
+     "merchant": "שירותי דיור ב",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "שירותי דיור ב",
+     "standingOrder": true,
+     "originalAmount": null,
+     "transactionDate": "2026-11-11",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-10",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "194.00",
+     "category": "transport",
+     "merchant": "חברת תחבורה ב",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": {
+      "total": 5,
+      "number": 1
+     },
+     "rawMerchant": "חברת תחבורה ב",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-15",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-11",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "55.00",
+     "category": "shopping",
+     "merchant": "חנות ד",
+     "chargeDate": "2026-12-02",
+     "confidence": "low",
+     "installment": {
+      "total": 3,
+      "number": 1
+     },
+     "rawMerchant": "חנות ד",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-18",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-12",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "1146.00",
+     "category": "housing",
+     "merchant": "שירותי דיור ה",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "שירותי דיור ה",
+     "standingOrder": true,
+     "originalAmount": null,
+     "transactionDate": "2026-11-22",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-13",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "69.00",
+     "category": "health",
+     "merchant": "מרפאה ב",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "מרפאה ב",
+     "standingOrder": true,
+     "originalAmount": null,
+     "transactionDate": "2026-11-23",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-14",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "63.00",
+     "category": "utilities",
+     "merchant": "ספק שירות ב",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "ספק שירות ב",
+     "standingOrder": true,
+     "originalAmount": null,
+     "transactionDate": "2026-11-24",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-15",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "220.00",
+     "category": "utilities",
+     "merchant": "ספק שירות ג",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "ספק שירות ג",
+     "standingOrder": true,
+     "originalAmount": null,
+     "transactionDate": "2026-11-25",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-16",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "282.00",
+     "category": "insurance",
+     "merchant": "חברת ביטוח א",
+     "chargeDate": "2026-12-02",
+     "confidence": "low",
+     "installment": null,
+     "rawMerchant": "חברת ביטוח א",
+     "standingOrder": true,
+     "originalAmount": null,
+     "transactionDate": "2026-11-26",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-17",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "316.00",
+     "category": "housing",
+     "merchant": "שירותי דיור ג",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "שירותי דיור ג",
+     "standingOrder": true,
+     "originalAmount": null,
+     "transactionDate": "2026-11-26",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-18",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "255.00",
+     "category": "entertainment",
+     "merchant": "שירות בידור ג",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "שירות בידור ג",
+     "standingOrder": true,
+     "originalAmount": null,
+     "transactionDate": "2026-11-26",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-19",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "359.00",
+     "category": "health",
+     "merchant": "מרפאה ג",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "מרפאה ג",
+     "standingOrder": true,
+     "originalAmount": null,
+     "transactionDate": "2026-11-26",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-20",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "210.00",
+     "category": "health",
+     "merchant": "מרפאה ג",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "מרפאה ג",
+     "standingOrder": true,
+     "originalAmount": null,
+     "transactionDate": "2026-11-26",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-21",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "33.00",
+     "category": "dining",
+     "merchant": "מסעדה ג",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "מסעדה ג",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-26",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-22",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "1406.00",
+     "category": "utilities",
+     "merchant": "ספק שירות ד",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "ספק שירות ד",
+     "standingOrder": true,
+     "originalAmount": null,
+     "transactionDate": "2026-11-28",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-23",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "438.00",
+     "category": "insurance",
+     "merchant": "חברת ביטוח ב",
+     "chargeDate": "2026-12-02",
+     "confidence": "low",
+     "installment": null,
+     "rawMerchant": "חברת ביטוח ב",
+     "standingOrder": true,
+     "originalAmount": null,
+     "transactionDate": "2026-11-29",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-24",
+     "agent": "amex",
+     "abroad": false,
+     "amount": "257.00",
+     "category": "entertainment",
+     "merchant": "שירות בידור ד",
+     "chargeDate": "2026-12-02",
+     "confidence": "low",
+     "installment": null,
+     "rawMerchant": "שירות בידור ד",
+     "standingOrder": true,
+     "originalAmount": null,
+     "transactionDate": "2026-11-29",
+     "originalCurrency": null
+    }
+   ]
+  },
+  "cal": {
+   "fileName": "cal-statement-2026-12.pdf",
+   "rows": [
+    {
+     "id": "20261202-01",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "274.00",
+     "category": "health",
+     "merchant": "מרפאה ד",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "מרפאה ד",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-10-01",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-02",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "115.00",
+     "category": "dining",
+     "merchant": "מסעדה ב",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "מסעדה ב",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-01",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-03",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "64.00",
+     "category": "groceries",
+     "merchant": "סופרמרקט ה",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "סופרמרקט ה",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-02",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-04",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "62.00",
+     "category": "groceries",
+     "merchant": "סופרמרקט ו",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "סופרמרקט ו",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-02",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-05",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "50.00",
+     "category": "groceries",
+     "merchant": "סופרמרקט ו",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "סופרמרקט ו",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-02",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-06",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "1012.00",
+     "category": "groceries",
+     "merchant": "סופרמרקט ג",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "סופרמרקט ג",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-05",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-07",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "383.00",
+     "category": "groceries",
+     "merchant": "סופרמרקט ב",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "סופרמרקט ב",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-05",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-08",
+     "agent": "cal",
+     "abroad": true,
+     "amount": "140.00",
+     "category": "shopping",
+     "merchant": "חנות ה",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "חנות ה",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-06",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-09",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "206.00",
+     "category": "dining",
+     "merchant": "מסעדה ד",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "מסעדה ד",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-11",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-10",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "385.00",
+     "category": "groceries",
+     "merchant": "סופרמרקט ב",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "סופרמרקט ב",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-11",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-11",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "110.00",
+     "category": "dining",
+     "merchant": "מסעדה א",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "מסעדה א",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-15",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-12",
+     "agent": "cal",
+     "abroad": true,
+     "amount": "160.00",
+     "category": "shopping",
+     "merchant": "חנות ה",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "חנות ה",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-17",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-13",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "517.00",
+     "category": "groceries",
+     "merchant": "סופרמרקט ב",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "סופרמרקט ב",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-19",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-14",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "222.00",
+     "category": "groceries",
+     "merchant": "סופרמרקט ז",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "סופרמרקט ז",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-19",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-15",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "1305.00",
+     "category": "gifts",
+     "merchant": "חנות מתנות א",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "חנות מתנות א",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-19",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-16",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "134.00",
+     "category": "dining",
+     "merchant": "מסעדה ה",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "מסעדה ה",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-20",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-17",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "43.00",
+     "category": "shopping",
+     "merchant": "חנות ו",
+     "chargeDate": "2026-12-02",
+     "confidence": "low",
+     "installment": null,
+     "rawMerchant": "חנות ו",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-23",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-18",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "151.00",
+     "category": "groceries",
+     "merchant": "סופרמרקט ה",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "סופרמרקט ה",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-23",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-19",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "17.00",
+     "category": "groceries",
+     "merchant": "סופרמרקט ו",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "סופרמרקט ו",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-23",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-20",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "23.00",
+     "category": "transport",
+     "merchant": "חברת תחבורה ג",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "חברת תחבורה ג",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-23",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-21",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "50.00",
+     "category": "groceries",
+     "merchant": "סופרמרקט ח",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "סופרמרקט ח",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-26",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-22",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "548.00",
+     "category": "groceries",
+     "merchant": "סופרמרקט ב",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "סופרמרקט ב",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-26",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-23",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "127.00",
+     "category": "uncategorized",
+     "merchant": "בית עסק ב",
+     "chargeDate": "2026-12-02",
+     "confidence": "low",
+     "installment": null,
+     "rawMerchant": "בית עסק ב",
+     "standingOrder": true,
+     "originalAmount": null,
+     "transactionDate": "2026-11-26",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-24",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "42.00",
+     "category": "entertainment",
+     "merchant": "שירות בידור ה",
+     "chargeDate": "2026-12-02",
+     "confidence": "low",
+     "installment": null,
+     "rawMerchant": "שירות בידור ה",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-29",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-25",
+     "agent": "cal",
+     "abroad": true,
+     "amount": "159.00",
+     "category": "shopping",
+     "merchant": "חנות ה",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "חנות ה",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-30",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-26",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "2.00",
+     "category": "groceries",
+     "merchant": "סופרמרקט ד",
+     "chargeDate": "2026-12-02",
+     "confidence": "medium",
+     "installment": null,
+     "rawMerchant": "סופרמרקט ד",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-25",
+     "originalCurrency": null
+    },
+    {
+     "id": "20261202-27",
+     "agent": "cal",
+     "abroad": false,
+     "amount": "10.00",
+     "category": "other",
+     "merchant": "בית עסק ג",
+     "chargeDate": "2026-12-02",
+     "confidence": "high",
+     "installment": null,
+     "rawMerchant": "בית עסק ג",
+     "standingOrder": false,
+     "originalAmount": null,
+     "transactionDate": "2026-11-04",
+     "originalCurrency": null
+    }
+   ]
+  }
+ },
+ "steps": [
+  {
+   "write": null,
+   "events": [],
+   "month": {
+    "month": "2026-12",
+    "review": null,
+    "limit": 5,
+    "startsLeft": 4,
+    "nextStart": null
+   },
+   "expected": null
+  },
+  {
+   "write": {
+    "method": "POST",
+    "path": "/api/reviews",
+    "body": {
+     "month": "2026-12",
+     "language": "he"
+    },
+    "status": 202,
+    "response": {
+     "id": "eeab7c15-70f5-48b0-9f62-85e7a3366c73"
+    }
+   },
+   "events": [
+    {
+     "type": "agent.discovered",
+     "data": {
+      "agent": "amex",
+      "url": "https://amex-agent.example",
+      "streaming": true,
+      "at": "2026-12-15T13:26:00+00:00"
+     },
+     "seq": 1
+    },
+    {
+     "type": "agent.discovered",
+     "data": {
+      "agent": "cal",
+      "url": "https://cal-agent.example",
+      "streaming": true,
+      "at": "2026-12-15T13:26:03+00:00"
+     },
+     "seq": 2
+    },
+    {
+     "type": "agent.status",
+     "data": {
+      "agent": "amex",
+      "state": "TASK_STATE_SUBMITTED",
+      "text": null,
+      "at": "2026-12-15T13:26:06+00:00"
+     },
+     "seq": 3
+    },
+    {
+     "type": "agent.status",
+     "data": {
+      "agent": "amex",
+      "state": "TASK_STATE_WORKING",
+      "text": "Parsing statement for 2026-12",
+      "at": "2026-12-15T13:26:09+00:00"
+     },
+     "seq": 4
+    },
+    {
+     "type": "agent.status",
+     "data": {
+      "agent": "amex",
+      "state": "TASK_STATE_INPUT_REQUIRED",
+      "text": "No statement covers 2026-12.",
+      "at": "2026-12-15T13:26:12+00:00"
+     },
+     "seq": 5
+    },
+    {
+     "type": "agent.status",
+     "data": {
+      "agent": "cal",
+      "state": "TASK_STATE_SUBMITTED",
+      "text": null,
+      "at": "2026-12-15T13:26:15+00:00"
+     },
+     "seq": 6
+    },
+    {
+     "type": "agent.status",
+     "data": {
+      "agent": "cal",
+      "state": "TASK_STATE_WORKING",
+      "text": "Parsing statement for 2026-12",
+      "at": "2026-12-15T13:26:18+00:00"
+     },
+     "seq": 7
+    },
+    {
+     "type": "agent.status",
+     "data": {
+      "agent": "cal",
+      "state": "TASK_STATE_INPUT_REQUIRED",
+      "text": "No statement covers 2026-12.",
+      "at": "2026-12-15T13:26:21+00:00"
+     },
+     "seq": 8
+    },
+    {
+     "type": "review.totals",
+     "data": {
+      "currency": "ILS",
+      "totals": [
+       {
+        "category": "groceries",
+        "spent": "0.00",
+        "limit": "4211.00",
+        "over": false
+       },
+       {
+        "category": "dining",
+        "spent": "0.00",
+        "limit": "294.00",
+        "over": false
+       },
+       {
+        "category": "transport",
+        "spent": "0.00",
+        "limit": "1052.00",
+        "over": false
+       },
+       {
+        "category": "utilities",
+        "spent": "0.00",
+        "limit": "3790.00",
+        "over": false
+       },
+       {
+        "category": "housing",
+        "spent": "0.00",
+        "limit": "2527.00",
+        "over": false
+       },
+       {
+        "category": "health",
+        "spent": "0.00",
+        "limit": "1179.00",
+        "over": false
+       },
+       {
+        "category": "shopping",
+        "spent": "0.00",
+        "limit": "336.00",
+        "over": false
+       },
+       {
+        "category": "entertainment",
+        "spent": "0.00",
+        "limit": "168.00",
+        "over": false
+       }
+      ],
+      "standingOrders": "0.00",
+      "skipped": [],
+      "categories": {},
+      "chosen": {},
+      "options": [
+       "groceries",
+       "dining",
+       "transport",
+       "utilities",
+       "housing",
+       "health",
+       "insurance",
+       "education",
+       "shopping",
+       "entertainment",
+       "travel",
+       "gifts",
+       "other"
+      ],
+      "at": "2026-12-15T13:26:24+00:00"
+     },
+     "seq": 9
+    },
+    {
+     "type": "review.question",
+     "data": {
+      "questions": [
+       {
+        "id": "remote:amex",
+        "kind": "remote-input",
+        "agent": "amex",
+        "text": "No statement covers 2026-12.",
+        "reason": "statement-missing",
+        "link": "https://amex-agent.example/statements.html",
+        "actions": [
+         "continue",
+         "skip"
+        ]
+       },
+       {
+        "id": "remote:cal",
+        "kind": "remote-input",
+        "agent": "cal",
+        "text": "No statement covers 2026-12.",
+        "reason": "statement-missing",
+        "link": "https://cal-agent.example/statements.html",
+        "actions": [
+         "continue",
+         "skip"
+        ]
+       }
+      ],
+      "at": "2026-12-15T13:26:27+00:00"
+     },
+     "seq": 10
+    },
+    {
+     "type": "review.status",
+     "data": {
+      "status": "waiting",
+      "at": "2026-12-15T13:26:30+00:00"
+     },
+     "seq": 11
+    }
+   ],
+   "month": {
+    "month": "2026-12",
+    "review": {
+     "id": "eeab7c15-70f5-48b0-9f62-85e7a3366c73",
+     "status": "waiting"
+    },
+    "limit": 5,
+    "startsLeft": 3,
+    "nextStart": null
+   },
+   "expected": null
+  },
+  {
+   "write": {
+    "method": "POST",
+    "path": "/api/reviews/eeab7c15-70f5-48b0-9f62-85e7a3366c73/answers",
+    "body": {
+     "answers": {
+      "remote:amex": "continue",
+      "remote:cal": "skip"
+     }
+    },
+    "status": 204,
+    "response": null
+   },
+   "events": [
+    {
+     "type": "review.status",
+     "data": {
+      "status": "running",
+      "at": "2026-12-15T13:27:33+00:00"
+     },
+     "seq": 12
+    },
+    {
+     "type": "review.totals",
+     "data": {
+      "currency": "ILS",
+      "totals": [
+       {
+        "category": "groceries",
+        "spent": "0.00",
+        "limit": "4211.00",
+        "over": false
+       },
+       {
+        "category": "dining",
+        "spent": "0.00",
+        "limit": "294.00",
+        "over": false
+       },
+       {
+        "category": "transport",
+        "spent": "0.00",
+        "limit": "1052.00",
+        "over": false
+       },
+       {
+        "category": "utilities",
+        "spent": "0.00",
+        "limit": "3790.00",
+        "over": false
+       },
+       {
+        "category": "housing",
+        "spent": "0.00",
+        "limit": "2527.00",
+        "over": false
+       },
+       {
+        "category": "health",
+        "spent": "0.00",
+        "limit": "1179.00",
+        "over": false
+       },
+       {
+        "category": "shopping",
+        "spent": "0.00",
+        "limit": "336.00",
+        "over": false
+       },
+       {
+        "category": "entertainment",
+        "spent": "0.00",
+        "limit": "168.00",
+        "over": false
+       }
+      ],
+      "standingOrders": "0.00",
+      "skipped": [
+       "cal"
+      ],
+      "categories": {},
+      "chosen": {},
+      "options": [
+       "groceries",
+       "dining",
+       "transport",
+       "utilities",
+       "housing",
+       "health",
+       "insurance",
+       "education",
+       "shopping",
+       "entertainment",
+       "travel",
+       "gifts",
+       "other"
+      ],
+      "at": "2026-12-15T13:27:36+00:00"
+     },
+     "seq": 13
+    },
+    {
+     "type": "agent.status",
+     "data": {
+      "agent": "amex",
+      "state": "TASK_STATE_WORKING",
+      "text": "Parsing statement for 2026-12",
+      "at": "2026-12-15T13:27:39+00:00"
+     },
+     "seq": 14
+    },
+    {
+     "type": "transactions.batch",
+     "data": {
+      "agent": "amex",
+      "month": "2026-12",
+      "count": 24,
+      "transactions": [
+       {
+        "id": "20261202-01",
+        "agent": "amex",
+        "transactionDate": "2026-10-09",
+        "chargeDate": "2026-12-02",
+        "merchant": "שירות בידור א",
+        "rawMerchant": "שירות בידור א",
+        "merchantKey": "שירות בידור א",
+        "amount": "46.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": true,
+        "installment": null,
+        "category": "entertainment",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-02",
+        "agent": "amex",
+        "transactionDate": "2026-10-23",
+        "chargeDate": "2026-12-02",
+        "merchant": "שירות בידור ב",
+        "rawMerchant": "שירות בידור ב",
+        "merchantKey": "שירות בידור ב",
+        "amount": "21.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": true,
+        "installment": null,
+        "category": "entertainment",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-03",
+        "agent": "amex",
+        "transactionDate": "2026-01-12",
+        "chargeDate": "2026-12-02",
+        "merchant": "מרפאה א",
+        "rawMerchant": "מרפאה א",
+        "merchantKey": "מרפאה א",
+        "amount": "982.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": {
+         "number": 11,
+         "total": 12
+        },
+        "category": "health",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-04",
+        "agent": "amex",
+        "transactionDate": "2026-03-15",
+        "chargeDate": "2026-12-02",
+        "merchant": "חברת תחבורה א",
+        "rawMerchant": "חברת תחבורה א",
+        "merchantKey": "חברת תחבורה א",
+        "amount": "103.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": {
+         "number": 9,
+         "total": 12
+        },
+        "category": "transport",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-05",
+        "agent": "amex",
+        "transactionDate": "2026-06-04",
+        "chargeDate": "2026-12-02",
+        "merchant": "חנות ב",
+        "rawMerchant": "חנות ב",
+        "merchantKey": "חנות ב",
+        "amount": "32.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": {
+         "number": 6,
+         "total": 12
+        },
+        "category": "shopping",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-06",
+        "agent": "amex",
+        "transactionDate": "2026-06-05",
+        "chargeDate": "2026-12-02",
+        "merchant": "שירותי דיור א",
+        "rawMerchant": "שירותי דיור א",
+        "merchantKey": "שירותי דיור א",
+        "amount": "103.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": {
+         "number": 6,
+         "total": 6
+        },
+        "category": "housing",
+        "confidence": "low"
+       },
+       {
+        "id": "20261202-07",
+        "agent": "amex",
+        "transactionDate": "2026-07-16",
+        "chargeDate": "2026-12-02",
+        "merchant": "חנות ג",
+        "rawMerchant": "חנות ג",
+        "merchantKey": "חנות ג",
+        "amount": "138.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": {
+         "number": 5,
+         "total": 10
+        },
+        "category": "shopping",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-08",
+        "agent": "amex",
+        "transactionDate": "2026-11-04",
+        "chargeDate": "2026-12-02",
+        "merchant": "ספק שירות א",
+        "rawMerchant": "ספק שירות א",
+        "merchantKey": "ספק שירות א",
+        "amount": "33.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": true,
+        "abroad": false,
+        "installment": null,
+        "category": "utilities",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-09",
+        "agent": "amex",
+        "transactionDate": "2026-11-11",
+        "chargeDate": "2026-12-02",
+        "merchant": "שירותי דיור ב",
+        "rawMerchant": "שירותי דיור ב",
+        "merchantKey": "שירותי דיור ב",
+        "amount": "1903.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": true,
+        "abroad": false,
+        "installment": null,
+        "category": "housing",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-10",
+        "agent": "amex",
+        "transactionDate": "2026-11-15",
+        "chargeDate": "2026-12-02",
+        "merchant": "חברת תחבורה ב",
+        "rawMerchant": "חברת תחבורה ב",
+        "merchantKey": "חברת תחבורה ב",
+        "amount": "194.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": {
+         "number": 1,
+         "total": 5
+        },
+        "category": "transport",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-11",
+        "agent": "amex",
+        "transactionDate": "2026-11-18",
+        "chargeDate": "2026-12-02",
+        "merchant": "חנות ד",
+        "rawMerchant": "חנות ד",
+        "merchantKey": "חנות ד",
+        "amount": "55.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": {
+         "number": 1,
+         "total": 3
+        },
+        "category": "shopping",
+        "confidence": "low"
+       },
+       {
+        "id": "20261202-12",
+        "agent": "amex",
+        "transactionDate": "2026-11-22",
+        "chargeDate": "2026-12-02",
+        "merchant": "שירותי דיור ה",
+        "rawMerchant": "שירותי דיור ה",
+        "merchantKey": "שירותי דיור ה",
+        "amount": "1146.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": true,
+        "abroad": false,
+        "installment": null,
+        "category": "housing",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-13",
+        "agent": "amex",
+        "transactionDate": "2026-11-23",
+        "chargeDate": "2026-12-02",
+        "merchant": "מרפאה ב",
+        "rawMerchant": "מרפאה ב",
+        "merchantKey": "מרפאה ב",
+        "amount": "69.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": true,
+        "abroad": false,
+        "installment": null,
+        "category": "health",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-14",
+        "agent": "amex",
+        "transactionDate": "2026-11-24",
+        "chargeDate": "2026-12-02",
+        "merchant": "ספק שירות ב",
+        "rawMerchant": "ספק שירות ב",
+        "merchantKey": "ספק שירות ב",
+        "amount": "63.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": true,
+        "abroad": false,
+        "installment": null,
+        "category": "utilities",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-15",
+        "agent": "amex",
+        "transactionDate": "2026-11-25",
+        "chargeDate": "2026-12-02",
+        "merchant": "ספק שירות ג",
+        "rawMerchant": "ספק שירות ג",
+        "merchantKey": "ספק שירות ג",
+        "amount": "220.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": true,
+        "abroad": false,
+        "installment": null,
+        "category": "utilities",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-16",
+        "agent": "amex",
+        "transactionDate": "2026-11-26",
+        "chargeDate": "2026-12-02",
+        "merchant": "חברת ביטוח א",
+        "rawMerchant": "חברת ביטוח א",
+        "merchantKey": "חברת ביטוח א",
+        "amount": "282.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": true,
+        "abroad": false,
+        "installment": null,
+        "category": "insurance",
+        "confidence": "low"
+       },
+       {
+        "id": "20261202-17",
+        "agent": "amex",
+        "transactionDate": "2026-11-26",
+        "chargeDate": "2026-12-02",
+        "merchant": "שירותי דיור ג",
+        "rawMerchant": "שירותי דיור ג",
+        "merchantKey": "שירותי דיור ג",
+        "amount": "316.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": true,
+        "abroad": false,
+        "installment": null,
+        "category": "housing",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-18",
+        "agent": "amex",
+        "transactionDate": "2026-11-26",
+        "chargeDate": "2026-12-02",
+        "merchant": "שירות בידור ג",
+        "rawMerchant": "שירות בידור ג",
+        "merchantKey": "שירות בידור ג",
+        "amount": "255.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": true,
+        "abroad": false,
+        "installment": null,
+        "category": "entertainment",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-19",
+        "agent": "amex",
+        "transactionDate": "2026-11-26",
+        "chargeDate": "2026-12-02",
+        "merchant": "מרפאה ג",
+        "rawMerchant": "מרפאה ג",
+        "merchantKey": "מרפאה ג",
+        "amount": "359.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": true,
+        "abroad": false,
+        "installment": null,
+        "category": "health",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-20",
+        "agent": "amex",
+        "transactionDate": "2026-11-26",
+        "chargeDate": "2026-12-02",
+        "merchant": "מרפאה ג",
+        "rawMerchant": "מרפאה ג",
+        "merchantKey": "מרפאה ג",
+        "amount": "210.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": true,
+        "abroad": false,
+        "installment": null,
+        "category": "health",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-21",
+        "agent": "amex",
+        "transactionDate": "2026-11-26",
+        "chargeDate": "2026-12-02",
+        "merchant": "מסעדה ג",
+        "rawMerchant": "מסעדה ג",
+        "merchantKey": "מסעדה ג",
+        "amount": "33.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "dining",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-22",
+        "agent": "amex",
+        "transactionDate": "2026-11-28",
+        "chargeDate": "2026-12-02",
+        "merchant": "ספק שירות ד",
+        "rawMerchant": "ספק שירות ד",
+        "merchantKey": "ספק שירות ד",
+        "amount": "1406.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": true,
+        "abroad": false,
+        "installment": null,
+        "category": "utilities",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-23",
+        "agent": "amex",
+        "transactionDate": "2026-11-29",
+        "chargeDate": "2026-12-02",
+        "merchant": "חברת ביטוח ב",
+        "rawMerchant": "חברת ביטוח ב",
+        "merchantKey": "חברת ביטוח ב",
+        "amount": "438.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": true,
+        "abroad": false,
+        "installment": null,
+        "category": "insurance",
+        "confidence": "low"
+       },
+       {
+        "id": "20261202-24",
+        "agent": "amex",
+        "transactionDate": "2026-11-29",
+        "chargeDate": "2026-12-02",
+        "merchant": "שירות בידור ד",
+        "rawMerchant": "שירות בידור ד",
+        "merchantKey": "שירות בידור ד",
+        "amount": "257.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": true,
+        "abroad": false,
+        "installment": null,
+        "category": "entertainment",
+        "confidence": "low"
+       }
+      ],
+      "at": "2026-12-15T13:27:42+00:00"
+     },
+     "seq": 15
+    },
+    {
+     "type": "agent.status",
+     "data": {
+      "agent": "amex",
+      "state": "TASK_STATE_COMPLETED",
+      "text": null,
+      "at": "2026-12-15T13:27:45+00:00"
+     },
+     "seq": 16
+    },
+    {
+     "type": "review.totals",
+     "data": {
+      "currency": "ILS",
+      "totals": [
+       {
+        "category": "groceries",
+        "spent": "0.00",
+        "limit": "4211.00",
+        "over": false
+       },
+       {
+        "category": "dining",
+        "spent": "33.00",
+        "limit": "294.00",
+        "over": false
+       },
+       {
+        "category": "transport",
+        "spent": "1017.00",
+        "limit": "1052.00",
+        "over": false
+       },
+       {
+        "category": "utilities",
+        "spent": "3190.00",
+        "limit": "3790.00",
+        "over": false
+       },
+       {
+        "category": "housing",
+        "spent": "2357.00",
+        "limit": "2527.00",
+        "over": false
+       },
+       {
+        "category": "health",
+        "spent": "1877.00",
+        "limit": "1179.00",
+        "over": true
+       },
+       {
+        "category": "shopping",
+        "spent": "190.00",
+        "limit": "336.00",
+        "over": false
+       },
+       {
+        "category": "entertainment",
+        "spent": "0.00",
+        "limit": "168.00",
+        "over": false
+       }
+      ],
+      "standingOrders": "6957.00",
+      "skipped": [
+       "cal"
+      ],
+      "categories": {
+       "amex": {
+        "20261202-01": "utilities",
+        "20261202-02": "utilities",
+        "20261202-03": "health",
+        "20261202-04": "transport",
+        "20261202-05": "shopping",
+        "20261202-06": "shopping",
+        "20261202-07": "housing",
+        "20261202-08": "utilities",
+        "20261202-09": "housing",
+        "20261202-10": "transport",
+        "20261202-11": "shopping",
+        "20261202-12": "utilities",
+        "20261202-13": "health",
+        "20261202-14": "utilities",
+        "20261202-15": "utilities",
+        "20261202-16": "transport",
+        "20261202-17": "housing",
+        "20261202-18": "utilities",
+        "20261202-19": "health",
+        "20261202-20": "health",
+        "20261202-21": "dining",
+        "20261202-22": "utilities",
+        "20261202-23": "transport",
+        "20261202-24": "health"
+       }
+      },
+      "chosen": {
+       "amex": [
+        "20261202-01",
+        "20261202-02",
+        "20261202-05",
+        "20261202-06",
+        "20261202-07",
+        "20261202-12",
+        "20261202-16",
+        "20261202-18",
+        "20261202-23",
+        "20261202-24"
+       ]
+      },
+      "options": [
+       "groceries",
+       "dining",
+       "transport",
+       "utilities",
+       "housing",
+       "health",
+       "insurance",
+       "education",
+       "shopping",
+       "entertainment",
+       "travel",
+       "gifts",
+       "other"
+      ],
+      "at": "2026-12-15T13:27:48+00:00"
+     },
+     "seq": 17
+    },
+    {
+     "type": "review.question",
+     "data": {
+      "questions": [
+       {
+        "id": "cat:חנות ד",
+        "kind": "categorize",
+        "merchant": "חנות ד",
+        "transactions": [
+         {
+          "id": "20261202-11",
+          "agent": "amex",
+          "transactionDate": "2026-11-18",
+          "chargeDate": "2026-12-02",
+          "merchant": "חנות ד",
+          "rawMerchant": "חנות ד",
+          "merchantKey": "חנות ד",
+          "amount": "55.00",
+          "originalAmount": null,
+          "originalCurrency": null,
+          "standingOrder": false,
+          "abroad": false,
+          "installment": {
+           "number": 1,
+           "total": 3
+          },
+          "category": "shopping",
+          "confidence": "low"
+         }
+        ],
+        "options": [
+         "groceries",
+         "dining",
+         "transport",
+         "utilities",
+         "housing",
+         "health",
+         "insurance",
+         "education",
+         "shopping",
+         "entertainment",
+         "travel",
+         "gifts",
+         "other"
+        ]
+       }
+      ],
+      "at": "2026-12-15T13:27:51+00:00"
+     },
+     "seq": 18
+    },
+    {
+     "type": "review.status",
+     "data": {
+      "status": "waiting",
+      "at": "2026-12-15T13:27:54+00:00"
+     },
+     "seq": 19
+    }
+   ],
+   "month": {
+    "month": "2026-12",
+    "review": {
+     "id": "eeab7c15-70f5-48b0-9f62-85e7a3366c73",
+     "status": "waiting"
+    },
+    "limit": 5,
+    "startsLeft": 3,
+    "nextStart": null
+   },
+   "expected": null
+  },
+  {
+   "write": {
+    "method": "POST",
+    "path": "/api/reviews/eeab7c15-70f5-48b0-9f62-85e7a3366c73/answers",
+    "body": {
+     "answers": {
+      "cat:חנות ד": "shopping"
+     }
+    },
+    "status": 204,
+    "response": null
+   },
+   "events": [
+    {
+     "type": "review.status",
+     "data": {
+      "status": "running",
+      "at": "2026-12-15T13:28:57+00:00"
+     },
+     "seq": 20
+    },
+    {
+     "type": "review.totals",
+     "data": {
+      "currency": "ILS",
+      "totals": [
+       {
+        "category": "groceries",
+        "spent": "0.00",
+        "limit": "4211.00",
+        "over": false
+       },
+       {
+        "category": "dining",
+        "spent": "33.00",
+        "limit": "294.00",
+        "over": false
+       },
+       {
+        "category": "transport",
+        "spent": "1017.00",
+        "limit": "1052.00",
+        "over": false
+       },
+       {
+        "category": "utilities",
+        "spent": "3190.00",
+        "limit": "3790.00",
+        "over": false
+       },
+       {
+        "category": "housing",
+        "spent": "2357.00",
+        "limit": "2527.00",
+        "over": false
+       },
+       {
+        "category": "health",
+        "spent": "1877.00",
+        "limit": "1179.00",
+        "over": true
+       },
+       {
+        "category": "shopping",
+        "spent": "190.00",
+        "limit": "336.00",
+        "over": false
+       },
+       {
+        "category": "entertainment",
+        "spent": "0.00",
+        "limit": "168.00",
+        "over": false
+       }
+      ],
+      "standingOrders": "6957.00",
+      "skipped": [
+       "cal"
+      ],
+      "categories": {
+       "amex": {
+        "20261202-01": "utilities",
+        "20261202-02": "utilities",
+        "20261202-03": "health",
+        "20261202-04": "transport",
+        "20261202-05": "shopping",
+        "20261202-06": "shopping",
+        "20261202-07": "housing",
+        "20261202-08": "utilities",
+        "20261202-09": "housing",
+        "20261202-10": "transport",
+        "20261202-11": "shopping",
+        "20261202-12": "utilities",
+        "20261202-13": "health",
+        "20261202-14": "utilities",
+        "20261202-15": "utilities",
+        "20261202-16": "transport",
+        "20261202-17": "housing",
+        "20261202-18": "utilities",
+        "20261202-19": "health",
+        "20261202-20": "health",
+        "20261202-21": "dining",
+        "20261202-22": "utilities",
+        "20261202-23": "transport",
+        "20261202-24": "health"
+       }
+      },
+      "chosen": {
+       "amex": [
+        "20261202-01",
+        "20261202-02",
+        "20261202-05",
+        "20261202-06",
+        "20261202-07",
+        "20261202-11",
+        "20261202-12",
+        "20261202-16",
+        "20261202-18",
+        "20261202-23",
+        "20261202-24"
+       ]
+      },
+      "options": [
+       "groceries",
+       "dining",
+       "transport",
+       "utilities",
+       "housing",
+       "health",
+       "insurance",
+       "education",
+       "shopping",
+       "entertainment",
+       "travel",
+       "gifts",
+       "other"
+      ],
+      "at": "2026-12-15T13:29:00+00:00"
+     },
+     "seq": 21
+    },
+    {
+     "type": "review.status",
+     "data": {
+      "status": "intermediate",
+      "at": "2026-12-15T13:29:03+00:00"
+     },
+     "seq": 22
+    }
+   ],
+   "month": {
+    "month": "2026-12",
+    "review": {
+     "id": "eeab7c15-70f5-48b0-9f62-85e7a3366c73",
+     "status": "intermediate"
+    },
+    "limit": 5,
+    "startsLeft": 3,
+    "nextStart": null
+   },
+   "expected": {
+    "basedOn": "2026-11",
+    "transactions": [
+     {
+      "id": "expected-20261102-11",
+      "agent": "amex",
+      "transactionDate": "2026-11-21",
+      "chargeDate": "2026-12-02",
+      "merchant": "בית עסק א",
+      "rawMerchant": "בית עסק א",
+      "merchantKey": "בית עסק א",
+      "amount": "16.00",
+      "originalAmount": null,
+      "originalCurrency": null,
+      "standingOrder": true,
+      "abroad": false,
+      "installment": null,
+      "category": "transport",
+      "confidence": "low"
+     },
+     {
+      "id": "expected-20261102-10",
+      "agent": "cal",
+      "transactionDate": "2026-11-28",
+      "chargeDate": "2026-12-02",
+      "merchant": "בית עסק ב",
+      "rawMerchant": "בית עסק ב",
+      "merchantKey": "בית עסק ב",
+      "amount": "127.00",
+      "originalAmount": null,
+      "originalCurrency": null,
+      "standingOrder": true,
+      "abroad": false,
+      "installment": null,
+      "category": "housing",
+      "confidence": "low"
+     }
+    ],
+    "categories": {
+     "amex": {
+      "expected-20261102-11": "transport"
+     },
+     "cal": {
+      "expected-20261102-10": "housing"
+     }
+    },
+    "chosen": {
+     "amex": [
+      "expected-20261102-11"
+     ],
+     "cal": [
+      "expected-20261102-10"
+     ]
+    },
+    "totals": [
+     {
+      "category": "groceries",
+      "spent": "0.00",
+      "limit": "4211.00",
+      "over": false
+     },
+     {
+      "category": "dining",
+      "spent": "33.00",
+      "limit": "294.00",
+      "over": false
+     },
+     {
+      "category": "transport",
+      "spent": "1033.00",
+      "limit": "1052.00",
+      "over": false
+     },
+     {
+      "category": "utilities",
+      "spent": "3190.00",
+      "limit": "3790.00",
+      "over": false
+     },
+     {
+      "category": "housing",
+      "spent": "2484.00",
+      "limit": "2527.00",
+      "over": false
+     },
+     {
+      "category": "health",
+      "spent": "1877.00",
+      "limit": "1179.00",
+      "over": true
+     },
+     {
+      "category": "shopping",
+      "spent": "190.00",
+      "limit": "336.00",
+      "over": false
+     },
+     {
+      "category": "entertainment",
+      "spent": "0.00",
+      "limit": "168.00",
+      "over": false
+     }
+    ],
+    "standingOrders": "7100.00"
+   }
+  },
+  {
+   "write": {
+    "method": "POST",
+    "path": "/api/reviews/eeab7c15-70f5-48b0-9f62-85e7a3366c73/categories",
+    "body": {
+     "categories": {
+      "מסעדה ג": "groceries"
+     }
+    },
+    "status": 204,
+    "response": null
+   },
+   "events": [
+    {
+     "type": "review.status",
+     "data": {
+      "status": "running",
+      "at": "2026-12-15T13:30:06+00:00"
+     },
+     "seq": 23
+    },
+    {
+     "type": "review.totals",
+     "data": {
+      "currency": "ILS",
+      "totals": [
+       {
+        "category": "groceries",
+        "spent": "33.00",
+        "limit": "4211.00",
+        "over": false
+       },
+       {
+        "category": "dining",
+        "spent": "0.00",
+        "limit": "294.00",
+        "over": false
+       },
+       {
+        "category": "transport",
+        "spent": "1017.00",
+        "limit": "1052.00",
+        "over": false
+       },
+       {
+        "category": "utilities",
+        "spent": "3190.00",
+        "limit": "3790.00",
+        "over": false
+       },
+       {
+        "category": "housing",
+        "spent": "2357.00",
+        "limit": "2527.00",
+        "over": false
+       },
+       {
+        "category": "health",
+        "spent": "1877.00",
+        "limit": "1179.00",
+        "over": true
+       },
+       {
+        "category": "shopping",
+        "spent": "190.00",
+        "limit": "336.00",
+        "over": false
+       },
+       {
+        "category": "entertainment",
+        "spent": "0.00",
+        "limit": "168.00",
+        "over": false
+       }
+      ],
+      "standingOrders": "6957.00",
+      "skipped": [
+       "cal"
+      ],
+      "categories": {
+       "amex": {
+        "20261202-01": "utilities",
+        "20261202-02": "utilities",
+        "20261202-03": "health",
+        "20261202-04": "transport",
+        "20261202-05": "shopping",
+        "20261202-06": "shopping",
+        "20261202-07": "housing",
+        "20261202-08": "utilities",
+        "20261202-09": "housing",
+        "20261202-10": "transport",
+        "20261202-11": "shopping",
+        "20261202-12": "utilities",
+        "20261202-13": "health",
+        "20261202-14": "utilities",
+        "20261202-15": "utilities",
+        "20261202-16": "transport",
+        "20261202-17": "housing",
+        "20261202-18": "utilities",
+        "20261202-19": "health",
+        "20261202-20": "health",
+        "20261202-21": "groceries",
+        "20261202-22": "utilities",
+        "20261202-23": "transport",
+        "20261202-24": "health"
+       }
+      },
+      "chosen": {
+       "amex": [
+        "20261202-01",
+        "20261202-02",
+        "20261202-05",
+        "20261202-06",
+        "20261202-07",
+        "20261202-11",
+        "20261202-12",
+        "20261202-16",
+        "20261202-18",
+        "20261202-21",
+        "20261202-23",
+        "20261202-24"
+       ]
+      },
+      "options": [
+       "groceries",
+       "dining",
+       "transport",
+       "utilities",
+       "housing",
+       "health",
+       "insurance",
+       "education",
+       "shopping",
+       "entertainment",
+       "travel",
+       "gifts",
+       "other"
+      ],
+      "at": "2026-12-15T13:30:09+00:00"
+     },
+     "seq": 24
+    },
+    {
+     "type": "review.status",
+     "data": {
+      "status": "intermediate",
+      "at": "2026-12-15T13:30:12+00:00"
+     },
+     "seq": 25
+    }
+   ],
+   "month": {
+    "month": "2026-12",
+    "review": {
+     "id": "eeab7c15-70f5-48b0-9f62-85e7a3366c73",
+     "status": "intermediate"
+    },
+    "limit": 5,
+    "startsLeft": 3,
+    "nextStart": null
+   },
+   "expected": {
+    "basedOn": "2026-11",
+    "transactions": [
+     {
+      "id": "expected-20261102-11",
+      "agent": "amex",
+      "transactionDate": "2026-11-21",
+      "chargeDate": "2026-12-02",
+      "merchant": "בית עסק א",
+      "rawMerchant": "בית עסק א",
+      "merchantKey": "בית עסק א",
+      "amount": "16.00",
+      "originalAmount": null,
+      "originalCurrency": null,
+      "standingOrder": true,
+      "abroad": false,
+      "installment": null,
+      "category": "transport",
+      "confidence": "low"
+     },
+     {
+      "id": "expected-20261102-10",
+      "agent": "cal",
+      "transactionDate": "2026-11-28",
+      "chargeDate": "2026-12-02",
+      "merchant": "בית עסק ב",
+      "rawMerchant": "בית עסק ב",
+      "merchantKey": "בית עסק ב",
+      "amount": "127.00",
+      "originalAmount": null,
+      "originalCurrency": null,
+      "standingOrder": true,
+      "abroad": false,
+      "installment": null,
+      "category": "housing",
+      "confidence": "low"
+     }
+    ],
+    "categories": {
+     "amex": {
+      "expected-20261102-11": "transport"
+     },
+     "cal": {
+      "expected-20261102-10": "housing"
+     }
+    },
+    "chosen": {
+     "amex": [
+      "expected-20261102-11"
+     ],
+     "cal": [
+      "expected-20261102-10"
+     ]
+    },
+    "totals": [
+     {
+      "category": "groceries",
+      "spent": "33.00",
+      "limit": "4211.00",
+      "over": false
+     },
+     {
+      "category": "dining",
+      "spent": "0.00",
+      "limit": "294.00",
+      "over": false
+     },
+     {
+      "category": "transport",
+      "spent": "1033.00",
+      "limit": "1052.00",
+      "over": false
+     },
+     {
+      "category": "utilities",
+      "spent": "3190.00",
+      "limit": "3790.00",
+      "over": false
+     },
+     {
+      "category": "housing",
+      "spent": "2484.00",
+      "limit": "2527.00",
+      "over": false
+     },
+     {
+      "category": "health",
+      "spent": "1877.00",
+      "limit": "1179.00",
+      "over": true
+     },
+     {
+      "category": "shopping",
+      "spent": "190.00",
+      "limit": "336.00",
+      "over": false
+     },
+     {
+      "category": "entertainment",
+      "spent": "0.00",
+      "limit": "168.00",
+      "over": false
+     }
+    ],
+    "standingOrders": "7100.00"
+   }
+  },
+  {
+   "write": {
+    "method": "POST",
+    "path": "/api/reviews/eeab7c15-70f5-48b0-9f62-85e7a3366c73/rescan",
+    "body": {},
+    "status": 204,
+    "response": null
+   },
+   "events": [
+    {
+     "type": "review.status",
+     "data": {
+      "status": "running",
+      "at": "2026-12-18T09:10:00+00:00"
+     },
+     "seq": 26
+    },
+    {
+     "type": "agent.status",
+     "data": {
+      "agent": "cal",
+      "state": "TASK_STATE_SUBMITTED",
+      "text": null,
+      "at": "2026-12-18T09:10:03+00:00"
+     },
+     "seq": 27
+    },
+    {
+     "type": "agent.status",
+     "data": {
+      "agent": "cal",
+      "state": "TASK_STATE_WORKING",
+      "text": "Parsing statement for 2026-12",
+      "at": "2026-12-18T09:10:06+00:00"
+     },
+     "seq": 28
+    },
+    {
+     "type": "transactions.batch",
+     "data": {
+      "agent": "cal",
+      "month": "2026-12",
+      "count": 25,
+      "transactions": [
+       {
+        "id": "20261202-01",
+        "agent": "cal",
+        "transactionDate": "2026-10-01",
+        "chargeDate": "2026-12-02",
+        "merchant": "מרפאה ד",
+        "rawMerchant": "מרפאה ד",
+        "merchantKey": "מרפאה ד",
+        "amount": "274.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "health",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-02",
+        "agent": "cal",
+        "transactionDate": "2026-11-01",
+        "chargeDate": "2026-12-02",
+        "merchant": "מסעדה ב",
+        "rawMerchant": "מסעדה ב",
+        "merchantKey": "מסעדה ב",
+        "amount": "115.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "dining",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-03",
+        "agent": "cal",
+        "transactionDate": "2026-11-02",
+        "chargeDate": "2026-12-02",
+        "merchant": "סופרמרקט ה",
+        "rawMerchant": "סופרמרקט ה",
+        "merchantKey": "סופרמרקט ה",
+        "amount": "64.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "groceries",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-04",
+        "agent": "cal",
+        "transactionDate": "2026-11-02",
+        "chargeDate": "2026-12-02",
+        "merchant": "סופרמרקט ו",
+        "rawMerchant": "סופרמרקט ו",
+        "merchantKey": "סופרמרקט ו",
+        "amount": "62.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "groceries",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-05",
+        "agent": "cal",
+        "transactionDate": "2026-11-02",
+        "chargeDate": "2026-12-02",
+        "merchant": "סופרמרקט ו",
+        "rawMerchant": "סופרמרקט ו",
+        "merchantKey": "סופרמרקט ו",
+        "amount": "50.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "groceries",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-06",
+        "agent": "cal",
+        "transactionDate": "2026-11-05",
+        "chargeDate": "2026-12-02",
+        "merchant": "סופרמרקט ג",
+        "rawMerchant": "סופרמרקט ג",
+        "merchantKey": "סופרמרקט ג",
+        "amount": "1012.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "groceries",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-07",
+        "agent": "cal",
+        "transactionDate": "2026-11-05",
+        "chargeDate": "2026-12-02",
+        "merchant": "סופרמרקט ב",
+        "rawMerchant": "סופרמרקט ב",
+        "merchantKey": "סופרמרקט ב",
+        "amount": "383.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "groceries",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-08",
+        "agent": "cal",
+        "transactionDate": "2026-11-06",
+        "chargeDate": "2026-12-02",
+        "merchant": "חנות ה",
+        "rawMerchant": "חנות ה",
+        "merchantKey": "חנות ה",
+        "amount": "140.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": true,
+        "installment": null,
+        "category": "shopping",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-09",
+        "agent": "cal",
+        "transactionDate": "2026-11-11",
+        "chargeDate": "2026-12-02",
+        "merchant": "מסעדה ד",
+        "rawMerchant": "מסעדה ד",
+        "merchantKey": "מסעדה ד",
+        "amount": "206.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "dining",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-10",
+        "agent": "cal",
+        "transactionDate": "2026-11-11",
+        "chargeDate": "2026-12-02",
+        "merchant": "סופרמרקט ב",
+        "rawMerchant": "סופרמרקט ב",
+        "merchantKey": "סופרמרקט ב",
+        "amount": "385.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "groceries",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-11",
+        "agent": "cal",
+        "transactionDate": "2026-11-15",
+        "chargeDate": "2026-12-02",
+        "merchant": "מסעדה א",
+        "rawMerchant": "מסעדה א",
+        "merchantKey": "מסעדה א",
+        "amount": "110.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "dining",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-12",
+        "agent": "cal",
+        "transactionDate": "2026-11-17",
+        "chargeDate": "2026-12-02",
+        "merchant": "חנות ה",
+        "rawMerchant": "חנות ה",
+        "merchantKey": "חנות ה",
+        "amount": "160.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": true,
+        "installment": null,
+        "category": "shopping",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-13",
+        "agent": "cal",
+        "transactionDate": "2026-11-19",
+        "chargeDate": "2026-12-02",
+        "merchant": "סופרמרקט ב",
+        "rawMerchant": "סופרמרקט ב",
+        "merchantKey": "סופרמרקט ב",
+        "amount": "517.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "groceries",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-14",
+        "agent": "cal",
+        "transactionDate": "2026-11-19",
+        "chargeDate": "2026-12-02",
+        "merchant": "סופרמרקט ז",
+        "rawMerchant": "סופרמרקט ז",
+        "merchantKey": "סופרמרקט ז",
+        "amount": "222.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "groceries",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-15",
+        "agent": "cal",
+        "transactionDate": "2026-11-19",
+        "chargeDate": "2026-12-02",
+        "merchant": "חנות מתנות א",
+        "rawMerchant": "חנות מתנות א",
+        "merchantKey": "חנות מתנות א",
+        "amount": "1305.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "gifts",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-16",
+        "agent": "cal",
+        "transactionDate": "2026-11-20",
+        "chargeDate": "2026-12-02",
+        "merchant": "מסעדה ה",
+        "rawMerchant": "מסעדה ה",
+        "merchantKey": "מסעדה ה",
+        "amount": "134.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "dining",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-17",
+        "agent": "cal",
+        "transactionDate": "2026-11-23",
+        "chargeDate": "2026-12-02",
+        "merchant": "חנות ו",
+        "rawMerchant": "חנות ו",
+        "merchantKey": "חנות ו",
+        "amount": "43.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "shopping",
+        "confidence": "low"
+       },
+       {
+        "id": "20261202-18",
+        "agent": "cal",
+        "transactionDate": "2026-11-23",
+        "chargeDate": "2026-12-02",
+        "merchant": "סופרמרקט ה",
+        "rawMerchant": "סופרמרקט ה",
+        "merchantKey": "סופרמרקט ה",
+        "amount": "151.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "groceries",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-19",
+        "agent": "cal",
+        "transactionDate": "2026-11-23",
+        "chargeDate": "2026-12-02",
+        "merchant": "סופרמרקט ו",
+        "rawMerchant": "סופרמרקט ו",
+        "merchantKey": "סופרמרקט ו",
+        "amount": "17.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "groceries",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-20",
+        "agent": "cal",
+        "transactionDate": "2026-11-23",
+        "chargeDate": "2026-12-02",
+        "merchant": "חברת תחבורה ג",
+        "rawMerchant": "חברת תחבורה ג",
+        "merchantKey": "חברת תחבורה ג",
+        "amount": "23.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "transport",
+        "confidence": "high"
+       },
+       {
+        "id": "20261202-21",
+        "agent": "cal",
+        "transactionDate": "2026-11-26",
+        "chargeDate": "2026-12-02",
+        "merchant": "סופרמרקט ח",
+        "rawMerchant": "סופרמרקט ח",
+        "merchantKey": "סופרמרקט ח",
+        "amount": "50.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "groceries",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-22",
+        "agent": "cal",
+        "transactionDate": "2026-11-26",
+        "chargeDate": "2026-12-02",
+        "merchant": "סופרמרקט ב",
+        "rawMerchant": "סופרמרקט ב",
+        "merchantKey": "סופרמרקט ב",
+        "amount": "548.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "groceries",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-23",
+        "agent": "cal",
+        "transactionDate": "2026-11-26",
+        "chargeDate": "2026-12-02",
+        "merchant": "בית עסק ב",
+        "rawMerchant": "בית עסק ב",
+        "merchantKey": "בית עסק ב",
+        "amount": "127.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": true,
+        "abroad": false,
+        "installment": null,
+        "category": "uncategorized",
+        "confidence": "low"
+       },
+       {
+        "id": "20261202-24",
+        "agent": "cal",
+        "transactionDate": "2026-11-29",
+        "chargeDate": "2026-12-02",
+        "merchant": "שירות בידור ה",
+        "rawMerchant": "שירות בידור ה",
+        "merchantKey": "שירות בידור ה",
+        "amount": "42.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "entertainment",
+        "confidence": "low"
+       },
+       {
+        "id": "20261202-25",
+        "agent": "cal",
+        "transactionDate": "2026-11-30",
+        "chargeDate": "2026-12-02",
+        "merchant": "חנות ה",
+        "rawMerchant": "חנות ה",
+        "merchantKey": "חנות ה",
+        "amount": "159.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": true,
+        "installment": null,
+        "category": "shopping",
+        "confidence": "high"
+       }
+      ],
+      "at": "2026-12-18T09:10:09+00:00"
+     },
+     "seq": 29
+    },
+    {
+     "type": "transactions.batch",
+     "data": {
+      "agent": "cal",
+      "month": "2026-12",
+      "count": 2,
+      "transactions": [
+       {
+        "id": "20261202-26",
+        "agent": "cal",
+        "transactionDate": "2026-11-25",
+        "chargeDate": "2026-12-02",
+        "merchant": "סופרמרקט ד",
+        "rawMerchant": "סופרמרקט ד",
+        "merchantKey": "סופרמרקט ד",
+        "amount": "2.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "groceries",
+        "confidence": "medium"
+       },
+       {
+        "id": "20261202-27",
+        "agent": "cal",
+        "transactionDate": "2026-11-04",
+        "chargeDate": "2026-12-02",
+        "merchant": "בית עסק ג",
+        "rawMerchant": "בית עסק ג",
+        "merchantKey": "בית עסק ג",
+        "amount": "10.00",
+        "originalAmount": null,
+        "originalCurrency": null,
+        "standingOrder": false,
+        "abroad": false,
+        "installment": null,
+        "category": "other",
+        "confidence": "high"
+       }
+      ],
+      "at": "2026-12-18T09:10:12+00:00"
+     },
+     "seq": 30
+    },
+    {
+     "type": "agent.status",
+     "data": {
+      "agent": "cal",
+      "state": "TASK_STATE_COMPLETED",
+      "text": null,
+      "at": "2026-12-18T09:10:15+00:00"
+     },
+     "seq": 31
+    },
+    {
+     "type": "review.totals",
+     "data": {
+      "currency": "ILS",
+      "totals": [
+       {
+        "category": "groceries",
+        "spent": "3700.00",
+        "limit": "4211.00",
+        "over": false
+       },
+       {
+        "category": "dining",
+        "spent": "382.00",
+        "limit": "294.00",
+        "over": true
+       },
+       {
+        "category": "transport",
+        "spent": "1017.00",
+        "limit": "1052.00",
+        "over": false
+       },
+       {
+        "category": "utilities",
+        "spent": "3190.00",
+        "limit": "3790.00",
+        "over": false
+       },
+       {
+        "category": "housing",
+        "spent": "2484.00",
+        "limit": "2527.00",
+        "over": false
+       },
+       {
+        "category": "health",
+        "spent": "2151.00",
+        "limit": "1179.00",
+        "over": true
+       },
+       {
+        "category": "shopping",
+        "spent": "692.00",
+        "limit": "336.00",
+        "over": true
+       },
+       {
+        "category": "entertainment",
+        "spent": "42.00",
+        "limit": "168.00",
+        "over": false
+       },
+       {
+        "category": "gifts",
+        "spent": "1305.00",
+        "limit": null,
+        "over": false
+       },
+       {
+        "category": "other",
+        "spent": "12.00",
+        "limit": null,
+        "over": false
+       }
+      ],
+      "standingOrders": "7084.00",
+      "skipped": [],
+      "categories": {
+       "amex": {
+        "20261202-01": "utilities",
+        "20261202-02": "utilities",
+        "20261202-03": "health",
+        "20261202-04": "transport",
+        "20261202-05": "shopping",
+        "20261202-06": "shopping",
+        "20261202-07": "housing",
+        "20261202-08": "utilities",
+        "20261202-09": "housing",
+        "20261202-10": "transport",
+        "20261202-11": "shopping",
+        "20261202-12": "utilities",
+        "20261202-13": "health",
+        "20261202-14": "utilities",
+        "20261202-15": "utilities",
+        "20261202-16": "transport",
+        "20261202-17": "housing",
+        "20261202-18": "utilities",
+        "20261202-19": "health",
+        "20261202-20": "health",
+        "20261202-21": "groceries",
+        "20261202-22": "utilities",
+        "20261202-23": "transport",
+        "20261202-24": "health"
+       },
+       "cal": {
+        "20261202-01": "health",
+        "20261202-02": "dining",
+        "20261202-03": "groceries",
+        "20261202-04": "groceries",
+        "20261202-05": "groceries",
+        "20261202-06": "groceries",
+        "20261202-07": "groceries",
+        "20261202-08": "shopping",
+        "20261202-09": "groceries",
+        "20261202-10": "groceries",
+        "20261202-11": "dining",
+        "20261202-12": "shopping",
+        "20261202-13": "groceries",
+        "20261202-14": "groceries",
+        "20261202-15": "gifts",
+        "20261202-16": "dining",
+        "20261202-17": "shopping",
+        "20261202-18": "groceries",
+        "20261202-19": "groceries",
+        "20261202-20": "dining",
+        "20261202-21": "groceries",
+        "20261202-22": "groceries",
+        "20261202-23": "housing",
+        "20261202-24": "entertainment",
+        "20261202-25": "shopping",
+        "20261202-26": "other",
+        "20261202-27": "other"
+       }
+      },
+      "chosen": {
+       "amex": [
+        "20261202-01",
+        "20261202-02",
+        "20261202-05",
+        "20261202-06",
+        "20261202-07",
+        "20261202-11",
+        "20261202-12",
+        "20261202-16",
+        "20261202-18",
+        "20261202-21",
+        "20261202-23",
+        "20261202-24"
+       ],
+       "cal": [
+        "20261202-09",
+        "20261202-20",
+        "20261202-23",
+        "20261202-26"
+       ]
+      },
+      "options": [
+       "groceries",
+       "dining",
+       "transport",
+       "utilities",
+       "housing",
+       "health",
+       "insurance",
+       "education",
+       "shopping",
+       "entertainment",
+       "travel",
+       "gifts",
+       "other"
+      ],
+      "at": "2026-12-18T09:10:18+00:00"
+     },
+     "seq": 32
+    },
+    {
+     "type": "review.question",
+     "data": {
+      "questions": [
+       {
+        "id": "cat:חנות ו",
+        "kind": "categorize",
+        "merchant": "חנות ו",
+        "transactions": [
+         {
+          "id": "20261202-17",
+          "agent": "cal",
+          "transactionDate": "2026-11-23",
+          "chargeDate": "2026-12-02",
+          "merchant": "חנות ו",
+          "rawMerchant": "חנות ו",
+          "merchantKey": "חנות ו",
+          "amount": "43.00",
+          "originalAmount": null,
+          "originalCurrency": null,
+          "standingOrder": false,
+          "abroad": false,
+          "installment": null,
+          "category": "shopping",
+          "confidence": "low"
+         }
+        ],
+        "options": [
+         "groceries",
+         "dining",
+         "transport",
+         "utilities",
+         "housing",
+         "health",
+         "insurance",
+         "education",
+         "shopping",
+         "entertainment",
+         "travel",
+         "gifts",
+         "other"
+        ]
+       },
+       {
+        "id": "cat:שירות בידור ה",
+        "kind": "categorize",
+        "merchant": "שירות בידור ה",
+        "transactions": [
+         {
+          "id": "20261202-24",
+          "agent": "cal",
+          "transactionDate": "2026-11-29",
+          "chargeDate": "2026-12-02",
+          "merchant": "שירות בידור ה",
+          "rawMerchant": "שירות בידור ה",
+          "merchantKey": "שירות בידור ה",
+          "amount": "42.00",
+          "originalAmount": null,
+          "originalCurrency": null,
+          "standingOrder": false,
+          "abroad": false,
+          "installment": null,
+          "category": "entertainment",
+          "confidence": "low"
+         }
+        ],
+        "options": [
+         "groceries",
+         "dining",
+         "transport",
+         "utilities",
+         "housing",
+         "health",
+         "insurance",
+         "education",
+         "shopping",
+         "entertainment",
+         "travel",
+         "gifts",
+         "other"
+        ]
+       }
+      ],
+      "at": "2026-12-18T09:10:21+00:00"
+     },
+     "seq": 33
+    },
+    {
+     "type": "review.status",
+     "data": {
+      "status": "waiting",
+      "at": "2026-12-18T09:10:24+00:00"
+     },
+     "seq": 34
+    }
+   ],
+   "month": {
+    "month": "2026-12",
+    "review": {
+     "id": "eeab7c15-70f5-48b0-9f62-85e7a3366c73",
+     "status": "waiting"
+    },
+    "limit": 5,
+    "startsLeft": 3,
+    "nextStart": null
+   },
+   "expected": null
+  },
+  {
+   "write": {
+    "method": "POST",
+    "path": "/api/reviews/eeab7c15-70f5-48b0-9f62-85e7a3366c73/answers",
+    "body": {
+     "answers": {
+      "cat:חנות ו": "shopping",
+      "cat:שירות בידור ה": "entertainment"
+     }
+    },
+    "status": 204,
+    "response": null
+   },
+   "events": [
+    {
+     "type": "review.status",
+     "data": {
+      "status": "running",
+      "at": "2026-12-18T09:11:27+00:00"
+     },
+     "seq": 35
+    },
+    {
+     "type": "review.totals",
+     "data": {
+      "currency": "ILS",
+      "totals": [
+       {
+        "category": "groceries",
+        "spent": "3700.00",
+        "limit": "4211.00",
+        "over": false
+       },
+       {
+        "category": "dining",
+        "spent": "382.00",
+        "limit": "294.00",
+        "over": true
+       },
+       {
+        "category": "transport",
+        "spent": "1017.00",
+        "limit": "1052.00",
+        "over": false
+       },
+       {
+        "category": "utilities",
+        "spent": "3190.00",
+        "limit": "3790.00",
+        "over": false
+       },
+       {
+        "category": "housing",
+        "spent": "2484.00",
+        "limit": "2527.00",
+        "over": false
+       },
+       {
+        "category": "health",
+        "spent": "2151.00",
+        "limit": "1179.00",
+        "over": true
+       },
+       {
+        "category": "shopping",
+        "spent": "692.00",
+        "limit": "336.00",
+        "over": true
+       },
+       {
+        "category": "entertainment",
+        "spent": "42.00",
+        "limit": "168.00",
+        "over": false
+       },
+       {
+        "category": "gifts",
+        "spent": "1305.00",
+        "limit": null,
+        "over": false
+       },
+       {
+        "category": "other",
+        "spent": "12.00",
+        "limit": null,
+        "over": false
+       }
+      ],
+      "standingOrders": "7084.00",
+      "skipped": [],
+      "categories": {
+       "amex": {
+        "20261202-01": "utilities",
+        "20261202-02": "utilities",
+        "20261202-03": "health",
+        "20261202-04": "transport",
+        "20261202-05": "shopping",
+        "20261202-06": "shopping",
+        "20261202-07": "housing",
+        "20261202-08": "utilities",
+        "20261202-09": "housing",
+        "20261202-10": "transport",
+        "20261202-11": "shopping",
+        "20261202-12": "utilities",
+        "20261202-13": "health",
+        "20261202-14": "utilities",
+        "20261202-15": "utilities",
+        "20261202-16": "transport",
+        "20261202-17": "housing",
+        "20261202-18": "utilities",
+        "20261202-19": "health",
+        "20261202-20": "health",
+        "20261202-21": "groceries",
+        "20261202-22": "utilities",
+        "20261202-23": "transport",
+        "20261202-24": "health"
+       },
+       "cal": {
+        "20261202-01": "health",
+        "20261202-02": "dining",
+        "20261202-03": "groceries",
+        "20261202-04": "groceries",
+        "20261202-05": "groceries",
+        "20261202-06": "groceries",
+        "20261202-07": "groceries",
+        "20261202-08": "shopping",
+        "20261202-09": "groceries",
+        "20261202-10": "groceries",
+        "20261202-11": "dining",
+        "20261202-12": "shopping",
+        "20261202-13": "groceries",
+        "20261202-14": "groceries",
+        "20261202-15": "gifts",
+        "20261202-16": "dining",
+        "20261202-17": "shopping",
+        "20261202-18": "groceries",
+        "20261202-19": "groceries",
+        "20261202-20": "dining",
+        "20261202-21": "groceries",
+        "20261202-22": "groceries",
+        "20261202-23": "housing",
+        "20261202-24": "entertainment",
+        "20261202-25": "shopping",
+        "20261202-26": "other",
+        "20261202-27": "other"
+       }
+      },
+      "chosen": {
+       "amex": [
+        "20261202-01",
+        "20261202-02",
+        "20261202-05",
+        "20261202-06",
+        "20261202-07",
+        "20261202-11",
+        "20261202-12",
+        "20261202-16",
+        "20261202-18",
+        "20261202-21",
+        "20261202-23",
+        "20261202-24"
+       ],
+       "cal": [
+        "20261202-09",
+        "20261202-17",
+        "20261202-20",
+        "20261202-23",
+        "20261202-24",
+        "20261202-26"
+       ]
+      },
+      "options": [
+       "groceries",
+       "dining",
+       "transport",
+       "utilities",
+       "housing",
+       "health",
+       "insurance",
+       "education",
+       "shopping",
+       "entertainment",
+       "travel",
+       "gifts",
+       "other"
+      ],
+      "at": "2026-12-18T09:11:30+00:00"
+     },
+     "seq": 36
+    },
+    {
+     "type": "review.status",
+     "data": {
+      "status": "completed",
+      "at": "2026-12-18T09:11:33+00:00"
+     },
+     "seq": 37
+    }
+   ],
+   "month": {
+    "month": "2026-12",
+    "review": {
+     "id": "eeab7c15-70f5-48b0-9f62-85e7a3366c73",
+     "status": "completed"
+    },
+    "limit": 5,
+    "startsLeft": 3,
+    "nextStart": null
+   },
+   "expected": {
+    "basedOn": "2026-11",
+    "transactions": [
+     {
+      "id": "expected-20261102-11",
+      "agent": "amex",
+      "transactionDate": "2026-11-21",
+      "chargeDate": "2026-12-02",
+      "merchant": "בית עסק א",
+      "rawMerchant": "בית עסק א",
+      "merchantKey": "בית עסק א",
+      "amount": "16.00",
+      "originalAmount": null,
+      "originalCurrency": null,
+      "standingOrder": true,
+      "abroad": false,
+      "installment": null,
+      "category": "transport",
+      "confidence": "low"
+     }
+    ],
+    "categories": {
+     "amex": {
+      "expected-20261102-11": "transport"
+     }
+    },
+    "chosen": {
+     "amex": [
+      "expected-20261102-11"
+     ]
+    },
+    "totals": [
+     {
+      "category": "groceries",
+      "spent": "3700.00",
+      "limit": "4211.00",
+      "over": false
+     },
+     {
+      "category": "dining",
+      "spent": "382.00",
+      "limit": "294.00",
+      "over": true
+     },
+     {
+      "category": "transport",
+      "spent": "1033.00",
+      "limit": "1052.00",
+      "over": false
+     },
+     {
+      "category": "utilities",
+      "spent": "3190.00",
+      "limit": "3790.00",
+      "over": false
+     },
+     {
+      "category": "housing",
+      "spent": "2484.00",
+      "limit": "2527.00",
+      "over": false
+     },
+     {
+      "category": "health",
+      "spent": "2151.00",
+      "limit": "1179.00",
+      "over": true
+     },
+     {
+      "category": "shopping",
+      "spent": "692.00",
+      "limit": "336.00",
+      "over": true
+     },
+     {
+      "category": "entertainment",
+      "spent": "42.00",
+      "limit": "168.00",
+      "over": false
+     },
+     {
+      "category": "gifts",
+      "spent": "1305.00",
+      "limit": null,
+      "over": false
+     },
+     {
+      "category": "other",
+      "spent": "12.00",
+      "limit": null,
+      "over": false
+     }
+    ],
+    "standingOrders": "7100.00"
+   }
+  }
+ ]
+}
