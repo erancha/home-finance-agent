@@ -248,9 +248,10 @@ export function TotalsChart({
         </div>
       </div>
       <p>
-        <button type="button" className="legend-button" onClick={onSelectStandingOrders}>
+        <button type="button" className="legend-button link" onClick={onSelectStandingOrders}>
           {t('totals.standingOrders')}
-        </button>{' '}
+        </button>
+        {': '}
         <strong className="summary">{formatShekels(standingOrders)}</strong>{' '}
         <span className="muted">{t('totals.acrossCategories')}</span>
       </p>

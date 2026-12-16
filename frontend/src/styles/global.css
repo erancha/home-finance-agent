@@ -207,6 +207,8 @@ th, td { text-align: start; padding: 0.35rem 0.5rem; border-bottom: 1px solid va
   outline: 2px solid var(--accent); outline-offset: 2px;
 }
 .legend-button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }
+/* A button in running text, outside the legend's rows, reads as a link. */
+.legend-button.link { text-decoration: underline; }
 /* While a totals line is chosen, the heading is the way back to every row, so it reads as a
    link. */
 .heading-button[aria-pressed="false"] { text-decoration: underline; }

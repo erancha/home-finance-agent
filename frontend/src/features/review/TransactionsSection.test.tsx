@@ -309,6 +309,25 @@ describe('TransactionsSection', () => {
     expect(onStandingOrders).toHaveBeenCalledExactlyOnceWith(false)
   })
 
+  it('shows the standing-order spend beside the box while only standing orders of every category are listed', () => {
+    const gym: Transaction = { ...row, id: 't3', merchant: 'וים קלאבס', standingOrder: true }
+    const props = {
+      events: [batch(row, gym)], expected: [], totals: { ...totals, standingOrders: '1308.00' },
+      onRecategorize: null, onStandingOrders: vi.fn(), inProgress: false, picks: 1,
+    }
+    const spend = () =>
+      screen.getByText(t('transactions.standingOrdersOnly')).closest('label')!.nextElementSibling
+    const { rerender } = render(<TransactionsSection {...props} category={null} standingOrders />)
+    expect(spend()).toHaveTextContent(shekels('1308'))
+    expect(spend()).toHaveClass('summary')
+    expect(spend()!.previousSibling).toHaveTextContent(':')
+
+    rerender(<TransactionsSection {...props} category={null} standingOrders={false} />)
+    expect(spend()).not.toHaveTextContent(shekels('1308'))
+    rerender(<TransactionsSection {...props} category="dining" standingOrders />)
+    expect(spend()).not.toHaveTextContent(shekels('1308'))
+  })
+
   it('unfolds once when a low-confidence row arrives while the review is in progress', () => {
     const props = {
       expected: [], totals: null, onRecategorize: null, category: null, standingOrders: false,

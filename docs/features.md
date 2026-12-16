@@ -113,7 +113,8 @@ a billing month is the month the card is charged.
   does not come back next month, and those of the payment before it in dark green.
   Pointing at a merchant listed in several rows highlights it in yellow in each of them.
   Choosing a category in the pie or the table, or the standing orders, lists only those rows
-  and unfolds the list. "Standing orders only" filters likewise.
+  and unfolds the list. "Standing orders only" filters likewise, and shows the standing-order
+  spend beside it while the standing orders of every category are listed.
 - **Recategorizing.** A category chosen in a row applies to every charge of that merchant and is
   remembered for later reviews. "Apply categories" sends the choices; the totals and the report
   are redone.

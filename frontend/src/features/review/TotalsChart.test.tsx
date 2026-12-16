@@ -154,9 +154,10 @@ describe('TotalsChart', () => {
     const onSelectStandingOrders = vi.fn()
     chart({ standingOrders: '1308.00', onSelectStandingOrders })
     expect(screen.getByText(t('totals.standingOrders')).closest('p')).toHaveTextContent(
-      `${t('totals.standingOrders')} ${shekels('1308')} ${t('totals.acrossCategories')}`,
+      `${t('totals.standingOrders')}: ${shekels('1308')} ${t('totals.acrossCategories')}`,
     )
     expect(screen.getByText(shekels('1308'))).toHaveClass('summary')
+    expect(screen.getByRole('button', { name: t('totals.standingOrders') })).toHaveClass('link')
     await userEvent.click(screen.getByRole('button', { name: t('totals.standingOrders') }))
     expect(onSelectStandingOrders).toHaveBeenCalledOnce()
   })

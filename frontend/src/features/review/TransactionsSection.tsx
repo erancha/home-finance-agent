@@ -129,6 +129,14 @@ export function TransactionsSection({
         />{' '}
         {t('transactions.standingOrdersOnly')}
       </label>
+      {/* The totals sum the standing orders of every category, so the sum is shown only while
+          exactly those rows are listed. */}
+      {standingOrders && category === null && totals !== null && (
+        <>
+          {': '}
+          <strong className="summary">{formatShekels(totals.standingOrders)}</strong>
+        </>
+      )}
       {editable && (
         <p className="muted">
           {t('transactions.recategorizeHint')}
