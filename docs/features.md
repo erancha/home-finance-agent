@@ -35,14 +35,16 @@ another, and the [A2A contract](a2a-contract.md) is English only.
 
 ## Sign-in landing
 
-A signed-out visitor sees one card: the product name, a tagline, a two-line pitch, three steps
+A signed-out visitor sees one card: the product name, a tagline, a one-line pitch, three steps
 (load your statements, pick a month and start, read the summary) and the "Sign in with Google"
 button. A "More" toggle unfolds further details, and a "Why sign in with Google?" link explains
-what the sign-in gives the app; opening it folds the details back. Under the card, links open
-the [playable demo](demo.md) in a new tab, naming its length at the double speed it starts at
-(a mark after the length points to the link's hint, which says so) and flashing on a browser's
-first two visits, a WhatsApp message inviting a friend, in the page's language, and the source;
-the language switch sits under them. How the sign-in works is in [Sign-in](sign-in.md).
+what the sign-in gives the app; opening it folds the details back. The same line ends with a
+link to the [playable demo](demo.md), so a phone's first screen shows it; its hint gives the
+demo's length at the double speed it starts at. On a browser's first visit the demo link flashes
+before the sign-in button; on later visits the button flashes first. Under the card, links open
+a WhatsApp message inviting a friend, in the page's language, with the app's address and the
+demo's, and the source; the language switch sits under them. How the sign-in works is in
+[Sign-in](sign-in.md).
 
 ## Top bar and menu
 

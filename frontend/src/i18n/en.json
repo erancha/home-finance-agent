@@ -15,10 +15,7 @@
   },
   "landing": {
     "tagline": "Card spending, reviewed by AI",
-    "lead": [
-      "**Where did this month's card money go?** The agent gathers every charge from your cards, sorts them into categories and sets them against your budget.",
-      "**It asks only what it cannot decide,** like a merchant it does not recognize, and remembers your answer for next month."
-    ],
+    "pitch": "**Where did this month's card money go?** The agent gathers every charge from your cards, sorts them into categories and sets them against your budget.",
     "steps": [
       {
         "title": "Load your statements",
@@ -34,6 +31,7 @@
       }
     ],
     "details": [
+      "**It asks only what it cannot decide,** like a merchant it does not recognize, and remembers your answer for next month.",
       "Works with **American Express Israel** and **Cal** cards, in shekels.",
       "The totals are computed, **never guessed**: the AI only puts them into words.",
       "A question **waits as long as it takes**, even across a restart.",
@@ -44,16 +42,16 @@
     ],
     "more": "More",
     "less": "Less",
-    "demoLink": "Playable demo ({{seconds}} seconds",
-    "demoLinkAfter": ")",
-    "demoHint": "A self-playing walk through one month's review; pause, skip or change the speed\n{{mark}} The demo starts at double speed; its clock counts at normal speed.",
+    "demo": "Demo",
+    "demoHint": "A {{seconds}}-second self-playing walk through one month's review; pause, skip or change the speed\nThe demo starts at double speed; its clock counts at normal speed.",
     "inviteLink": "Invite friends on WhatsApp",
     "inviteMessage": [
       "Hi! 👋 I got a recommendation for Home Finance Agent, an AI agent that reviews your monthly card spending.",
       "💳 It gathers the month's charges from your American Express Israel and Cal cards, sorts them into categories and compares them with your budget.",
-      "💬 It asks only about what it cannot decide, and remembers your answers for next month.",
-      "Have a look:"
+      "💬 It asks only about what it cannot decide, and remembers your answers for next month."
     ],
+    "inviteSite": "🎁 Free to use:",
+    "inviteDemo": "▶️ There's also a short demo, no sign-up needed:",
     "sourceLink": "Source code on GitHub"
   },
   "signIn": {

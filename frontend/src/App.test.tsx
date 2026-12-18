@@ -6,7 +6,7 @@ import * as auth from './api/auth.ts'
 import { ApiException, NetworkError, SIGNED_OUT_EVENT } from './api/client.ts'
 import type { User } from './api/types.ts'
 import { App } from './App.tsx'
-import { DEMO_LENGTH_MARK, DEMO_SECONDS } from './features/landing/Landing.tsx'
+import { DEMO_SECONDS, DEMO_URL } from './features/landing/Landing.tsx'
 import { FakeGoogleIdentity } from './test/fakeGoogle.ts'
 
 vi.mock('./api/auth.ts')
@@ -99,12 +99,13 @@ describe('App', () => {
 
     const heading = await screen.findByRole('heading', { level: 1, name: t('app.title') })
     expect(heading.querySelector('img.app-icon')).toHaveAttribute('src', '/favicon.svg')
-    expect(screen.getByText(t('landing.tagline'))).toHaveClass(
-      'app-tagline',
-    )
+    expect(screen.getByText(t('landing.tagline'))).toHaveClass('app-tagline')
+    // Of the card, only the demo link and the sign-in button flash.
+    expect(screen.getByText(t('landing.tagline'))).not.toHaveClass('landing-flash')
+    expect(screen.getByRole('button', { name: t('landing.more') })).not.toHaveClass('landing-flash')
     // The build makes no stamp, so no line names the build.
     expect(container.querySelector('.app-version')).toBeNull()
-    expect(container.querySelectorAll('.landing-pitch')).toHaveLength(2)
+    expect(container.querySelectorAll('.landing-pitch')).toHaveLength(1)
     expect(container.querySelectorAll('.landing-steps > li')).toHaveLength(3)
     expect(container.querySelectorAll('.landing-steps > li')[2]).toHaveTextContent(
       /^קראו את הסיכום: עוגה של ההוצאות לפי קטגוריה/,
@@ -138,23 +139,36 @@ describe('App', () => {
     expect(more).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('links under the card to the WhatsApp invite and the source, with no demo', async () => {
+  it("marks a browser's first visit on the landing page, so the demo link flashes first", async () => {
+    vi.mocked(auth.me).mockRejectedValue(notSignedIn)
+    const { container } = render(<App />)
+    await screen.findByRole('heading', { level: 1 })
+
+    expect(container.querySelector('main.landing')).toHaveClass('landing-first-visit')
+  })
+
+  it('links the demo inside the card, at the end of the why-sign-in line', async () => {
+    vi.mocked(auth.me).mockRejectedValue(notSignedIn)
+    const { container } = render(<App />)
+    await screen.findByRole('heading', { level: 1 })
+
+    const demo = container.querySelector('.landing-card .sign-in-why-row > a') as HTMLElement
+    expect(demo).toHaveAccessibleName(t('landing.demo'))
+    expect(demo).toHaveClass('demo-link', 'landing-flash')
+    expect(demo).toHaveAttribute('title', t('landing.demoHint', { seconds: DEMO_SECONDS }))
+    expect(demo.getAttribute('title')).toContain('\n')
+    expect(demo).toHaveAttribute('href', 'https://erancha.github.io/home-finance-agent/demo.html')
+    expect(demo).toHaveAttribute('target', '_blank')
+  })
+
+  it('links under the card to the WhatsApp invite and the source', async () => {
     vi.mocked(auth.me).mockRejectedValue(notSignedIn)
     const { container } = render(<App />)
     await screen.findByRole('heading', { level: 1 })
 
     const footer = container.querySelector('main.landing > footer.landing-links') as HTMLElement
-    const [demo, invite, source, ...rest] = within(footer).getAllByRole('link')
+    const [invite, source, ...rest] = within(footer).getAllByRole('link')
     expect(rest).toHaveLength(0)
-    const length = t('landing.demoLink', { seconds: DEMO_SECONDS })
-    expect(demo).toHaveAccessibleName(
-      `${length}${DEMO_LENGTH_MARK}${t('landing.demoLinkAfter')}`,
-    )
-    expect(demo).toHaveAttribute('title', expect.stringContaining(`\n${DEMO_LENGTH_MARK} `))
-    expect(demo.querySelector('.link-mark')).toHaveTextContent('▶️')
-    expect(demo).toHaveAttribute('href', 'https://erancha.github.io/home-finance-agent/demo.html')
-    expect(demo).toHaveAttribute('target', '_blank')
-    expect(demo).toHaveAttribute('rel', 'noreferrer')
     expect(invite).toHaveAccessibleName(t('landing.inviteLink'))
     expect(invite.querySelector('.link-mark')).toHaveTextContent('💬')
     expect(invite).toHaveAttribute('target', '_blank')
@@ -163,7 +177,11 @@ describe('App', () => {
     expect(`${url.origin}${url.pathname}`).toBe('https://wa.me/')
     const paragraphs = (url.searchParams.get('text') as string).split('\n\n')
     expect(paragraphs[0]).toMatch(/^היי! 👋 קיבלתי המלצה על סוכן הכספים הביתי/)
-    expect(paragraphs[paragraphs.length - 1]).toMatch(new RegExp(`\n${window.location.origin}$`))
+    // Each address sits right under the line that leads into it, in a paragraph of its own.
+    expect(paragraphs.slice(-2)).toEqual([
+      `${t('landing.inviteSite')}\n${window.location.origin}`,
+      `${t('landing.inviteDemo')}\n${DEMO_URL}`,
+    ])
     expect(source).toHaveAccessibleName(t('landing.sourceLink'))
     expect(source).toHaveAttribute('href', 'https://github.com/erancha/home-finance-agent')
     expect(source).toHaveAttribute('target', '_blank')

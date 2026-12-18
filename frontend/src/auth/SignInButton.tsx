@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { User } from '../api/types.ts'
 import { failureText } from '../i18n/errorText.ts'
@@ -10,9 +10,16 @@ import { SignInReasons } from './SignInReasons.tsx'
  * with Google's own button laid over it, transparent and stretched to the shared button's box,
  * so the click reaches Google's button and the sign-in stays Google's. Under the button it shows
  * why a sign-in failed, then the toggle that explains signing in with Google; while the
- * explanation is open, the whole area is framed as one panel.
+ * explanation is open, the whole area is framed as one panel. The toggle's line holds beside, what
+ * the landing page places there.
  */
-export function SignInButton({ onSignedIn }: { onSignedIn: (user: User) => void }) {
+export function SignInButton({
+  onSignedIn,
+  beside,
+}: {
+  onSignedIn: (user: User) => void
+  beside?: ReactNode
+}) {
   const { t } = useTranslation()
   const [explained, setExplained] = useState(false)
   const shared = useRef<HTMLButtonElement>(null)
@@ -62,7 +69,7 @@ export function SignInButton({ onSignedIn }: { onSignedIn: (user: User) => void 
         <div ref={slot} />
       </div>
       {error !== null && <p role="alert" className="error">{failureText(error)}</p>}
-      <SignInReasons open={explained} onOpenChange={setExplained} />
+      <SignInReasons open={explained} onOpenChange={setExplained} beside={beside} />
     </div>
   )
 }
